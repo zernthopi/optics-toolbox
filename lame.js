@@ -52,6 +52,7 @@ function compute(p){
 
 const INF=[[0,[0,0,4]],[0.13,[31,12,72]],[0.25,[85,15,109]],[0.38,[136,34,106]],[0.5,[186,54,85]],[0.63,[227,89,51]],[0.75,[249,140,10]],[0.88,[249,201,50]],[1,[252,255,164]]];
 const inf=t=>{t=Math.max(0,Math.min(1,t));for(let i=1;i<INF.length;i++)if(t<=INF[i][0]){const[a,ca]=INF[i-1],[b,cb]=INF[i],u=(t-a)/(b-a);return ca.map((v,k)=>v+(cb[k]-v)*u)}return INF[8][1]};
+const pc=v=>{const p=100*v;return p>=99.95?'100 %':p>=10?p.toFixed(1)+' %':p>=0.1?p.toFixed(2)+' %':p>0?'< 0.1 %':'0 %'};
 const $=id=>document.getElementById(id);
 const DEF={t:10,mat:'bk7',n:1.5168,th:10,fn:17.75,lam:1,l1:0.9,l2:1.1,d:100,exag:true};
 const PRE=[
@@ -91,9 +92,9 @@ function update(){
  R=compute(p);R.p=p;
  const lam=S.lam*1e-3,sig=R.rms/lam,str=Math.exp(-((2*Math.PI*sig)**2)),airy=1.22*S.lam*p.N;
  $('nHint').textContent=S.mat==='man'?'Index typed by hand, no dispersion.':`Sellmeier ${GLASS[S.mat].name} at λ = ${S.lam} µm.`;
- const kf=[['RMS WFE at best focus',nmS(R.rms),`${f3(sig)} λ`],['Strehl (Maréchal)',str.toFixed(3),`at λ = ${S.lam} µm`],['Focus shift Δz',lenS(R.dz),'along the axis, exact'],['Lateral shift Δy',lenS(R.dy),'image moves in y'],['RMS spot',f3(R.spotRms*1e3)+' µm',`Airy radius ${f3(airy)} µm`]];
+ const kf=[['RMS WFE at best focus',nmS(R.rms),`${f3(sig)} λ`],['Strehl (Maréchal)',pc(str),`at λ = ${S.lam} µm`],['Focus shift Δz',lenS(R.dz),'along the axis, exact'],['Lateral shift Δy',lenS(R.dy),'image moves in y'],['RMS spot',f3(R.spotRms*1e3)+' µm',`Airy radius ${f3(airy)} µm`]];
  $('kf').innerHTML=kf.map((k,i)=>`<div class="${i===0?'hot':''}"><span>${k[0]}</span><b class="num">${k[1]}</b><span>${k[2]}</span></div>`).join('');
- $('sbar').innerHTML=`<span>WFE ${nmS(R.rms)}</span><span>Strehl ${str.toFixed(3)}</span><span>Δz ${lenS(R.dz)}</span>`;
+ $('sbar').innerHTML=`<span>WFE ${nmS(R.rms)}</span><span>Strehl ${pc(str)}</span><span>Δz ${lenS(R.dz)}</span>`;
  const w=[];const g=GLASS[S.mat];
  if(g&&(S.lam<g.r[0]||S.lam>g.r[1]))w.push(`λ is outside the Sellmeier validity range of ${g.name} (${g.r[0]}–${g.r[1]} µm).`);
  const sT=Math.sin(p.th*Math.PI/180),cT=Math.cos(p.th*Math.PI/180),foot=S.d/p.N;
@@ -189,7 +190,7 @@ function drawSpot(){
  x.fillStyle=col.ink;x.font=`${13*dpr}px UIsym,KaTeX_Main,serif`;x.fillText(`${bl} µm`,x0+bl/1000*sc+8*dpr,y0+4*dpr);
  x.fillStyle=col.mut;x.textAlign='right';x.fillText(`RMS ${f3(R.spotRms*1e3)} µm`,w-12*dpr,y0+4*dpr);x.textAlign='left';
 }
-$('copy').addEventListener('click',async()=>{if(!R)return;const p=R.p,lam=S.lam*1e-3,txt=[`Plate t=${p.t} mm, n=${p.n.toFixed(5)} (${S.mat==='man'?'manual':GLASS[S.mat].name}), θ=${p.th}°, F/${p.N}, λ=${S.lam} µm`,`RMS WFE at best focus: ${nmS(R.rms)} (${f3(R.rms/lam)} λ), Strehl ${Math.exp(-((2*Math.PI*R.rms/lam)**2)).toFixed(3)}`,`Δz = ${lenS(R.dz)}, Δy = ${lenS(R.dy)}, WFE without refocusing ${nmS(R.rmsNoFoc)}`,`Z6 astig ${nmS(R.z[5])}, Z7 coma ${nmS(R.z[6])}, Z11 spherical ${nmS(R.z[10])}`].join('\n');
+$('copy').addEventListener('click',async()=>{if(!R)return;const p=R.p,lam=S.lam*1e-3,txt=[`Plate t=${p.t} mm, n=${p.n.toFixed(5)} (${S.mat==='man'?'manual':GLASS[S.mat].name}), θ=${p.th}°, F/${p.N}, λ=${S.lam} µm`,`RMS WFE at best focus: ${nmS(R.rms)} (${f3(R.rms/lam)} λ), Strehl ${pc(Math.exp(-((2*Math.PI*R.rms/lam)**2)))}`,`Δz = ${lenS(R.dz)}, Δy = ${lenS(R.dy)}, WFE without refocusing ${nmS(R.rmsNoFoc)}`,`Z6 astig ${nmS(R.z[5])}, Z7 coma ${nmS(R.z[6])}, Z11 spherical ${nmS(R.z[10])}`].join('\n');
  const b=$('copy');try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch(e){b.textContent='Copy refused'}setTimeout(()=>b.textContent='Copy results',1600)});
 const redraw=()=>{colors();drawLay();drawMap();drawSpot()};
 const ro=new ResizeObserver(()=>{drawLay();drawMap();drawSpot()});ro.observe(svg);ro.observe($('wmap'));ro.observe($('spot'));

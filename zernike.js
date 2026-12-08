@@ -1,6 +1,8 @@
 {
 const $=id=>document.getElementById(id);
 const JM=200,TAU=2*Math.PI;
+const pc=v=>{const p=100*v;return p>=99.95?'100 %':p>=10?p.toFixed(1)+' %':p>=0.1?p.toFixed(2)+' %':p>0?'< 0.1 %':'0 %'};
+
 const INF=[[0,[0,0,4]],[0.13,[31,12,72]],[0.25,[85,15,109]],[0.38,[136,34,106]],[0.5,[186,54,85]],[0.63,[227,89,51]],[0.75,[249,140,10]],[0.88,[249,201,50]],[1,[252,255,164]]];
 const inf=t=>{t=Math.max(0,Math.min(1,t));for(let i=1;i<INF.length;i++)if(t<=INF[i][0]){const[a,ca]=INF[i-1],[b,cb]=INF[i],u=(t-a)/(b-a);return ca.map((v,k)=>v+(cb[k]-v)*u)}return INF[8][1]};
 
@@ -90,7 +92,7 @@ function render(){
  stats();psf();polar3();
  drawMap();draw3();drawPsf();
  const l=lnm(),mar=Math.exp(-((TAU*G2.rtt/l)**2));
- const kf=[['PV',nmS(G2.pv),`${fv(G2.pv/l)} λ`],['RMS',nmS(G2.rms),`${fv(G2.rms/l)} λ · ${fv(TAU*G2.rms/l)} rad`],['RMS without tip-tilt',nmS(G2.rtt),`${fv(G2.rtt/l)} λ`],['Peak Strehl (PSF)',PS.S.toFixed(3),`at λ = ${S.lam} µm`],['Maréchal Strehl',mar.toFixed(3),'σ without tip-tilt'],['Modes included',String(S.sel.length),S.sel.length?S.sel.slice().sort((a,b)=>a-b).slice(0,6).map(j=>'Z'+j).join(' ')+(S.sel.length>6?' …':''):'none']];
+ const kf=[['PV',nmS(G2.pv),`${fv(G2.pv/l)} λ`],['RMS',nmS(G2.rms),`${fv(G2.rms/l)} λ · ${fv(TAU*G2.rms/l)} rad`],['RMS without tip-tilt',nmS(G2.rtt),`${fv(G2.rtt/l)} λ`],['Peak Strehl (PSF)',pc(PS.S),`at λ = ${S.lam} µm`],['Maréchal Strehl',pc(mar),'σ without tip-tilt'],['Modes included',String(S.sel.length),S.sel.length?S.sel.slice().sort((a,b)=>a-b).slice(0,6).map(j=>'Z'+j).join(' ')+(S.sel.length>6?' …':''):'none']];
  $('z-kf').innerHTML=kf.map((x,i)=>`<div class="${i===3?'hot':''}"><span>${x[0]}</span><b class="num">${x[1]}</b><span>${x[2]}</span></div>`).join('');
  focusCard();
  const key=JSON.stringify([S.f,S.lam,S.eps,amax,S.sel.filter(j=>j!==S.f).map(j=>[j,S.amp[j]])]);if(key!==ckey){ckey=key;curve()}drawCurve();
@@ -103,8 +105,8 @@ function focusCard(){const o=M[S.f],a=S.amp[S.f]||0,l=lnm();
 function curve(){const j=S.f,R=NP,mk=mask(R),B=comp(R,j,true),Z=zg(j,R),k=TAU/lnm(),tt=j===2||j===3,idx=[];for(let i=0;i<mk.length;i++)if(mk[i])idx.push(i);
  const pts=[],mar=[],K=61;for(let s=0;s<K;s++){const a=-amax+2*amax*s/(K-1);let cr=0,ci=0,sm=0,sq=0;for(const i of idx){const w=B[i]+(tt?0:a*Z[i]),ph=k*w;cr+=Math.cos(ph);ci+=Math.sin(ph);sm+=w;sq+=w*w}
   const n=idx.length||1,me=sm/n;pts.push([a,(cr*cr+ci*ci)/(n*n)]);mar.push([a,Math.exp(-(k*k)*Math.max(0,sq/n-me*me))])}CD={pts,mar}}
-function drawCurve(){const s=$('z-cur'),W=s.clientWidth,H=s.clientHeight;if(!W||!CD)return;const m={l:40,r:14,t:12,b:34},X=a=>m.l+(a+amax)/(2*amax)*(W-m.l-m.r),Y=v=>m.t+(1-v)*(H-m.t-m.b);
- let h='';for(const t of[0,0.25,0.5,0.75,1])h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${t}</text>`;
+function drawCurve(){const s=$('z-cur'),W=s.clientWidth,H=s.clientHeight;if(!W||!CD)return;const m={l:50,r:14,t:12,b:34},X=a=>m.l+(a+amax)/(2*amax)*(W-m.l-m.r),Y=v=>m.t+(1-v)*(H-m.t-m.b);
+ let h='';for(const t of[0,0.25,0.5,0.75,1])h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${t*100} %</text>`;
  for(const f of[-1,-0.5,0,0.5,1]){const a=f*amax;h+=`<text x="${X(a)}" y="${H-m.b+18}" text-anchor="middle">${fv(toU(S.f,a))}</text>`}
  h+=`<line x1="${X(0)}" x2="${X(0)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)"/><text x="${W-m.r}" y="${H-4}" text-anchor="end">${UL[S.unit]}</text>`;
  const pd=P=>P.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
@@ -131,7 +133,7 @@ function draw3(){const c=$('z-3d');if(!c.clientWidth||!G3)return;const{w,h}=fit(
 function drawPsf(){const c=$('z-psf');if(!c.clientWidth||!PS)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),CR=96,o=document.createElement('canvas');o.width=o.height=CR;const ox=o.getContext('2d'),img=ox.createImageData(CR,CR),n2=PS.np*PS.np||1;
  for(let v=0;v<CR;v++)for(let u=0;u<CR;u++){const kx=(u-CR/2+N)%N,ky=(v-CR/2+N)%N,I=RE[ky*N+kx]/n2,t=S.log?(Math.log10(Math.max(I,1e-6))+4)/4:I,cl=hot(t),q=4*(v*CR+u);img.data[q]=cl[0];img.data[q+1]=cl[1];img.data[q+2]=cl[2];img.data[q+3]=255}
  ox.putImageData(img,0,0);const sz=Math.min(w,h);x.imageSmoothingEnabled=true;x.drawImage(o,(w-sz)/2,(h-sz)/2,sz,sz);
- x.fillStyle='#fff';x.font=`${13*dpr}px UIsym,KaTeX_Main,serif`;x.fillText(`S = ${PS.S.toFixed(3)}`,(w-sz)/2+10*dpr,(h-sz)/2+22*dpr)}
+ x.fillStyle='#fff';x.font=`${13*dpr}px UIsym,KaTeX_Main,serif`;x.fillText(`S = ${pc(PS.S)}`,(w-sz)/2+10*dpr,(h-sz)/2+22*dpr)}
 // 3D drag
 const c3=$('z-3d');let drag=null;
 c3.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,tilt];c3.setPointerCapture(e.pointerId);c3.style.cursor='grabbing'});

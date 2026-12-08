@@ -16,13 +16,13 @@ const tau=l=>0.314*r0(l)/P.v*1e3;
 const th0=l=>0.314*cz()*r0(l)/(P.h*1e3)/AS;
 const sAO=l=>dJ(P.J)*Math.pow(P.D/r0(l),5/3);
 const SAO=l=>Math.exp(-sAO(l));
-const pS=v=>v>=0.001?v.toFixed(3):v>0?'< 0.001':'0';
+const pS=v=>{const p=100*v;return p>=99.95?'100 %':p>=10?p.toFixed(1)+' %':p>=0.1?p.toFixed(2)+' %':p>0?'< 0.1 %':'0 %'};
 const p3=v=>v>=100?v.toFixed(0):v>=10?v.toFixed(1):v>=1?v.toFixed(2):v.toPrecision(3);
 const fields={lr:'s-lr',lt:'s-lt',z:'s-z',D:'s-D',v:'s-v',h:'s-h',J:'s-J'};
-function fill(skip){for(const k in fields)if(fields[k]!==skip)$(fields[k]).value=P[k];if(skip!=='s-sig')$('s-sig').value=+P.sig.toPrecision(5);if(skip!=='s-S')$('s-S').value=+Sg(P.lr).toPrecision(5);if(skip!=='s-r0')$('s-r0').value=+(P.r0*100).toPrecision(5);if(skip!=='s-see')$('s-see').value=+(0.98*0.5e-6/P.r0/AS).toPrecision(5)}
+function fill(skip){for(const k in fields)if(fields[k]!==skip)$(fields[k]).value=P[k];if(skip!=='s-sig')$('s-sig').value=+P.sig.toPrecision(5);if(skip!=='s-S')$('s-S').value=+(100*Sg(P.lr)).toPrecision(5);if(skip!=='s-r0')$('s-r0').value=+(P.r0*100).toPrecision(5);if(skip!=='s-see')$('s-see').value=+(0.98*0.5e-6/P.r0/AS).toPrecision(5)}
 for(const k in fields)$(fields[k]).addEventListener('input',e=>{const v=num(e.target.value);if(!(v>0)&&!(k==='z'&&v===0))return;P[k]=k==='J'?Math.max(1,Math.round(v)):v;fill(fields[k]);upd()});
 $('s-sig').addEventListener('input',e=>{const v=num(e.target.value);if(v>=0){P.sig=v;fill('s-sig');upd()}});
-$('s-S').addEventListener('input',e=>{const v=num(e.target.value);if(v>0&&v<=1){P.sig=P.lr*1000/(2*Math.PI)*Math.sqrt(-Math.log(v));fill('s-S');upd()}});
+$('s-S').addEventListener('input',e=>{const v=num(e.target.value)/100;if(v>0&&v<=1){P.sig=P.lr*1000/(2*Math.PI)*Math.sqrt(-Math.log(v));fill('s-S');upd()}});
 $('s-r0').addEventListener('input',e=>{const v=num(e.target.value);if(v>0){P.r0=v/100;fill('s-r0');upd()}});
 $('s-see').addEventListener('input',e=>{const v=num(e.target.value);if(v>0){P.r0=0.98*0.5e-6/(v*AS);fill('s-see');upd()}});
 for(const id of['s-sig','s-S','s-r0','s-see',...Object.values(fields)])$(id).addEventListener('blur',()=>fill());
@@ -46,8 +46,8 @@ function axes(W,H,m,X,ytk,Y,yl,yr){let h='';const sm=W<520;
  TX.filter((t,i)=>!sm||i%2===0).forEach(t=>{h+=`<text x="${X(t)}" y="${H-m.b+18}" text-anchor="middle">${t}</text>`});
  h+=`<line x1="${m.l}" y1="${H-m.b}" x2="${W-m.r}" y2="${H-m.b}" stroke="var(--ink)"/><text x="${W-m.r}" y="${H-6}" text-anchor="end">λ (µm)</text>`;return h}
 const path=(X,Y,f)=>{let d='';for(let i=0;i<=200;i++){const l=LX[0]*Math.pow(LX[1]/LX[0],i/200),y=f(l);if(isFinite(y))d+=(d?'L':'M')+X(l).toFixed(1)+','+Y(y).toFixed(1)}return d};
-function draw1(){const s=$('s-ch1'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:44,r:18,t:26,b:40},X=xs(W,m),Y=v=>m.t+(1-v)*(H-m.t-m.b);
- let h=axes(W,H,m,X,[0,0.2,0.4,0.6,0.8,1],Y,t=>t.toFixed(1));
+function draw1(){const s=$('s-ch1'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:50,r:18,t:26,b:40},X=xs(W,m),Y=v=>m.t+(1-v)*(H-m.t-m.b);
+ let h=axes(W,H,m,X,[0,0.2,0.4,0.6,0.8,1],Y,t=>Math.round(t*100)+' %');
  h+=`<path d="${path(X,Y,SAO)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 5"/>`;
  h+=`<path d="${path(X,Y,Sg)}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
  const l=Math.min(Math.max(P.lt,LX[0]),LX[1]);h+=`<line x1="${X(l)}" y1="${m.t}" x2="${X(l)}" y2="${H-m.b}" stroke="var(--acc)" stroke-width="1"/><circle cx="${X(l)}" cy="${Y(Sg(l))}" r="5" fill="var(--acc)"/><circle cx="${X(l)}" cy="${Y(SAO(l))}" r="4.5" fill="var(--pan)" stroke="var(--ink)" stroke-width="2"/>`;
