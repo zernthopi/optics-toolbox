@@ -1,7 +1,7 @@
 {
 const GLASS={
  bk7:{name:'N-BK7',c:[1.03961212,0.231792344,1.01046945,0.00600069867,0.0200179144,103.560653],r:[0.3,2.5]},
- sio2:{name:'Silice fondue',c:[0.6961663,0.4079426,0.8974794,0.0684043**2,0.1162414**2,9.896161**2],r:[0.21,3.7]},
+ sio2:{name:'Fused silica',c:[0.6961663,0.4079426,0.8974794,0.0684043**2,0.1162414**2,9.896161**2],r:[0.21,3.7]},
  caf2:{name:'CaF₂',c:[0.5675888,0.4710914,3.8484723,0.050263605**2,0.1003909**2,34.649040**2],r:[0.23,9.7]},
  sf11:{name:'N-SF11',c:[1.73759695,0.313747346,1.89878101,0.013188707,0.0623068142,155.23629],r:[0.37,2.5]}
 };
@@ -53,11 +53,11 @@ function compute(p){
 const $=id=>document.getElementById(id);
 const DEF={t:10,mat:'bk7',n:1.5168,th:10,fn:17.75,lam:1,l1:0.9,l2:1.1,d:100,exag:true};
 const PRE=[
- ['Lame BK7 10 mm, 10°, F/17.75',{t:10,mat:'bk7',th:10,fn:17.75,lam:1,l1:0.9,l2:1.1,d:100}],
- ['Hublot ELT silice 30 mm, F/17.75',{t:30,mat:'sio2',th:0,fn:17.75,lam:1.65,l1:1.45,l2:1.85,d:300}],
- ['Dichroïque 45°, F/17.75',{t:10,mat:'sio2',th:45,fn:17.75,lam:1,l1:0.8,l2:1.2,d:150}],
- ['Fenêtre cryostat CaF₂, F/4',{t:8,mat:'caf2',th:3,fn:4,lam:2.2,l1:1.95,l2:2.45,d:40}],
- ['Faisceau rapide N-SF11, F/2',{t:20,mat:'sf11',th:15,fn:2,lam:0.633,l1:0.55,l2:0.75,d:60}]
+ ['BK7 plate 10 mm, 10°, F/17.75',{t:10,mat:'bk7',th:10,fn:17.75,lam:1,l1:0.9,l2:1.1,d:100}],
+ ['ELT silica window 30 mm, F/17.75',{t:30,mat:'sio2',th:0,fn:17.75,lam:1.65,l1:1.45,l2:1.85,d:300}],
+ ['45° dichroic, F/17.75',{t:10,mat:'sio2',th:45,fn:17.75,lam:1,l1:0.8,l2:1.2,d:150}],
+ ['CaF₂ cryostat window, F/4',{t:8,mat:'caf2',th:3,fn:4,lam:2.2,l1:1.95,l2:2.45,d:40}],
+ ['Fast beam N-SF11, F/2',{t:20,mat:'sf11',th:15,fn:2,lam:0.633,l1:0.55,l2:0.75,d:60}]
 ];
 let S={...DEF};
 try{const s=JSON.parse(localStorage.getItem('plateAb1')||'null');if(s)S={...DEF,...s}}catch(e){}
@@ -77,7 +77,7 @@ $('ctl').addEventListener('submit',e=>e.preventDefault());
 const f3=v=>{const a=Math.abs(v);return a===0?'0':a>=100?v.toFixed(0):a>=10?v.toFixed(1):a>=1?v.toFixed(2):a>=0.01?v.toFixed(3):v.toPrecision(2)};
 const nmS=mm=>{const v=mm*1e6;return Math.abs(v)>=1e4?f3(v/1000)+' µm':f3(v)+' nm'};
 const lenS=mm=>Math.abs(mm)>=1?f3(mm)+' mm':f3(mm*1000)+' µm';
-const NAMES=['Piston','Tilt X','Tilt Y','Défocus','Astig. 45°','Astig. 0°','Coma Y','Coma X','Trèfle Y','Trèfle X','Sphérique','Astig. 2 0°','Astig. 2 45°','Quadrifoil 0°','Quadrifoil 45°','Coma 2 X','Coma 2 Y','Trèfle 2 X','Trèfle 2 Y','Pentafoil X','Pentafoil Y','Sphérique 2'];
+const NAMES=['Piston','Tilt X','Tilt Y','Defocus','Astig. 45°','Astig. 0°','Coma Y','Coma X','Trefoil Y','Trefoil X','Spherical','2nd astig. 0°','2nd astig. 45°','Quadrafoil 0°','Quadrafoil 45°','2nd coma X','2nd coma Y','2nd trefoil X','2nd trefoil Y','Pentafoil X','Pentafoil Y','2nd spherical'];
 let R=null,Tgt=null,Disp=null,anim=0;
 const col={};
 function colors(){const p=$('cProbe');for(const k of['ink','mut','pan','line','pink','glass','blue','bg']){p.style.color=`var(--${k})`;col[k]=getComputedStyle(p).color}}
@@ -88,20 +88,20 @@ function update(){
  const n=nOf(),p={t:Math.max(0,S.t),n,th:Math.min(Math.max(S.th,0),75),N:Math.max(S.fn,0.6),lam:S.lam};
  R=compute(p);R.p=p;
  const lam=S.lam*1e-3,sig=R.rms/lam,str=Math.exp(-((2*Math.PI*sig)**2)),airy=1.22*S.lam*p.N;
- $('nHint').textContent=S.mat==='man'?'Indice saisi à la main, sans dispersion.':`Sellmeier ${GLASS[S.mat].name} à λ = ${S.lam} µm.`;
- const kf=[['WFE RMS au meilleur foyer',nmS(R.rms),`${f3(sig)} λ`],['Strehl (Maréchal)',str.toFixed(3),`à λ = ${S.lam} µm`],['Déplacement focal Δz',lenS(R.dz),'le long de l\'axe, exact'],['Décalage latéral Δy',lenS(R.dy),'image déplacée en y'],['Spot RMS',f3(R.spotRms*1e3)+' µm',`rayon d'Airy ${f3(airy)} µm`]];
+ $('nHint').textContent=S.mat==='man'?'Index typed by hand, no dispersion.':`Sellmeier ${GLASS[S.mat].name} at λ = ${S.lam} µm.`;
+ const kf=[['RMS WFE at best focus',nmS(R.rms),`${f3(sig)} λ`],['Strehl (Maréchal)',str.toFixed(3),`at λ = ${S.lam} µm`],['Focus shift Δz',lenS(R.dz),'along the axis, exact'],['Lateral shift Δy',lenS(R.dy),'image moves in y'],['RMS spot',f3(R.spotRms*1e3)+' µm',`Airy radius ${f3(airy)} µm`]];
  $('kf').innerHTML=kf.map((k,i)=>`<div class="${i===0?'hot':''}"><span>${k[0]}</span><b class="num">${k[1]}</b><span>${k[2]}</span></div>`).join('');
  $('sbar').innerHTML=`<span>WFE ${nmS(R.rms)}</span><span>Strehl ${str.toFixed(3)}</span><span>Δz ${lenS(R.dz)}</span>`;
  const w=[];const g=GLASS[S.mat];
- if(g&&(S.lam<g.r[0]||S.lam>g.r[1]))w.push(`λ hors du domaine de validité Sellmeier de ${g.name} (${g.r[0]}–${g.r[1]} µm).`);
+ if(g&&(S.lam<g.r[0]||S.lam>g.r[1]))w.push(`λ is outside the Sellmeier validity range of ${g.name} (${g.r[0]}–${g.r[1]} µm).`);
  const sT=Math.sin(p.th*Math.PI/180),cT=Math.cos(p.th*Math.PI/180),foot=S.d/p.N;
- if(S.d-p.t/(2*cT)-foot/2*Math.abs(sT/cT)<=0)w.push('Le foyer tombe dans la lame ou devant elle : augmentez d.');
- if(sig>0.25)w.push('WFE > λ/4 : la formule de Maréchal n\'est plus fiable.');
+ if(S.d-p.t/(2*cT)-foot/2*Math.abs(sT/cT)<=0)w.push('The focus falls inside or in front of the plate: increase d.');
+ if(sig>0.25)w.push('WFE > λ/4: the Maréchal approximation is no longer reliable.');
  $('warn').textContent=w.join(' ');
  // Zernike bars
  const z=R.z.map(v=>v*1e6),mx=Math.max(1e-12,...z.slice(4,22).map(Math.abs));
  const grp=(f)=>Math.sqrt(z.reduce((s,v,i)=>{const q=noll(i+1);return s+(i>=4&&f(q.n,q.m)?v*v:0)},0));
- const G=[['Sphérique',grp((n,m)=>m===0)],['Coma',grp((n,m)=>m===1)],['Astigmatisme',grp((n,m)=>m===2)],['Trèfle et plus',grp((n,m)=>m>=3)]];
+ const G=[['Spherical',grp((n,m)=>m===0)],['Coma',grp((n,m)=>m===1)],['Astigmatism',grp((n,m)=>m===2)],['Trefoil and higher',grp((n,m)=>m>=3)]];
  const gm=Math.max(1e-12,...G.map(x=>x[1]));
  const bar=(v,m,c)=>`<i style="left:0;width:${Math.min(100,Math.abs(v)/m*100)}%;background:${c}"></i>`;
  $('zb').innerHTML=G.map(x=>`<div class="zr gp"><span>${x[0]}</span><span class="tr">${bar(x[1],gm,'var(--pink)')}</span><span class="v num">${f3(x[1])}</span></div>`).join('')+'<div class="zsep"></div>'+
@@ -110,18 +110,18 @@ function update(){
  const sd=R.seid,ex={sph:Math.abs(z[10]),coma:Math.abs(z[6]),ast:Math.abs(z[5])};
  const dev=(a,b)=>b<1e-9&&a<1e-9?'—':((a-b)/Math.max(b,1e-12)*100).toFixed(1)+' %';
  const dzp=p.t*(1-1/p.n);
- $('sei').innerHTML=[['Sphérique |Z11|',nmS(sd.sph),nmS(ex.sph/1e6),dev(ex.sph,sd.sph*1e6)],['Coma |Z7|',nmS(sd.coma),nmS(ex.coma/1e6),dev(ex.coma,sd.coma*1e6)],['Astigmatisme |Z6|',nmS(sd.ast),nmS(ex.ast/1e6),dev(ex.ast,sd.ast*1e6)],
+ $('sei').innerHTML=[['Spherical |Z11|',nmS(sd.sph),nmS(ex.sph/1e6),dev(ex.sph,sd.sph*1e6)],['Coma |Z7|',nmS(sd.coma),nmS(ex.coma/1e6),dev(ex.coma,sd.coma*1e6)],['Astigmatism |Z6|',nmS(sd.ast),nmS(ex.ast/1e6),dev(ex.ast,sd.ast*1e6)],
   ['W040, W131, W222 (PV)',`${nmS(R.W040)}, ${nmS(R.W131)}, ${nmS(R.W222)}`,'',''],
-  ['Δz, t(n−1)/n paraxial',lenS(dzp),lenS(R.dz),dev(R.dz,dzp)],['Δy, rayon principal',lenS(R.Dchief),lenS(R.dy),dev(R.dy,R.Dchief)]]
+  ['Δz, t(n−1)/n paraxial',lenS(dzp),lenS(R.dz),dev(R.dz,dzp)],['Δy, chief ray',lenS(R.Dchief),lenS(R.dy),dev(R.dy,R.Dchief)]]
   .map(r=>`<tr><td>${r[0]}</td><td class="r num">${r[1]}</td><td class="r num">${r[2]}</td><td class="r num">${r[3]}</td></tr>`).join('');
  // geometry + chromatism
- const rows=[['Indice à λ',`n = ${p.n.toFixed(5)}`],['Ouverture numérique',`NA = ${R.NA.toFixed(4)}`],['Empreinte du faisceau sur la lame',`Ø ${f3(foot)} mm`],['Rayon d\'Airy 1,22 λF#',`${f3(airy)} µm`],['WFE sans refocalisation',`${nmS(R.rmsNoFoc)} RMS (piston et tilt retirés)`],['Meilleur foyer spot (tracé de rayons)',`Δz = ${lenS(R.zf)}`]];
+ const rows=[['Index at λ',`n = ${p.n.toFixed(5)}`],['Numerical aperture',`NA = ${R.NA.toFixed(4)}`],['Beam footprint on the plate',`Ø ${f3(foot)} mm`],['Airy radius 1.22 λF#',`${f3(airy)} µm`],['WFE without refocusing',`${nmS(R.rmsNoFoc)} RMS (piston and tilt removed)`],['Best spot focus (ray trace)',`Δz = ${lenS(R.zf)}`]];
  if(S.mat!=='man'){const n1=nGlass(S.mat,S.l1),n2=nGlass(S.mat,S.l2),dzc=p.t*(1/n2-1/n1),D=n=>p.t*sT*(1-cT/Math.sqrt(n*n-sT*sT)),dyc=D(n1)-D(n2),wc=Math.abs(dzc)/(16*Math.sqrt(3)*p.N*p.N);
-  rows.push(['n(λmin), n(λmax)',`${n1.toFixed(5)}, ${n2.toFixed(5)}`],['Chromatisme axial Δz(λmin) − Δz(λmax)',lenS(dzc)],['Défocus équivalent sur la bande',`${nmS(wc)} RMS`],['Chromatisme latéral Δy',p.th>0?`${f3(dyc*1000)} µm, soit ${f3(Math.abs(dyc*1000)/airy)} rayon d'Airy`:'0 (lame non inclinée)']);
-  $('chCap').textContent=`Bande ${S.l1}–${S.l2} µm, dispersion ${GLASS[S.mat].name}`}
- else $('chCap').textContent='Choisissez un verre du catalogue pour le chromatisme.';
+  rows.push(['n(λmin), n(λmax)',`${n1.toFixed(5)}, ${n2.toFixed(5)}`],['Axial colour Δz(λmin) − Δz(λmax)',lenS(dzc)],['Equivalent defocus over the band',`${nmS(wc)} RMS`],['Lateral colour Δy',p.th>0?`${f3(dyc*1000)} µm, i.e. ${f3(Math.abs(dyc*1000)/airy)} Airy radius`:'0 (plate not tilted)']);
+  $('chCap').textContent=`Band ${S.l1}–${S.l2} µm, ${GLASS[S.mat].name} dispersion`}
+ else $('chCap').textContent='Pick a catalogue glass to get chromatic effects.';
  $('geo').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="r num" style="white-space:normal">${r[1]}</td></tr>`).join('');
- $('sCap').textContent=`Au plan de plus petit spot. Cercle : rayon d'Airy ${f3(airy)} µm.`;
+ $('sCap').textContent=`At the plane of smallest spot. Circle: Airy radius ${f3(airy)} µm.`;
  Tgt={t:p.t,th:p.th,d:S.d,n:p.n,Nd:S.exag?Math.min(p.N,4):p.N};
  if(!Disp||matchMedia('(prefers-reduced-motion: reduce)').matches)Disp={...Tgt};
  if(!anim)anim=requestAnimationFrame(tick);
@@ -162,7 +162,7 @@ function drawLay(){
  const top=corners.reduce((a,c)=>c[1]>a[1]?c:a);
  h+=tx(top,`t ${f3(Tgt.t)} mm · n ${Tgt.n.toFixed(3)} · θ ${f3(Tgt.th)}°`,'middle',-12);
  h+=`<text x="${((+X([0,0])+ +X(Fp))/2).toFixed(1)}" y="${yb+18}" text-anchor="middle" fill="var(--pink)">Δz ${lenS(R.dz)}${Math.abs(R.dy)>1e-6?' · Δy '+lenS(R.dy):''}</text>`;
- h+=`<text x="${padX}" y="20" fill="var(--mut)">${S.exag&&Tgt.Nd<R.p.N?`Cône affiché F/${f3(Tgt.Nd)}, calcul à F/${f3(R.p.N)}`:`À l'échelle, F/${f3(R.p.N)}`}</text>`;
+ h+=`<text x="${padX}" y="20" fill="var(--mut)">${S.exag&&Tgt.Nd<R.p.N?`Cone drawn at F/${f3(Tgt.Nd)}, computed at F/${f3(R.p.N)}`:`To scale, F/${f3(R.p.N)}`}</text>`;
  svg.innerHTML=h;
 }
 function fitCanvas(c){const w=c.clientWidth,h=c.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);c.width=Math.max(1,Math.round(w*dpr));c.height=Math.max(1,Math.round(h*dpr));return{w:c.width,h:c.height,dpr}}
@@ -188,8 +188,8 @@ function drawSpot(){
  x.fillStyle=col.ink;x.font=`${13*dpr}px Inter,sans-serif`;x.fillText(`${bl} µm`,x0+bl/1000*sc+8*dpr,y0+4*dpr);
  x.fillStyle=col.mut;x.textAlign='right';x.fillText(`RMS ${f3(R.spotRms*1e3)} µm`,w-12*dpr,y0+4*dpr);x.textAlign='left';
 }
-$('copy').addEventListener('click',async()=>{if(!R)return;const p=R.p,lam=S.lam*1e-3,txt=[`Lame t=${p.t} mm, n=${p.n.toFixed(5)} (${S.mat==='man'?'manuel':GLASS[S.mat].name}), θ=${p.th}°, F/${p.N}, λ=${S.lam} µm`,`WFE RMS meilleur foyer : ${nmS(R.rms)} (${f3(R.rms/lam)} λ), Strehl ${Math.exp(-((2*Math.PI*R.rms/lam)**2)).toFixed(3)}`,`Δz = ${lenS(R.dz)}, Δy = ${lenS(R.dy)}, WFE sans refocalisation ${nmS(R.rmsNoFoc)}`,`Z6 astig ${nmS(R.z[5])}, Z7 coma ${nmS(R.z[6])}, Z11 sphérique ${nmS(R.z[10])}`].join('\n');
- const b=$('copy');try{await navigator.clipboard.writeText(txt);b.textContent='Copié'}catch(e){b.textContent='Copie refusée'}setTimeout(()=>b.textContent='Copier les résultats',1600)});
+$('copy').addEventListener('click',async()=>{if(!R)return;const p=R.p,lam=S.lam*1e-3,txt=[`Plate t=${p.t} mm, n=${p.n.toFixed(5)} (${S.mat==='man'?'manual':GLASS[S.mat].name}), θ=${p.th}°, F/${p.N}, λ=${S.lam} µm`,`RMS WFE at best focus: ${nmS(R.rms)} (${f3(R.rms/lam)} λ), Strehl ${Math.exp(-((2*Math.PI*R.rms/lam)**2)).toFixed(3)}`,`Δz = ${lenS(R.dz)}, Δy = ${lenS(R.dy)}, WFE without refocusing ${nmS(R.rmsNoFoc)}`,`Z6 astig ${nmS(R.z[5])}, Z7 coma ${nmS(R.z[6])}, Z11 spherical ${nmS(R.z[10])}`].join('\n');
+ const b=$('copy');try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch(e){b.textContent='Copy refused'}setTimeout(()=>b.textContent='Copy results',1600)});
 const redraw=()=>{colors();drawLay();drawMap();drawSpot()};
 const ro=new ResizeObserver(()=>{drawLay();drawMap();drawSpot()});ro.observe(svg);ro.observe($('wmap'));ro.observe($('spot'));
 const mo=new MutationObserver(redraw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});

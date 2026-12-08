@@ -16,7 +16,7 @@ const tau=l=>0.314*r0(l)/P.v*1e3;
 const th0=l=>0.314*cz()*r0(l)/(P.h*1e3)/AS;
 const sAO=l=>dJ(P.J)*Math.pow(P.D/r0(l),5/3);
 const SAO=l=>Math.exp(-sAO(l));
-const pS=v=>v>=0.001?v.toFixed(3):v>0?'< 0,001':'0';
+const pS=v=>v>=0.001?v.toFixed(3):v>0?'< 0.001':'0';
 const p3=v=>v>=100?v.toFixed(0):v>=10?v.toFixed(1):v>=1?v.toFixed(2):v.toPrecision(3);
 const fields={lr:'s-lr',lt:'s-lt',z:'s-z',D:'s-D',v:'s-v',h:'s-h',J:'s-J'};
 function fill(skip){for(const k in fields)if(fields[k]!==skip)$(fields[k]).value=P[k];if(skip!=='s-sig')$('s-sig').value=+P.sig.toPrecision(5);if(skip!=='s-S')$('s-S').value=+Sg(P.lr).toPrecision(5);if(skip!=='s-r0')$('s-r0').value=+(P.r0*100).toPrecision(5);if(skip!=='s-see')$('s-see').value=+(0.98*0.5e-6/P.r0/AS).toPrecision(5)}
@@ -30,8 +30,8 @@ $('s-ctl').addEventListener('submit',e=>e.preventDefault());
 function upd(){
  save();const l=P.lt;
  $('s-St').textContent=pS(Sg(l));
- $('s-St2').textContent=`σ = ${p3(P.sig)} nm = ${p3(P.sig/(l*1000))} λ = ${p3(2*Math.PI*P.sig/(l*1000))} rad à ${l} µm`;
- const k=[['r₀ à λ cible',`${p3(r0(l)*100)} cm`,`z = ${P.z}°`],['Seeing à λ cible',`${p3(fw(l))}″`,'FWHM, Kolmogorov'],['τ₀',`${p3(tau(l))} ms`,`v̄ = ${P.v} m/s`],['θ₀',`${p3(th0(l))}″`,`h̄ = ${P.h} km`],['Strehl AO',pS(SAO(l)),`J = ${P.J}, σ² = ${p3(sAO(l))} rad²`]];
+ $('s-St2').textContent=`σ = ${p3(P.sig)} nm = ${p3(P.sig/(l*1000))} λ = ${p3(2*Math.PI*P.sig/(l*1000))} rad at ${l} µm`;
+ const k=[['r₀ at target λ',`${p3(r0(l)*100)} cm`,`z = ${P.z}°`],['Seeing at target λ',`${p3(fw(l))}″`,'FWHM, Kolmogorov'],['τ₀',`${p3(tau(l))} ms`,`v̄ = ${P.v} m/s`],['θ₀',`${p3(th0(l))}″`,`h̄ = ${P.h} km`],['Strehl AO',pS(SAO(l)),`J = ${P.J}, σ² = ${p3(sAO(l))} rad²`]];
  $('s-kf').innerHTML=k.map(x=>`<div><span>${x[0]}</span><b class="num">${x[1]}</b><span>${x[2]}</span></div>`).join('');
  let bi=0;BANDS.forEach((b,i)=>{if(Math.abs(Math.log(b[1]/l))<Math.abs(Math.log(BANDS[bi][1]/l)))bi=i});
  $('s-tab').tBodies[0].innerHTML=BANDS.map((b,i)=>{const x=b[1];return `<tr class="${i===bi?'hl':''}"><td>${b[0]}</td><td class="num">${x}</td><td class="num">${p3(r0(x)*100)}</td><td class="num">${p3(fw(x))}</td><td class="num">${p3(tau(x))}</td><td class="num">${p3(th0(x))}</td><td class="num">${p3(P.D/r0(x))}</td><td class="num">${p3(x*1e-6/P.D/AS*1e3)}</td><td class="num">${pS(Sg(x))}</td><td class="num">${pS(SAO(x))}</td></tr>`}).join('');
@@ -43,7 +43,7 @@ function axes(W,H,m,X,ytk,Y,yl,yr){let h='';const sm=W<520;
  for(const b of BANDS)h+=`<line x1="${X(b[1])}" y1="${m.t}" x2="${X(b[1])}" y2="${H-m.b}" stroke="var(--line)" stroke-width="1"/><text x="${X(b[1])}" y="${m.t-6}" text-anchor="middle">${b[0]}</text>`;
  for(const t of ytk)h+=`<line x1="${m.l}" y1="${Y(t)}" x2="${W-m.r}" y2="${Y(t)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${yl(t)}</text>`;
  if(yr)h+=yr;
- TX.filter((t,i)=>!sm||i%2===0).forEach(t=>{h+=`<text x="${X(t)}" y="${H-m.b+18}" text-anchor="middle">${String(t).replace('.',',')}</text>`});
+ TX.filter((t,i)=>!sm||i%2===0).forEach(t=>{h+=`<text x="${X(t)}" y="${H-m.b+18}" text-anchor="middle">${t}</text>`});
  h+=`<line x1="${m.l}" y1="${H-m.b}" x2="${W-m.r}" y2="${H-m.b}" stroke="var(--ink)"/><text x="${W-m.r}" y="${H-6}" text-anchor="end">λ (µm)</text>`;return h}
 const path=(X,Y,f)=>{let d='';for(let i=0;i<=200;i++){const l=LX[0]*Math.pow(LX[1]/LX[0],i/200),y=f(l);if(isFinite(y))d+=(d?'L':'M')+X(l).toFixed(1)+','+Y(y).toFixed(1)}return d};
 function draw1(){const s=$('s-ch1'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:44,r:18,t:26,b:40},X=xs(W,m),Y=v=>m.t+(1-v)*(H-m.t-m.b);

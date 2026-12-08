@@ -1,12 +1,12 @@
-# Boîte à outils optique
+# Optics Toolbox
 
-Application web statique (HTML + JavaScript, sans dépendance) pour l'ingénierie optique et l'instrumentation astronomique.
+A static web app (HTML + JavaScript, no build step) for optical engineering and astronomical instrumentation.
 
-- **Lame à faces parallèles** : aberrations exactes d'une lame plane dans un faisceau convergent (front d'onde à tous les ordres, Zernike, spot diagram, chromatisme, comparaison Seidel).
-- **Angles et plate scale** : rad, °, ′, ″, mas, µas, h m s, λ/D, plan focal et pixels selon D et F/#, angle solide.
-- **Strehl et r₀** : Maréchal, mise à l'échelle en λ, r₀, seeing, τ₀, θ₀, résidu de Noll après J modes corrigés.
-- **Zernike** : 200 premiers modes de Noll, formules, rapports PV/RMS, carte 2D, surface 3D, PSF par FFT et Strehl.
+- **Plane-parallel plate**: exact aberrations of a plate in a converging beam (all-order wavefront, Zernike decomposition, spot diagram, chromatic effects, comparison with third-order Seidel theory).
+- **Angles and sampling**: rad, °, ′, ″, mas, µas, h m s, λ/D, focal-plane and pixel units from D and F/#, solid angle; Airy PSF on the pixel grid, detected image, radial profile, encircled energy and optical/pixel/system MTF.
+- **Strehl and r₀**: Maréchal approximation and wavelength scaling, r₀, seeing, τ₀, θ₀, Noll residual after J corrected modes.
+- **Zernike**: first 200 Noll modes with thumbnails and LaTeX formulas, PV/RMS ratios, 2D map, 3D surface, FFT PSF and Strehl ratio.
 
-Chaque outil a son lien direct : `#lame`, `#angles`, `#strehl`, `#zernike`.
+Each tool has a direct link: `#plate`, `#angles`, `#strehl`, `#zernike`.
 
-Pour l'utiliser en local, il suffit d'ouvrir `index.html` dans un navigateur.
+Equations are rendered with KaTeX, loaded from cdnjs. To use it locally, open `index.html` in a browser.
