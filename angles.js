@@ -58,8 +58,9 @@ const J1=x=>{const ax=Math.abs(x);if(ax<8){const y=x*x;return x*(72362614232.0+y
  const z=8/ax,y=z*z,xx=ax-2.356194491,a1=1+y*(0.183105e-2+y*(-0.3516396496e-4+y*(0.2457520174e-5+y*(-0.240337019e-6)))),a2=0.04687499995+y*(-0.2002690873e-3+y*(0.8449199096e-5+y*(-0.88228987e-6+y*0.105787412e-6)));const r=Math.sqrt(0.636619772/ax)*(Math.cos(xx)*a1-z*Math.sin(xx)*a2);return x<0?-r:r};
 const airy=x=>x<1e-6?1:(2*J1(x)/x)**2;
 const EE=x=>1-J0(x)**2-J1(x)**2;
-const HOT=[[0,[6,22,46]],[0.35,[23,105,166]],[0.7,[255,46,126]],[1,[255,255,255]]];
-const hot=t=>{t=Math.max(0,Math.min(1,t));for(let i=1;i<HOT.length;i++)if(t<=HOT[i][0]){const[a,ca]=HOT[i-1],[b,cb]=HOT[i],u=(t-a)/(b-a);return ca.map((v,k)=>v+(cb[k]-v)*u)}return HOT[3][1]};
+const INF=[[0,[0,0,4]],[0.13,[31,12,72]],[0.25,[85,15,109]],[0.38,[136,34,106]],[0.5,[186,54,85]],[0.63,[227,89,51]],[0.75,[249,140,10]],[0.88,[249,201,50]],[1,[252,255,164]]];
+const inf=t=>{t=Math.max(0,Math.min(1,t));for(let i=1;i<INF.length;i++)if(t<=INF[i][0]){const[a,ca]=INF[i-1],[b,cb]=INF[i],u=(t-a)/(b-a);return ca.map((v,k)=>v+(cb[k]-v)*u)}return INF[8][1]};
+const hot=inf;
 const fit=c=>{const dpr=Math.min(2,window.devicePixelRatio||1);c.width=Math.max(1,Math.round(c.clientWidth*dpr));c.height=Math.max(1,Math.round(c.clientHeight*dpr));return{w:c.width,h:c.height,dpr}};
 $('a-pos').value=G.pos;$('a-log').checked=G.log;
 $('a-pos').addEventListener('change',e=>{G.pos=e.target.value;samp();save()});
@@ -72,17 +73,17 @@ function drawPsf(){const c=$('a-psf');if(!c.clientWidth)return;const{w,h,dpr}=fi
  ox2.putImageData(img,0,0);x.imageSmoothingEnabled=true;x.drawImage(o,0,0,w,h);
  const sx=w/(2*Hd),X=u=>(u+Hd)*sx,Y=v=>(Hd-v)*sx;x.strokeStyle='rgba(255,255,255,.38)';x.lineWidth=1*dpr;x.beginPath();
  for(let i=-k;i<=k+1;i++){const e=(i-0.5)*p;x.moveTo(X(e),0);x.lineTo(X(e),h);x.moveTo(0,Y(e));x.lineTo(w,Y(e))}x.stroke();
- x.setLineDash([6*dpr,5*dpr]);x.lineWidth=2*dpr;x.strokeStyle='#ff2e7e';x.beginPath();x.arc(X(ox),Y(oy),0.5145*lf*sx,0,7);x.stroke();
+ x.setLineDash([6*dpr,5*dpr]);x.lineWidth=2*dpr;x.strokeStyle='#ffd21f';x.beginPath();x.arc(X(ox),Y(oy),0.5145*lf*sx,0,7);x.stroke();
  x.strokeStyle='#ffffff';x.beginPath();x.arc(X(ox),Y(oy),1.2197*lf*sx,0,7);x.stroke();x.setLineDash([]);
- x.fillStyle='#fff';x.font=`${13*dpr}px Inter,sans-serif`;x.fillText(`pixel ${p4(p)} µm · λF = ${p4(lf)} µm`,10*dpr,h-12*dpr)}
+ x.fillStyle='#fff';x.font=`${13*dpr}px UIsym,KaTeX_Main,serif`;x.fillText(`pixel ${p4(p)} µm · λF = ${p4(lf)} µm`,10*dpr,h-12*dpr)}
 let DET=null;
 function drawDet(){const{lf,p,k,Hd,ox,oy}=geom(),n=2*k+1,S=12,vals=new Float64Array(n*n);let mx=0,mi=0;
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const cx=(i-k)*p,cy=(k-j)*p;let s=0;for(let b=0;b<S;b++)for(let a=0;a<S;a++){const u=cx+((a+0.5)/S-0.5)*p,v=cy+((b+0.5)/S-0.5)*p;s+=airy(PI*Math.hypot(u-ox,v-oy)/lf)}s*=(p/S)**2;vals[j*n+i]=s;if(s>mx){mx=s;mi=j*n+i}}
  const tot=4*lf*lf/PI,centre=vals[k*n+k];DET={peak:mx/tot,ctr:centre/tot};
- const c=$('a-det');if(c.clientWidth){const{w,h,dpr}=fit(c),x=c.getContext('2d'),sx=w/(2*Hd);x.fillStyle='#06162e';x.fillRect(0,0,w,h);
+ const c=$('a-det');if(c.clientWidth){const{w,h,dpr}=fit(c),x=c.getContext('2d'),sx=w/(2*Hd);x.fillStyle='#000';x.fillRect(0,0,w,h);
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const cl=hot(stretch(vals[j*n+i]/mx));x.fillStyle=`rgb(${cl[0]|0},${cl[1]|0},${cl[2]|0})`;const x0=((i-k-0.5)*p+Hd)*sx,y0=(Hd-(k-j+0.5)*p)*sx;x.fillRect(x0,y0,p*sx+0.5,p*sx+0.5)}
-  x.strokeStyle='rgba(6,22,46,.9)';x.lineWidth=1*dpr;x.beginPath();for(let i=-k;i<=k+1;i++){const e=((i-0.5)*p+Hd)*sx;x.moveTo(e,0);x.lineTo(e,h);x.moveTo(0,e);x.lineTo(w,e)}x.stroke();
-  x.fillStyle='#fff';x.font=`${13*dpr}px Inter,sans-serif`;x.fillText(`brightest pixel: ${(100*DET.peak).toFixed(1)} % of the energy`,10*dpr,h-12*dpr)}
+  x.strokeStyle='rgba(0,0,0,.9)';x.lineWidth=1*dpr;x.beginPath();for(let i=-k;i<=k+1;i++){const e=((i-0.5)*p+Hd)*sx;x.moveTo(e,0);x.lineTo(e,h);x.moveTo(0,e);x.lineTo(w,e)}x.stroke();
+  x.fillStyle='#fff';x.font=`${13*dpr}px UIsym,KaTeX_Main,serif`;x.fillText(`brightest pixel: ${(100*DET.peak).toFixed(1)} % of the energy`,10*dpr,h-12*dpr)}
  const Q=lf/p;$('a-scap').textContent=`λ = ${T.L} µm, F/${T.F}, p = ${T.P} µm, taken from the telescope card. λF = ${p4(lf)} µm.`;
  const ok=Q>=2-1e-9;
  $('a-skf').innerHTML=[['Sampling Q = λF/p',p4(Q),'2 = Nyquist'],['FWHM',`${p4(1.029*Q)} px`,`${p4(1.029*lf)} µm`],['First dark ring radius',`${p4(1.2197*Q)} px`,`${p4(1.2197*lf)} µm`],['Energy in brightest pixel',`${(100*DET.peak).toFixed(1)} %`,G.pos==='c'?'PSF centred':'PSF off-centre'],['Verdict',ok?'Nyquist sampled':`Under-sampled ×${p4(2/Q)}`,ok?`p ≤ λF/2 = ${p4(lf/2)} µm`:`needs p ≤ ${p4(lf/2)} µm`]]
@@ -94,9 +95,9 @@ const nice=(mx,n)=>{const r=mx/n,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10
 function drawProf(){const s=$('a-prof'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const{lf,p}=geom(),Rm=Math.max(2.6*lf,1.6*p),m={l:40,r:16,t:16,b:38},X=r=>m.l+r/Rm*(W-m.l-m.r),Y=v=>m.t+(1-v)*(H-m.t-m.b);
  let h=axesSvg(W,H,m,X,Y,nice(Rm,6),t=>t,[0,0.25,0.5,0.75,1],'r (µm)');
  const mk=(r,lab,col,dy)=>`<line x1="${X(r)}" x2="${X(r)}" y1="${m.t}" y2="${H-m.b}" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${X(r)+5}" y="${m.t+12+dy}" class="lb">${lab}</text>`;
- if(p/2<Rm)h+=mk(p/2,'pixel edge, p/2','var(--blue)',0);h+=mk(0.5145*lf,'HWHM 0.51 λF','var(--pink)',18)+mk(1.2197*lf,'1st zero 1.22 λF','var(--ink)',36);
+ if(p/2<Rm)h+=mk(p/2,'pixel edge, p/2','var(--blue)',0);h+=mk(0.5145*lf,'HWHM 0.51 λF','var(--acc)',18)+mk(1.2197*lf,'1st zero 1.22 λF','var(--ink)',36);
  let a='',b='';for(let i=0;i<=240;i++){const r=Rm*i/240,xx=PI*r/lf;a+=(i?'L':'M')+X(r).toFixed(1)+','+Y(airy(xx)).toFixed(1);b+=(i?'L':'M')+X(r).toFixed(1)+','+Y(xx<1e-6?0:EE(xx)).toFixed(1)}
- h+=`<path d="${b}" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-dasharray="7 5"/><path d="${a}" fill="none" stroke="var(--pink)" stroke-width="2.5"/>`;
+ h+=`<path d="${b}" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-dasharray="7 5"/><path d="${a}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
  h+=`<text class="lb" x="${W-m.r-4}" y="${Y(0.6)}" text-anchor="end">EE ${(100*EE(PI*1.2197)).toFixed(1)} % at 1st zero</text>`;s.innerHTML=h}
 function drawMtf(){const s=$('a-mtf'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const{lf,p}=geom(),nc=1000/lf,nn=500/p,nm=1.12*Math.max(nc,1000/p),m={l:40,r:16,t:16,b:38},X=v=>m.l+v/nm*(W-m.l-m.r),Y=v=>m.t+(1-v)*(H-m.t-m.b);
  const Mo=v=>{const q=v/nc;return q>=1?0:2/PI*(Math.acos(q)-q*Math.sqrt(1-q*q))},Mp=v=>{const a=PI*p*v/1000;return a<1e-9?1:Math.abs(Math.sin(a)/a)};
@@ -104,8 +105,8 @@ function drawMtf(){const s=$('a-mtf'),W=s.clientWidth,H=s.clientHeight;if(!W)ret
  const mk=(v,lab,col,dy)=>`<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H-m.b}" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${X(v)+5}" y="${m.t+12+dy}" class="lb">${lab}</text>`;
  h+=mk(nn,`Nyquist 1/2p = ${p4(nn)}`,'var(--blue)',0)+mk(nc,`cut-off 1/λF = ${p4(nc)}`,'var(--ink)',18);
  let a='',b='',c='';for(let i=0;i<=300;i++){const v=nm*i/300;a+=(i?'L':'M')+X(v).toFixed(1)+','+Y(Mo(v)).toFixed(1);b+=(i?'L':'M')+X(v).toFixed(1)+','+Y(Mp(v)).toFixed(1);c+=(i?'L':'M')+X(v).toFixed(1)+','+Y(Mo(v)*Mp(v)).toFixed(1)}
- h+=`<path d="${b}" fill="none" stroke="var(--blue)" stroke-width="1.8" stroke-dasharray="7 5"/><path d="${a}" fill="none" stroke="var(--ink)" stroke-width="1.8"/><path d="${c}" fill="none" stroke="var(--pink)" stroke-width="2.6"/>`;
- const ms=Mo(nn)*Mp(nn);h+=`<circle cx="${X(nn)}" cy="${Y(ms)}" r="5" fill="var(--pink)"/><text class="lb" x="${X(nn)+8}" y="${Y(ms)-8}">system ${ms.toFixed(2)} at Nyquist</text>`;s.innerHTML=h}
+ h+=`<path d="${b}" fill="none" stroke="var(--blue)" stroke-width="1.8" stroke-dasharray="7 5"/><path d="${a}" fill="none" stroke="var(--ink)" stroke-width="1.8"/><path d="${c}" fill="none" stroke="var(--acc)" stroke-width="2.6"/>`;
+ const ms=Mo(nn)*Mp(nn);h+=`<circle cx="${X(nn)}" cy="${Y(ms)}" r="5" fill="var(--acc)"/><text class="lb" x="${X(nn)+8}" y="${Y(ms)-8}">system ${ms.toFixed(2)} at Nyquist</text>`;s.innerHTML=h}
 tel();rows();big();sol();samp();
 const ro=new ResizeObserver(()=>samp());for(const id of['a-psf','a-det','a-prof','a-mtf'])ro.observe($(id));
 }

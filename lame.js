@@ -50,6 +50,8 @@ function compute(p){
 }
 
 
+const INF=[[0,[0,0,4]],[0.13,[31,12,72]],[0.25,[85,15,109]],[0.38,[136,34,106]],[0.5,[186,54,85]],[0.63,[227,89,51]],[0.75,[249,140,10]],[0.88,[249,201,50]],[1,[252,255,164]]];
+const inf=t=>{t=Math.max(0,Math.min(1,t));for(let i=1;i<INF.length;i++)if(t<=INF[i][0]){const[a,ca]=INF[i-1],[b,cb]=INF[i],u=(t-a)/(b-a);return ca.map((v,k)=>v+(cb[k]-v)*u)}return INF[8][1]};
 const $=id=>document.getElementById(id);
 const DEF={t:10,mat:'bk7',n:1.5168,th:10,fn:17.75,lam:1,l1:0.9,l2:1.1,d:100,exag:true};
 const PRE=[
@@ -80,7 +82,7 @@ const lenS=mm=>Math.abs(mm)>=1?f3(mm)+' mm':f3(mm*1000)+' µm';
 const NAMES=['Piston','Tilt X','Tilt Y','Defocus','Astig. 45°','Astig. 0°','Coma Y','Coma X','Trefoil Y','Trefoil X','Spherical','2nd astig. 0°','2nd astig. 45°','Quadrafoil 0°','Quadrafoil 45°','2nd coma X','2nd coma Y','2nd trefoil X','2nd trefoil Y','Pentafoil X','Pentafoil Y','2nd spherical'];
 let R=null,Tgt=null,Disp=null,anim=0;
 const col={};
-function colors(){const p=$('cProbe');for(const k of['ink','mut','pan','line','pink','glass','blue','bg']){p.style.color=`var(--${k})`;col[k]=getComputedStyle(p).color}}
+function colors(){const p=$('cProbe');for(const k of['ink','mut','pan','line','acc','glass','blue','bg']){p.style.color=`var(--${k})`;col[k]=getComputedStyle(p).color}}
 const rgb=c=>c.match(/[\d.]+/g).slice(0,3).map(Number);
 
 function update(){
@@ -104,7 +106,7 @@ function update(){
  const G=[['Spherical',grp((n,m)=>m===0)],['Coma',grp((n,m)=>m===1)],['Astigmatism',grp((n,m)=>m===2)],['Trefoil and higher',grp((n,m)=>m>=3)]];
  const gm=Math.max(1e-12,...G.map(x=>x[1]));
  const bar=(v,m,c)=>`<i style="left:0;width:${Math.min(100,Math.abs(v)/m*100)}%;background:${c}"></i>`;
- $('zb').innerHTML=G.map(x=>`<div class="zr gp"><span>${x[0]}</span><span class="tr">${bar(x[1],gm,'var(--pink)')}</span><span class="v num">${f3(x[1])}</span></div>`).join('')+'<div class="zsep"></div>'+
+ $('zb').innerHTML=G.map(x=>`<div class="zr gp"><span>${x[0]}</span><span class="tr">${bar(x[1],gm,'var(--acc)')}</span><span class="v num">${f3(x[1])}</span></div>`).join('')+'<div class="zsep"></div>'+
   z.slice(4,22).map((v,i)=>`<div class="zr"><span>Z${i+5} ${NAMES[i+4]}</span><span class="tr">${bar(v,mx,v<0?'var(--blue)':'var(--ink)')}</span><span class="v num">${Math.abs(v)<1e-6*mx?'≈ 0':f3(v)}</span></div>`).join('');
  // Seidel table
  const sd=R.seid,ex={sph:Math.abs(z[10]),coma:Math.abs(z[6]),ast:Math.abs(z[5])};
@@ -148,20 +150,20 @@ function drawLay(){
  const ox=padX+((W-2*padX)-(zmax-zmin)*sc)/2,oy=padT+(H-padT-padB)/2;
  const X=q=>(ox+(q[0]-zmin)*sc).toFixed(1),Y=q=>(oy-q[1]*sc).toFixed(1),P=q=>X(q)+','+Y(q);
  const tx=(q,s,anc,dy,c)=>`<text x="${X(q)}" y="${(+Y(q)+(dy||0)).toFixed(1)}" text-anchor="${anc||'middle'}" fill="${c||'var(--ink)'}">${s}</text>`;
- let h=`<style>#lay text{font:13px Inter,sans-serif;paint-order:stroke;stroke:var(--pan);stroke-width:4px}</style>`;
+ let h=`<style>#lay text{font:14px UIsym,KaTeX_Main,serif;paint-order:stroke;stroke:var(--pan);stroke-width:4px}</style>`;
  h+=`<line x1="${X([zmin,0])}" y1="${Y([0,0])}" x2="${X([zmax,0])}" y2="${Y([0,0])}" stroke="var(--mut)" stroke-dasharray="6 5" stroke-width="1"/>`;
  for(const q of[rays[0],rays[4]])h+=`<line x1="${X(q.E)}" y1="${Y(q.E)}" x2="${X([0,0])}" y2="${Y([0,0])}" stroke="var(--mut)" stroke-dasharray="3 4" stroke-width="1"/>`;
  h+=`<polygon points="${corners.map(P).join(' ')}" fill="var(--glass)" fill-opacity=".55" stroke="var(--blue)" stroke-width="1.5"/>`;
  const nl=Math.max(Hp*0.7,t);h+=`<line x1="${X(C)}" y1="${Y(C)}" x2="${X([C[0]+nl*m[0],C[1]+nl*m[1]])}" y2="${Y([C[0]+nl*m[0],C[1]+nl*m[1]])}" stroke="var(--blue)" stroke-dasharray="4 3"/>`;
  rays.forEach((q,i)=>{const w=i===2?1.2:i%4===0?1.8:1.1;h+=`<polyline points="${[q.S,q.E,q.X,q.Z].map(P).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="${w}" stroke-linejoin="round"/>`;h+=`<line x1="${X(q.E)}" y1="${Y(q.E)}" x2="${X(q.X)}" y2="${Y(q.X)}" stroke="var(--blue)" stroke-width="${w+0.4}"/>`});
  h+=`<circle cx="${X([0,0])}" cy="${Y([0,0])}" r="5" fill="var(--pan)" stroke="var(--ink)" stroke-width="1.5"/>`;
- h+=`<circle cx="${X(Fp)}" cy="${Y(Fp)}" r="5.5" fill="var(--pink)"/>`;
+ h+=`<circle cx="${X(Fp)}" cy="${Y(Fp)}" r="5.5" fill="var(--acc)"/>`;
  const yb=Math.min(H-14,+Y([0,-ym])+30);
- h+=`<line x1="${X([0,0])}" y1="${yb}" x2="${X(Fp)}" y2="${yb}" stroke="var(--pink)" stroke-width="1.5"/><line x1="${X([0,0])}" y1="${yb-5}" x2="${X([0,0])}" y2="${yb+5}" stroke="var(--pink)"/><line x1="${X(Fp)}" y1="${yb-5}" x2="${X(Fp)}" y2="${yb+5}" stroke="var(--pink)"/>`;
- h+=tx([0,0],'F₀','middle',-12)+tx(Fp,'F′','middle',-12,'var(--pink)');
+ h+=`<line x1="${X([0,0])}" y1="${yb}" x2="${X(Fp)}" y2="${yb}" stroke="var(--acc)" stroke-width="1.5"/><line x1="${X([0,0])}" y1="${yb-5}" x2="${X([0,0])}" y2="${yb+5}" stroke="var(--acc)"/><line x1="${X(Fp)}" y1="${yb-5}" x2="${X(Fp)}" y2="${yb+5}" stroke="var(--acc)"/>`;
+ h+=tx([0,0],'F₀','middle',-12)+tx(Fp,'F′','middle',-12,'var(--acc)');
  const top=corners.reduce((a,c)=>c[1]>a[1]?c:a);
  h+=tx(top,`t ${f3(Tgt.t)} mm · n ${Tgt.n.toFixed(3)} · θ ${f3(Tgt.th)}°`,'middle',-12);
- h+=`<text x="${((+X([0,0])+ +X(Fp))/2).toFixed(1)}" y="${yb+18}" text-anchor="middle" fill="var(--pink)">Δz ${lenS(R.dz)}${Math.abs(R.dy)>1e-6?' · Δy '+lenS(R.dy):''}</text>`;
+ h+=`<text x="${((+X([0,0])+ +X(Fp))/2).toFixed(1)}" y="${yb+18}" text-anchor="middle" fill="var(--acc)">Δz ${lenS(R.dz)}${Math.abs(R.dy)>1e-6?' · Δy '+lenS(R.dy):''}</text>`;
  h+=`<text x="${padX}" y="20" fill="var(--mut)">${S.exag&&Tgt.Nd<R.p.N?`Cone drawn at F/${f3(Tgt.Nd)}, computed at F/${f3(R.p.N)}`:`To scale, F/${f3(R.p.N)}`}</text>`;
  svg.innerHTML=h;
 }
@@ -171,21 +173,20 @@ function drawMap(){
  const{t,n,th}=R.p,NA=R.NA,rr=th*Math.PI/180,sT=Math.sin(rr),cT=Math.cos(rr),a=R.a,S0=Math.min(w,h),r0=S0/2-2,cx=w/2,cy=h/2;
  const img=x.createImageData(w,h),vals=new Float64Array(w*h).fill(NaN);let mx=1e-15,lo=Infinity,hi=-Infinity;
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const px=(i+0.5-cx)/r0,py=-(j+0.5-cy)/r0;if(px*px+py*py>1)continue;const kx=NA*px,ky=NA*py,kz=Math.sqrt(1-kx*kx-ky*ky),u=(1-kz)/(NA*NA/2);const v=plateW(t,n,sT,cT,kx,ky,kz)-R.W0-a[0]-a[1]*px-a[2]*py-a[3]*u;vals[j*w+i]=v;mx=Math.max(mx,Math.abs(v));lo=Math.min(lo,v);hi=Math.max(hi,v)}
- const cn=rgb(col.blue),cz=rgb(col.pan),cp=rgb(col.pink);
- for(let k=0;k<w*h;k++){const v=vals[k];if(isNaN(v))continue;const f=v/mx,e=f<0?cn:cp,q=Math.abs(f);img.data[4*k]=cz[0]+(e[0]-cz[0])*q;img.data[4*k+1]=cz[1]+(e[1]-cz[1])*q;img.data[4*k+2]=cz[2]+(e[2]-cz[2])*q;img.data[4*k+3]=255}
+ for(let k=0;k<w*h;k++){const v=vals[k];if(isNaN(v))continue;const c=inf(hi>lo?(v-lo)/(hi-lo):0.5);img.data[4*k]=c[0];img.data[4*k+1]=c[1];img.data[4*k+2]=c[2];img.data[4*k+3]=255}
  x.putImageData(img,0,0);x.strokeStyle=col.line;x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,r0,0,7);x.stroke();
- $('cbar').style.background=`linear-gradient(90deg,${col.blue},${col.pan},${col.pink})`;
- $('cbl').innerHTML=`<span>−${nmS(mx)}</span><span>PV ${nmS(isFinite(hi)?hi-lo:0)} · RMS ${nmS(R.rms)}</span><span>+${nmS(mx)}</span>`;
+ $('cbar').style.background='linear-gradient(90deg,#000004,#1f0c48,#550f6d,#88226a,#ba3655,#e35933,#f98c0a,#f9c932,#fcffa4)';
+ $('cbl').innerHTML=`<span>${nmS(isFinite(lo)?lo:0)}</span><span>PV ${nmS(isFinite(hi)?hi-lo:0)} · RMS ${nmS(R.rms)}</span><span>${nmS(isFinite(hi)?hi:0)}</span>`;
 }
 function drawSpot(){
  const c=$('spot');if(!R||!c.clientWidth)return;const{w,h,dpr}=fitCanvas(c),x=c.getContext('2d');x.clearRect(0,0,w,h);
  const airy=1.22*S.lam*R.p.N*1e-3,mr=Math.max(airy,...R.spot.map(v=>Math.hypot(v[0],v[1]))),sc=(Math.min(w,h)/2-28*dpr)/mr,cx=w/2,cy=h/2-8*dpr;
  x.strokeStyle=col.line;x.lineWidth=1;x.beginPath();x.moveTo(cx-mr*sc,cy);x.lineTo(cx+mr*sc,cy);x.moveTo(cx,cy-mr*sc);x.lineTo(cx,cy+mr*sc);x.stroke();
  x.setLineDash([5*dpr,4*dpr]);x.strokeStyle=col.blue;x.lineWidth=1.5*dpr;x.beginPath();x.arc(cx,cy,airy*sc,0,7);x.stroke();x.setLineDash([]);
- x.fillStyle=col.pink;for(const v of R.spot){x.beginPath();x.arc(cx+v[0]*sc,cy-v[1]*sc,1.6*dpr,0,7);x.fill()}
+ x.fillStyle=col.acc;for(const v of R.spot){x.beginPath();x.arc(cx+v[0]*sc,cy-v[1]*sc,1.6*dpr,0,7);x.fill()}
  const nice=[0.1,0.2,0.5,1,2,5,10,20,50,100,200,500,1000,2000,5000],target=mr*1000*0.6,bl=nice.reduce((a,b)=>b<=target?b:a,nice[0]);
  const y0=h-12*dpr,x0=14*dpr;x.strokeStyle=col.ink;x.lineWidth=2*dpr;x.beginPath();x.moveTo(x0,y0);x.lineTo(x0+bl/1000*sc,y0);x.stroke();
- x.fillStyle=col.ink;x.font=`${13*dpr}px Inter,sans-serif`;x.fillText(`${bl} µm`,x0+bl/1000*sc+8*dpr,y0+4*dpr);
+ x.fillStyle=col.ink;x.font=`${13*dpr}px UIsym,KaTeX_Main,serif`;x.fillText(`${bl} µm`,x0+bl/1000*sc+8*dpr,y0+4*dpr);
  x.fillStyle=col.mut;x.textAlign='right';x.fillText(`RMS ${f3(R.spotRms*1e3)} µm`,w-12*dpr,y0+4*dpr);x.textAlign='left';
 }
 $('copy').addEventListener('click',async()=>{if(!R)return;const p=R.p,lam=S.lam*1e-3,txt=[`Plate t=${p.t} mm, n=${p.n.toFixed(5)} (${S.mat==='man'?'manual':GLASS[S.mat].name}), θ=${p.th}°, F/${p.N}, λ=${S.lam} µm`,`RMS WFE at best focus: ${nmS(R.rms)} (${f3(R.rms/lam)} λ), Strehl ${Math.exp(-((2*Math.PI*R.rms/lam)**2)).toFixed(3)}`,`Δz = ${lenS(R.dz)}, Δy = ${lenS(R.dy)}, WFE without refocusing ${nmS(R.rmsNoFoc)}`,`Z6 astig ${nmS(R.z[5])}, Z7 coma ${nmS(R.z[6])}, Z11 spherical ${nmS(R.z[10])}`].join('\n');

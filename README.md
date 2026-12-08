@@ -9,4 +9,8 @@ A static web app (HTML + JavaScript, no build step) for optical engineering and 
 
 Each tool has a direct link: `#plate`, `#angles`, `#strehl`, `#zernike`.
 
-Equations are rendered with KaTeX, loaded from cdnjs. To use it locally, open `index.html` in a browser.
+## Offline use
+
+`optics-toolbox-offline.html` is the whole app in one file, with KaTeX and its fonts embedded. Download it (button in the top bar of the hosted site) and open it in any browser, no connection needed.
+
+The hosted version (`index.html`) loads KaTeX from cdnjs.

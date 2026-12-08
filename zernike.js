@@ -1,6 +1,9 @@
 {
 const $=id=>document.getElementById(id);
 const JM=200,TAU=2*Math.PI;
+const INF=[[0,[0,0,4]],[0.13,[31,12,72]],[0.25,[85,15,109]],[0.38,[136,34,106]],[0.5,[186,54,85]],[0.63,[227,89,51]],[0.75,[249,140,10]],[0.88,[249,201,50]],[1,[252,255,164]]];
+const inf=t=>{t=Math.max(0,Math.min(1,t));for(let i=1;i<INF.length;i++)if(t<=INF[i][0]){const[a,ca]=INF[i-1],[b,cb]=INF[i],u=(t-a)/(b-a);return ca.map((v,k)=>v+(cb[k]-v)*u)}return INF[8][1]};
+
 const num=s=>{const v=parseFloat(String(s).replace(',','.'));return isFinite(v)?v:NaN};
 const fact=k=>{let r=1;for(let i=2;i<=k;i++)r*=i;return r};
 const MB=['','Coma','Astigmatism','Trefoil','Quadrafoil','Pentafoil','Hexafoil','Heptafoil','Octafoil','Nonafoil','Decafoil'];
@@ -34,14 +37,13 @@ function texOf(o,lhs){const r=Math.sqrt(o.k),nr=Number.isInteger(r)?(r===1?'':St
 const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K=(t,d)=>{try{if(window.katex)return katex.renderToString(t,{throwOnError:false,displayMode:!!d})}catch(e){}return esc(t)};
 // colours
-const col={};function colors(){const p=$('cProbe');for(const k of['ink','mut','pan','line','pink','blue','bg']){p.style.color=`var(--${k})`;col[k]=getComputedStyle(p).color.match(/[\d.]+/g).slice(0,3).map(Number)}}
-const div=(f,shade)=>{const e=f<0?col.blue:col.pink,q=Math.min(1,Math.abs(f)),z=col.pan,s=shade??1;return[0,1,2].map(i=>(z[i]+(e[i]-z[i])*q)*s)};
-const HOT=[[0,[6,22,46]],[0.35,[23,105,166]],[0.7,[255,46,126]],[1,[255,255,255]]];
-const hot=t=>{t=Math.max(0,Math.min(1,t));for(let i=1;i<HOT.length;i++)if(t<=HOT[i][0]){const[a,ca]=HOT[i-1],[b,cb]=HOT[i],u=(t-a)/(b-a);return ca.map((v,k)=>v+(cb[k]-v)*u)}return HOT[3][1]};
+const col={};function colors(){const p=$('cProbe');for(const k of['ink','mut','pan','line','acc','blue','bg']){p.style.color=`var(--${k})`;col[k]=getComputedStyle(p).color.match(/[\d.]+/g).slice(0,3).map(Number)}}
+const div=(f,shade)=>{const c=inf((f+1)/2),s=shade??1;return[c[0]*s,c[1]*s,c[2]*s]};
+const hot=inf;
 const fit=c=>{const dpr=Math.min(2,window.devicePixelRatio||1);c.width=Math.max(1,Math.round(c.clientWidth*dpr));c.height=Math.max(1,Math.round(c.clientHeight*dpr));return{w:c.width,h:c.height,dpr}};
 // list
 $('z-list').innerHTML=M.slice(1).map(o=>`<div class="zm" id="z-r${o.j}" data-j="${o.j}"><input type="checkbox" aria-label="Include Z${o.j}"><img class="zth" alt="" width="44" height="44"><span><b>Z${o.j}</b> ${o.name}<small>n = ${o.n}, m = ${o.m}</small></span><span class="pv num">${o.j===1?'—':o.pv.toFixed(2)}</span><input type="text" inputmode="decimal" aria-label="Amplitude of Z${o.j}"><span class="zx">${K(texOf(o,true))}</span></div>`).join('');
-{const TS=44,c=document.createElement('canvas');c.width=c.height=TS;const x=c.getContext('2d');const B=[23,105,166],P=[255,46,126];for(let j=1;j<=JM;j++){const o=M[j],img=x.createImageData(TS,TS),v=new Float64Array(TS*TS);let mx=1e-12;for(let a=0;a<TS;a++)for(let b=0;b<TS;b++){const X=(2*b+1)/TS-1,Y=1-(2*a+1)/TS;if(X*X+Y*Y>1){v[a*TS+b]=NaN;continue}const w=val(o,X,Y);v[a*TS+b]=w;mx=Math.max(mx,Math.abs(w))}for(let q=0;q<TS*TS;q++){if(isNaN(v[q]))continue;const f=j===1?0:v[q]/mx,e=f<0?B:P,t=Math.abs(f);img.data[4*q]=255+(e[0]-255)*t;img.data[4*q+1]=255+(e[1]-255)*t;img.data[4*q+2]=255+(e[2]-255)*t;img.data[4*q+3]=255}x.clearRect(0,0,TS,TS);x.putImageData(img,0,0);x.strokeStyle='rgba(6,34,46,.35)';x.lineWidth=1;x.beginPath();x.arc(TS/2,TS/2,TS/2-0.5,0,7);x.stroke();document.querySelector(`#z-r${j} .zth`).src=c.toDataURL()}}
+{const TS=44,c=document.createElement('canvas');c.width=c.height=TS;const x=c.getContext('2d');const B=[23,105,166],P=[255,210,31];for(let j=1;j<=JM;j++){const o=M[j],img=x.createImageData(TS,TS),v=new Float64Array(TS*TS);let mx=1e-12;for(let a=0;a<TS;a++)for(let b=0;b<TS;b++){const X=(2*b+1)/TS-1,Y=1-(2*a+1)/TS;if(X*X+Y*Y>1){v[a*TS+b]=NaN;continue}const w=val(o,X,Y);v[a*TS+b]=w;mx=Math.max(mx,Math.abs(w))}for(let q=0;q<TS*TS;q++){if(isNaN(v[q]))continue;const cl=inf(((j===1?0:v[q]/mx)+1)/2);img.data[4*q]=cl[0];img.data[4*q+1]=cl[1];img.data[4*q+2]=cl[2];img.data[4*q+3]=255}x.clearRect(0,0,TS,TS);x.putImageData(img,0,0);x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=1;x.beginPath();x.arc(TS/2,TS/2,TS/2-0.5,0,7);x.stroke();document.querySelector(`#z-r${j} .zth`).src=c.toDataURL()}}
 const row=j=>$('z-r'+j);
 function rows(only){const s=sel();for(let j=only||1;j<=(only||JM);j++){const r=row(j),on=s.has(j),inp=r.children[4];r.classList.toggle('s',on);r.classList.toggle('f',j===S.f);r.children[0].checked=on;if(document.activeElement!==inp){const a=S.amp[j]||0;inp.value=on||a?fv(toU(j,a)):''}}$('z-uh').textContent=UL[S.unit]}
 let amax=0;
@@ -107,12 +109,12 @@ function drawCurve(){const s=$('z-cur'),W=s.clientWidth,H=s.clientHeight;if(!W||
  h+=`<line x1="${X(0)}" x2="${X(0)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)"/><text x="${W-m.r}" y="${H-4}" text-anchor="end">${UL[S.unit]}</text>`;
  const pd=P=>P.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
  h+=`<path d="${pd(CD.mar)}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 4"/><path d="${pd(CD.pts)}" fill="none" stroke="var(--blue)" stroke-width="2.4"/>`;
- const a=Math.max(-amax,Math.min(amax,S.amp[S.f]||0));h+=`<circle cx="${X(a)}" cy="${Y(PS.S)}" r="6" fill="var(--pink)"/>`;s.innerHTML=h}
+ const a=Math.max(-amax,Math.min(amax,S.amp[S.f]||0));h+=`<circle cx="${X(a)}" cy="${Y(PS.S)}" r="6" fill="var(--acc)"/>`;s.innerHTML=h}
 function drawMap(){const c=$('z-map');if(!c.clientWidth||!G2)return;const{w,h}=fit(c),x=c.getContext('2d'),R=128,o=document.createElement('canvas');o.width=o.height=R;const ox=o.getContext('2d'),img=ox.createImageData(R,R),mx=G2.mx||1;
  for(let q=0;q<R*R;q++){if(!G2.mk[q])continue;const v=div((G2.W[q]-G2.mean)/mx);img.data[4*q]=v[0];img.data[4*q+1]=v[1];img.data[4*q+2]=v[2];img.data[4*q+3]=255}
  ox.putImageData(img,0,0);const sz=Math.min(w,h);x.imageSmoothingEnabled=true;x.drawImage(o,(w-sz)/2,(h-sz)/2,sz,sz);
  x.strokeStyle=`rgb(${col.line})`;x.lineWidth=1.5;x.beginPath();x.arc(w/2,h/2,sz/2-1,0,7);x.stroke();
- $('z-cb').style.background=`linear-gradient(90deg,rgb(${col.blue}),rgb(${col.pan}),rgb(${col.pink}))`;
+ $('z-cb').style.background='linear-gradient(90deg,#000004,#1f0c48,#550f6d,#88226a,#ba3655,#e35933,#f98c0a,#f9c932,#fcffa4)';
  $('z-cbl').innerHTML=`<span>−${nmS(G2.mx)}</span><span>+${nmS(G2.mx)}</span>`}
 let yaw=-0.6,tilt=0.95;const NR=34,NT=120;
 const PZ={},zp=j=>{const key=j+'_'+S.eps;if(PZ[key])return PZ[key];const o=M[j],a=new Float64Array(NR*NT);for(let i=0;i<NR;i++){const r=S.eps+(1-S.eps)*i/(NR-1);for(let t=0;t<NT;t++){const th=TAU*t/NT;a[i*NT+t]=val(o,r*Math.cos(th),r*Math.sin(th))}}return PZ[key]=a};
@@ -129,7 +131,7 @@ function draw3(){const c=$('z-3d');if(!c.clientWidth||!G3)return;const{w,h}=fit(
 function drawPsf(){const c=$('z-psf');if(!c.clientWidth||!PS)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),CR=96,o=document.createElement('canvas');o.width=o.height=CR;const ox=o.getContext('2d'),img=ox.createImageData(CR,CR),n2=PS.np*PS.np||1;
  for(let v=0;v<CR;v++)for(let u=0;u<CR;u++){const kx=(u-CR/2+N)%N,ky=(v-CR/2+N)%N,I=RE[ky*N+kx]/n2,t=S.log?(Math.log10(Math.max(I,1e-6))+4)/4:I,cl=hot(t),q=4*(v*CR+u);img.data[q]=cl[0];img.data[q+1]=cl[1];img.data[q+2]=cl[2];img.data[q+3]=255}
  ox.putImageData(img,0,0);const sz=Math.min(w,h);x.imageSmoothingEnabled=true;x.drawImage(o,(w-sz)/2,(h-sz)/2,sz,sz);
- x.fillStyle='#fff';x.font=`${13*dpr}px Inter,sans-serif`;x.fillText(`S = ${PS.S.toFixed(3)}`,(w-sz)/2+10*dpr,(h-sz)/2+22*dpr)}
+ x.fillStyle='#fff';x.font=`${13*dpr}px UIsym,KaTeX_Main,serif`;x.fillText(`S = ${PS.S.toFixed(3)}`,(w-sz)/2+10*dpr,(h-sz)/2+22*dpr)}
 // 3D drag
 const c3=$('z-3d');let drag=null;
 c3.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,tilt];c3.setPointerCapture(e.pointerId);c3.style.cursor='grabbing'});

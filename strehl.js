@@ -49,8 +49,8 @@ const path=(X,Y,f)=>{let d='';for(let i=0;i<=200;i++){const l=LX[0]*Math.pow(LX[
 function draw1(){const s=$('s-ch1'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:44,r:18,t:26,b:40},X=xs(W,m),Y=v=>m.t+(1-v)*(H-m.t-m.b);
  let h=axes(W,H,m,X,[0,0.2,0.4,0.6,0.8,1],Y,t=>t.toFixed(1));
  h+=`<path d="${path(X,Y,SAO)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 5"/>`;
- h+=`<path d="${path(X,Y,Sg)}" fill="none" stroke="var(--pink)" stroke-width="2.5"/>`;
- const l=Math.min(Math.max(P.lt,LX[0]),LX[1]);h+=`<line x1="${X(l)}" y1="${m.t}" x2="${X(l)}" y2="${H-m.b}" stroke="var(--pink)" stroke-width="1"/><circle cx="${X(l)}" cy="${Y(Sg(l))}" r="5" fill="var(--pink)"/><circle cx="${X(l)}" cy="${Y(SAO(l))}" r="4.5" fill="var(--pan)" stroke="var(--ink)" stroke-width="2"/>`;
+ h+=`<path d="${path(X,Y,Sg)}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
+ const l=Math.min(Math.max(P.lt,LX[0]),LX[1]);h+=`<line x1="${X(l)}" y1="${m.t}" x2="${X(l)}" y2="${H-m.b}" stroke="var(--acc)" stroke-width="1"/><circle cx="${X(l)}" cy="${Y(Sg(l))}" r="5" fill="var(--acc)"/><circle cx="${X(l)}" cy="${Y(SAO(l))}" r="4.5" fill="var(--pan)" stroke="var(--ink)" stroke-width="2"/>`;
  h+=`<text class="lb" x="${X(4.2)}" y="${Math.min(H-m.b-6,Y(Sg(4.2))+20)}" text-anchor="end">σ = ${p3(P.sig)} nm</text><text class="lb" x="${X(3.9)}" y="${Math.min(H-m.b-6,Y(SAO(3.9))+22)}" text-anchor="start">AO, J = ${P.J}</text>`;
  s.innerHTML=h}
 function draw2(){const s=$('s-ch2'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:58,r:44,t:26,b:40},X=xs(W,m);
@@ -58,8 +58,8 @@ function draw2(){const s=$('s-ch2'),W=s.clientWidth,H=s.clientHeight;if(!W)retur
  const fmax=fw(LX[0])*1.08,Yf=v=>m.t+(1-v/fmax)*(H-m.t-m.b),tk=[];for(let t=0;t<rmax;t+=step)tk.push(t);
  let yr='';const fs=fmax>2?0.5:fmax>1?0.25:0.1;for(let t=0;t<fmax;t+=fs)yr+=`<text x="${W-m.r+6}" y="${Yf(t)+4}">${+t.toFixed(2)}″</text>`;
  let h=axes(W,H,m,X,tk,Yr,t=>t+' cm',yr);
- h+=`<path d="${path(X,Yr,l=>r0(l)*100)}" fill="none" stroke="var(--pink)" stroke-width="2.5"/><path d="${path(X,Yf,fw)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 5"/>`;
- for(const b of BANDS)h+=`<circle cx="${X(b[1])}" cy="${Yr(r0(b[1])*100)}" r="3.5" fill="var(--pink)"/>`;
+ h+=`<path d="${path(X,Yr,l=>r0(l)*100)}" fill="none" stroke="var(--acc)" stroke-width="2.5"/><path d="${path(X,Yf,fw)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 5"/>`;
+ for(const b of BANDS)h+=`<circle cx="${X(b[1])}" cy="${Yr(r0(b[1])*100)}" r="3.5" fill="var(--acc)"/>`;
  h+=`<text class="lb" x="${X(3)}" y="${Yr(r0(3)*100)-10}" text-anchor="end">r₀</text><text class="lb" x="${X(0.6)}" y="${Yf(fw(0.6))-10}">seeing</text>`;
  s.innerHTML=h}
 const ro=new ResizeObserver(()=>{draw1();draw2()});ro.observe($('s-ch1'));ro.observe($('s-ch2'));
