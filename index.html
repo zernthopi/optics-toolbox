@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boîte à outils optique</title>
+<meta name="claude:search" content="Boîte à outils web d'ingénierie optique et d'instrumentation astronomique en quatre onglets : aberrations d'une lame à faces parallèles en faisceau convergent avec schéma animé ; conversions d'angles (radians, degrés, arcsecondes, mas, plate scale selon F/# et diamètre) ; Strehl, r0, seeing, τ0 et θ0 selon la longueur d'onde ; explorateur des 200 premiers polynômes de Zernike (Noll) avec formules, rapports PV/RMS, PSF, Strehl et surface composée en 2D et 3D.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an optical engineer's bench tool, dense and exact
+   IDEA the 2D layout plot of a lens-design program, live
+   PICTURE the converging beam crossing the plate, to scale, nominal and shifted foci marked
+   COLOUR ice ground, ink, glass cyan, hot pink for what the plate does
+   TYPE Space Grotesk 500 + Inter
+   LAYOUT laptop: controls left, layout + key figures right, analyses below; phone: title, layout, controls */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--mut:light-dark(#46636f,#93b6c4);--pan:light-dark(#ffffff,#0b3243);--line:light-dark(#b4d3df,#22506a);--pink:#ff2e7e;--glass:light-dark(#9ad6ec,#2a7ea0);--blue:light-dark(#1769a6,#5bb6f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.kf b{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.05}
+h2{font-size:22px;margin:0 0 4px}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:10px}
+.fig{position:relative;min-height:300px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hint{font-size:13px;color:var(--mut);margin:0}
+button{font:inherit;font-size:14px;min-height:44px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.view[hidden]{display:none}
+.hd2 h1{font-size:clamp(30px,4vw,44px);margin:0;text-wrap:balance}
+.hd2 p{margin:10px 0 0;color:var(--mut);max-width:70ch}
+.stackc{display:grid;gap:20px}
+.big{font-family:"Space Grotesk",Inter,sans-serif;font-size:clamp(28px,4vw,48px);letter-spacing:-.02em;line-height:1.05;font-weight:500;overflow-wrap:anywhere}
+.nav{background:var(--ink);color:var(--bg)}
+.navi{display:flex;align-items:center;gap:4px 24px;flex-wrap:wrap;padding:4px max(4vw,16px)}
+.brand{font-family:"Space Grotesk",Inter,sans-serif;font-size:18px;font-weight:500;white-space:nowrap}
+.tabs{display:flex;gap:2px;overflow-x:auto;max-width:100%}
+.tabs a{flex:none;color:inherit;text-decoration:none;padding:8px 12px;border-radius:6px;font-size:15px;opacity:.8;min-height:44px;display:flex;align-items:center}
+.tabs a:hover{opacity:1}
+.tabs a:focus-visible{outline:2px solid var(--pink)}
+.tabs a[aria-current=page]{opacity:1;background:color-mix(in srgb,var(--bg) 15%,transparent);box-shadow:inset 0 -3px 0 var(--pink)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:20}}
+</style></head><body>
+<nav class="nav"><div class="navi"><span class="brand">Boîte à outils optique</span><div class="tabs"><a href="#lame">Lame à faces parallèles</a><a href="#angles">Angles et plate scale</a><a href="#strehl">Strehl et r₀</a><a href="#zernike">Zernike</a></div></div></nav>
+<section id="v-lame" class="view">
+
+<style>
+.hd{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+.hd h1{font-size:clamp(30px,4vw,44px);margin:0;max-width:15em;text-wrap:balance}
+.hd p{margin:10px 0 0;color:var(--mut);max-width:62ch}
+.pre{display:flex;flex-wrap:wrap;gap:8px;max-width:560px}
+.pre button{font-size:13px;min-height:40px}
+</style>
+<header class="band" style="padding-bottom:12px"><div class="wrap hd">
+ <div><h1>Aberrations d'une lame à faces parallèles</h1>
+ <p>Front d'onde exact d'une lame plane dans un faisceau convergent, à tous les ordres, décomposé en Zernike et comparé au 3e ordre de Seidel.</p></div>
+ <div class="pre" id="presets" aria-label="Configurations types"></div>
+</div></header>
+
+<style>
+.app{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:20px;align-items:start}
+.ctl{padding:18px;display:grid;gap:14px}
+.row{display:grid;gap:2px}
+.row label{font-size:14px;font-weight:600}
+.in{display:flex;gap:10px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--pink);height:32px;margin:0}
+input[type=number],select{font:inherit;font-size:16px;width:6.4em;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+select{width:100%}
+.two{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--pink);margin:0}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.draw{height:clamp(300px,44vw,520px)}
+.cap{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+.lg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:14px}
+.kf div{background:var(--pan);padding:12px 14px}
+.kf b{display:block;font-size:clamp(22px,2.3vw,30px);white-space:nowrap}
+.kf span{font-size:13px;color:var(--mut)}
+.kf .hot b{color:var(--pink)}
+.warn{color:var(--pink);font-size:14px;font-weight:600;margin:10px 0 0}
+.warn:empty{display:none}
+.sbar{display:none}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.vis{order:-2}
+.sbar{order:-1;display:flex;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px}}
+</style>
+<div class="band" style="padding-top:8px"><div class="wrap app">
+ <form class="pan ctl" id="ctl" autocomplete="off">
+  <div class="row"><label for="tN">Épaisseur t (mm)</label><div class="in"><input type="range" id="tR" min="0" max="50" step="0.1"><input type="number" id="tN" min="0" max="200" step="0.1"></div></div>
+  <div class="row"><label for="mat">Matériau</label><select id="mat"><option value="bk7">N-BK7</option><option value="sio2">Silice fondue</option><option value="caf2">CaF₂</option><option value="sf11">N-SF11</option><option value="man">Indice manuel</option></select></div>
+  <div class="row"><label for="nN">Indice n</label><div class="in"><input type="range" id="nR" min="1.3" max="4" step="0.001"><input type="number" id="nN" min="1.01" max="4.5" step="0.001"></div><p class="hint" id="nHint"></p></div>
+  <div class="row"><label for="thN">Inclinaison θ (°)</label><div class="in"><input type="range" id="thR" min="0" max="60" step="0.1"><input type="number" id="thN" min="0" max="75" step="0.1"></div></div>
+  <div class="row"><label for="fnN">Ouverture F/#</label><div class="in"><input type="range" id="fnR" min="1" max="60" step="0.05"><input type="number" id="fnN" min="0.6" max="200" step="0.05"></div></div>
+  <div class="row"><label for="lamN">Longueur d'onde λ (µm)</label><div class="in"><input type="range" id="lamR" min="0.3" max="2.5" step="0.001"><input type="number" id="lamN" min="0.2" max="10" step="0.001"></div></div>
+  <div class="row"><label for="l1">Bande pour le chromatisme (µm)</label><div class="two"><input type="number" id="l1" min="0.2" max="10" step="0.01" aria-label="λ min"><span>à</span><input type="number" id="l2" min="0.2" max="10" step="0.01" aria-label="λ max"></div></div>
+  <div class="row"><label for="dN">Distance lame → foyer d (mm)</label><div class="in"><input type="range" id="dR" min="2" max="500" step="1"><input type="number" id="dN" min="0.5" max="5000" step="1"></div><p class="hint">Centre de la lame au foyer nominal. Ne change pas les aberrations, seulement l'empreinte.</p></div>
+  <label class="chk"><input type="checkbox" id="exag"> Cône élargi à F/4 sur le schéma</label>
+  <div class="btns"><button type="button" id="copy">Copier les résultats</button><button type="button" id="reset">Réinitialiser</button></div>
+ </form>
+ <div class="sbar num" id="sbar"></div>
+ <div class="vis">
+  <div class="pan"><div class="fig draw"><svg id="lay" role="img" aria-label="Coupe méridienne du faisceau traversant la lame"></svg></div>
+   <div class="cap"><span>Coupe méridienne, tracé exact. Sans lame, le faisceau converge en F₀.</span><span class="lg"><i style="background:var(--ink)"></i>rayons <i style="background:var(--pink);margin-left:10px"></i>foyer décalé F′</span></div></div>
+  <div class="kf" id="kf"></div>
+  <p class="warn" id="warn"></p>
+ </div>
+</div></div>
+
+<style>
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.card{padding:16px 18px}
+.sq{aspect-ratio:1;min-height:0;margin-top:10px;max-height:340px}
+.cbar{height:10px;border-radius:5px;margin-top:10px}
+.cl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.zr{display:grid;grid-template-columns:8.6em minmax(0,1fr) 5.4em;gap:8px;align-items:center;font-size:13px;padding:2px 0}
+.zr.gp{font-weight:600;font-size:14px}
+.zr .tr{height:10px;position:relative;background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:2px}
+.zr .tr i{position:absolute;top:0;bottom:0;border-radius:2px}
+.zr .v{text-align:right}
+.zsep{border-top:1px solid var(--line);margin:8px 0}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap g3">
+ <div class="pan card"><h2>Front d'onde résiduel</h2><p class="hint" id="wCap">Au meilleur foyer : piston, tilt et défocus exacts retirés.</p>
+  <div class="fig sq"><canvas id="wmap"></canvas></div><div class="cbar" id="cbar"></div><div class="cl num" id="cbl"></div></div>
+ <div class="pan card"><h2>Spot diagram</h2><p class="hint" id="sCap"></p>
+  <div class="fig sq"><canvas id="spot"></canvas></div></div>
+ <div class="pan card"><h2>Décomposition Zernike</h2><p class="hint">Coefficients Noll en nm RMS, au meilleur foyer</p><div id="zb" style="margin-top:10px"></div></div>
+</div></section>
+
+<style>
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mut)}
+td.r,th.r{text-align:right}
+.scroll{overflow-x:auto}
+.fm{font-size:14px;line-height:1.7}
+.fm p{margin:6px 0}
+.fm code{font-family:"Space Grotesk",Inter,sans-serif;background:color-mix(in srgb,var(--glass) 30%,transparent);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap g2">
+ <div class="pan card"><h2>Exact contre Seidel 3e ordre</h2><p class="hint">u = 1/(2F#), ū = θ en radians, K = t(n²−1)/n³</p>
+  <div class="scroll" style="margin-top:8px"><table><thead><tr><th>Terme</th><th class="r">Seidel</th><th class="r">Exact</th><th class="r">Écart</th></tr></thead><tbody id="sei"></tbody></table></div></div>
+ <div class="pan card"><h2>Géométrie et chromatisme</h2><p class="hint" id="chCap"></p>
+  <div class="scroll" style="margin-top:8px"><table><tbody id="geo"></tbody></table></div></div>
+ <div class="pan card fm" style="grid-column:1/-1"><h2>Méthode</h2>
+  <p>Chaque composante d'onde plane du faisceau, de direction k, traverse la lame en remplaçant une épaisseur d'air. Son chemin optique ajouté vaut exactement <code>W(k) = t [ √(n² − 1 + c²) − c ]</code> avec <code>c = k·m</code>, m étant la normale à la lame. La pupille est paramétrée en sinus des angles (condition des sinus) : <code>kx = ρ·cosφ / (2F#)</code>, <code>ky = ρ·sinφ / (2F#)</code>. Comme la lame est invariante par translation, W ne dépend que de la direction : sa position d n'intervient pas.</p>
+  <p>Un déplacement (Δx, Δy, Δz) du point image ajoute un terme linéaire en kx, ky, kz. On retire donc par moindres carrés piston, kx, ky et (1 − kz), ce qui donne le meilleur foyer exact, puis on décompose le résidu sur 37 Zernike (Noll). Le spot diagram vient d'un tracé de rayons vectoriel indépendant, au plan de plus petit spot RMS. Strehl ≈ exp(−(2πσ/λ)²) (Maréchal).</p>
+  <p>Repères au 3e ordre : <code>W040 = K u⁴/8</code>, <code>W131 = K u³ ū/2</code>, <code>W222 = K u² ū²/2</code>. Déplacement focal paraxial <code>t(n−1)/n</code>. Décalage latéral du rayon principal <code>t sinθ [1 − cosθ / √(n² − sin²θ)]</code>. Défocus équivalent <code>σ = Δz / (16√3 F#²)</code>. Les réflexions multiples (fantômes) et la biréfringence ne sont pas modélisées.</p>
+ </div>
+</div></section>
+
+</section>
+<section id="v-angles" class="view" hidden>
+<style>
+.ang{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+.ur{display:grid;grid-template-columns:minmax(0,1fr) 10em;gap:12px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.ur label{font-size:14px;font-weight:500}
+.ur label small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.ur input{width:100%;font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.ur.on input{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
+.ur.sep{border-top:2px solid var(--ink);margin-top:8px}
+.prm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-top:10px}
+.prm label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.prm input{width:100%;font:inherit;font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+@media(max-width:860px){.ang{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.ur{grid-template-columns:minmax(0,1fr) 8.5em}}
+</style>
+<header class="band hd2" style="padding-bottom:12px"><div class="wrap"><h1>Conversions d'angles et plate scale</h1><p>Tapez une valeur sur n'importe quelle ligne, toutes les autres suivent. Les lignes plan focal, pixels et λ/D utilisent le télescope décrit à droite. Le point ou la virgule décimale sont acceptés.</p></div></header>
+<div class="band" style="padding-top:8px"><div class="wrap ang">
+ <div class="pan card"><p class="hint">Angle courant</p><div class="big num" id="a-big"></div><p class="hint num" id="a-big2" style="margin-top:6px"></p><div id="a-rows" style="margin-top:12px"></div></div>
+ <div class="stackc">
+  <div class="pan card"><h2>Télescope et détecteur</h2><p class="hint">Valeurs d'exemple : D et F/# de l'ELT, pixel de 15 µm</p>
+   <div class="prm">
+    <label for="a-D">Diamètre D (m)<input type="text" inputmode="decimal" id="a-D"></label>
+    <label for="a-F">Ouverture F/#<input type="text" inputmode="decimal" id="a-F"></label>
+    <label for="a-L">Longueur d'onde λ (µm)<input type="text" inputmode="decimal" id="a-L"></label>
+    <label for="a-P">Pixel (µm)<input type="text" inputmode="decimal" id="a-P"></label>
+   </div>
+   <div class="kf" id="a-kf" style="grid-template-columns:repeat(auto-fit,minmax(12.5em,1fr))"></div></div>
+  <div class="pan card"><h2>Angle solide</h2><p class="hint">Même principe : modifiez une ligne</p><div id="a-sol" style="margin-top:8px"></div></div>
+  <div class="pan card"><h2>Repères</h2><div class="scroll"><table><tbody id="a-ref"></tbody></table></div></div>
+ </div>
+</div></div>
+</section>
+<section id="v-strehl" class="view" hidden>
+<style>
+.st{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+.st .ctl h2{margin-top:4px}
+.st .row input{width:100%;font:inherit;font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.res{background:var(--ink);color:var(--bg);border-radius:8px;padding:12px 14px}
+.res .hint{color:inherit;opacity:.8}
+.chart{height:clamp(300px,34vw,400px)}
+.sv text{font:13px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--pan);stroke-width:4px}
+.sv .lb{fill:var(--ink)}
+#s-tab td,#s-tab th{text-align:right;white-space:nowrap}
+#s-tab td:first-child,#s-tab th:first-child{text-align:left}
+#s-tab tr.hl td{background:color-mix(in srgb,var(--pink) 12%,transparent)}
+@media(max-width:860px){.st{grid-template-columns:minmax(0,1fr)}.st>.stackc{order:-1}}
+</style>
+<header class="band hd2" style="padding-bottom:12px"><div class="wrap"><h1>Strehl et r₀ selon la longueur d'onde</h1><p>Maréchal pour le Strehl d'un front d'onde donné ; turbulence de Kolmogorov pour r₀, seeing, τ₀, θ₀ et le résidu après correction des J premiers modes. Les valeurs initiales sont des exemples (ELT, seeing 0,8″).</p></div></header>
+<div class="band" style="padding-top:8px"><div class="wrap st">
+ <form class="pan ctl" id="s-ctl" autocomplete="off">
+  <h2>Front d'onde</h2>
+  <div class="row"><label for="s-lr">λ de référence (µm)</label><input type="text" inputmode="decimal" id="s-lr"></div>
+  <div class="two"><div class="row" style="flex:1"><label for="s-S">Strehl à λ réf.</label><input type="text" inputmode="decimal" id="s-S"></div><div class="row" style="flex:1"><label for="s-sig">σ (nm RMS)</label><input type="text" inputmode="decimal" id="s-sig"></div></div>
+  <div class="row"><label for="s-lt">λ cible (µm)</label><input type="text" inputmode="decimal" id="s-lt"></div>
+  <div class="res"><span class="hint">Strehl à λ cible</span><div class="big num" id="s-St"></div><span class="hint num" id="s-St2"></span></div>
+  <h2 style="margin-top:8px">Turbulence</h2>
+  <div class="two"><div class="row" style="flex:1"><label for="s-see">Seeing à 500 nm (″)</label><input type="text" inputmode="decimal" id="s-see"></div><div class="row" style="flex:1"><label for="s-r0">r₀ à 500 nm (cm)</label><input type="text" inputmode="decimal" id="s-r0"></div></div>
+  <div class="row"><label for="s-z">Angle zénithal z (°)</label><input type="text" inputmode="decimal" id="s-z"></div>
+  <div class="row"><label for="s-D">Diamètre D (m)</label><input type="text" inputmode="decimal" id="s-D"></div>
+  <div class="two"><div class="row" style="flex:1"><label for="s-v">Vent v̄ (m/s)</label><input type="text" inputmode="decimal" id="s-v"></div><div class="row" style="flex:1"><label for="s-h">Altitude h̄ (km)</label><input type="text" inputmode="decimal" id="s-h"></div></div>
+  <div class="row"><label for="s-J">Modes corrigés J (Noll)</label><input type="text" inputmode="numeric" id="s-J"><p class="hint">J = 1 : aucune correction (piston seul). J = 3 : tip-tilt corrigé.</p></div>
+ </form>
+ <div class="stackc">
+  <div class="pan"><div class="card" style="padding-bottom:0"><h2>Strehl en fonction de λ</h2><p class="hint">Trait plein rose : σ fixé (instrument). Tirets : résidu turbulent après J modes corrigés.</p></div><div class="fig chart"><svg id="s-ch1" class="sv" role="img" aria-label="Strehl en fonction de la longueur d'onde"></svg></div></div>
+  <div class="kf" id="s-kf" style="margin-top:0"></div>
+  <div class="pan"><div class="card" style="padding-bottom:0"><h2>r₀ et seeing</h2><p class="hint">r₀ ∝ λ^6/5 (trait plein, axe gauche) ; FWHM ∝ λ^−1/5 (tirets, axe droit)</p></div><div class="fig chart"><svg id="s-ch2" class="sv" role="img" aria-label="r0 et seeing en fonction de la longueur d'onde"></svg></div></div>
+ </div>
+</div></div>
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card"><h2>Par bande photométrique</h2><p class="hint">λ centraux approximatifs ; r₀, τ₀ et θ₀ à l'angle zénithal choisi. La ligne surlignée est la plus proche de λ cible.</p>
+ <div class="scroll" style="margin-top:8px"><table id="s-tab"><thead><tr><th>Bande</th><th>λ (µm)</th><th>r₀ (cm)</th><th>Seeing (″)</th><th>τ₀ (ms)</th><th>θ₀ (″)</th><th>D/r₀</th><th>λ/D (mas)</th><th>Strehl σ</th><th>Strehl AO J</th></tr></thead><tbody></tbody></table></div></div></div></div>
+<div class="band" style="padding-top:0"><div class="wrap">
+ <div class="pan card fm"><h2>Formules</h2>
+  <p>Maréchal : <code>S = exp[−(2πσ/λ)²]</code>, d'où <code>S(λ₂) = S(λ₁)^((λ₁/λ₂)²)</code> à σ constant. Fiable au-dessus de S ≈ 0,1.</p>
+  <p>Fried : <code>r₀(λ, z) = r₀(500 nm) · (λ / 0,5 µm)^(6/5) · (cos z)^(3/5)</code>. Seeing <code>FWHM ≈ 0,98 λ / r₀</code> (échelle externe infinie ; une échelle externe finie réduit la FWHM).</p>
+  <p>Temps de cohérence <code>τ₀ = 0,314 r₀ / v̄</code>, angle isoplanétique <code>θ₀ = 0,314 cos z · r₀ / h̄</code>.</p>
+  <p>Résidu de Noll (1976) : <code>σ² = Δ_J (D/r₀)^(5/3)</code> rad², avec Δ₁ = 1,0299, Δ₃ = 0,134, Δ₁₁ = 0,0377 et <code>Δ_J ≈ 0,2944 J^(−√3/2)</code> au-delà de J = 21. Strehl AO ≈ exp(−σ²), indicatif seulement quand σ² dépasse 1 à 2 rad².</p>
+ </div>
+</div></div>
+</section>
+<section id="v-zernike" class="view" hidden>
+<style>
+.zbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;padding:14px 18px}
+.zbar label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.zbar input[type=text],.zbar select{width:8em;font:inherit;font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.zbar select{width:9em}
+.zt{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:20px;align-items:start}
+.zq{padding:12px 14px}
+.zq input{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.zl{max-height:min(80vh,900px);overflow:auto;border-top:1px solid var(--line)}
+.zm{display:grid;grid-template-columns:26px 3.2em minmax(0,1fr) 3.3em 6.6em;gap:6px;align-items:center;padding:3px 10px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
+.zm:hover{background:color-mix(in srgb,var(--glass) 18%,transparent)}
+.zm.f{background:color-mix(in srgb,var(--pink) 14%,transparent);box-shadow:inset 3px 0 0 var(--pink)}
+.zm.zh{cursor:default;font-weight:600;color:var(--mut);background:var(--pan);border-top:0}
+.zm input[type=checkbox]{width:20px;height:20px;accent-color:var(--pink);margin:0}
+.zm input[type=text]{width:100%;font:inherit;font-size:16px;padding:3px 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.zm:not(.s) input[type=text]{opacity:.45}
+.zm b{font-weight:600}
+.zm small{display:block;color:var(--mut);font-size:12px;line-height:1.3}
+.zv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.zv h3{font-size:15px;margin:0 0 6px;font-weight:600}
+.zv .fig{aspect-ratio:1;min-height:0}
+.zf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.frm{font-family:"Space Grotesk",Inter,sans-serif;font-size:clamp(17px,1.7vw,21px);overflow-wrap:anywhere;line-height:1.4;margin:6px 0 10px}
+@media(max-width:1020px){.zt{grid-template-columns:minmax(0,1fr)}.zviews{order:-1}.zl{max-height:60vh}}
+@media(max-width:680px){.zv{grid-template-columns:minmax(0,1fr)}.zf{grid-template-columns:minmax(0,1fr)}.zm{grid-template-columns:26px 2.8em minmax(0,1fr) 6em}.zm .pv{display:none}}
+</style>
+<header class="band hd2" style="padding-bottom:12px"><div class="wrap"><h1>Polynômes de Zernike, 200 premiers modes</h1><p>Cochez des modes et donnez leurs amplitudes : le front d'onde composé s'affiche en 2D et en 3D avec son PV, son RMS, sa PSF et son Strehl. Cliquer sur un mode en fait le mode courant, avec sa formule, ses conversions, un curseur d'amplitude et la courbe du Strehl.</p></div></header>
+<div class="band" style="padding-top:8px;padding-bottom:16px"><div class="wrap"><div class="pan zbar">
+ <label for="z-lam">λ (µm)<input type="text" inputmode="decimal" id="z-lam"></label>
+ <label for="z-unit">Unité des amplitudes<select id="z-unit"><option value="nm">nm RMS</option><option value="nmpv">nm PV</option><option value="rad">rad RMS</option><option value="wv">λ RMS</option></select></label>
+ <label for="z-eps">Obstruction centrale ε<input type="text" inputmode="decimal" id="z-eps"></label>
+ <label class="chk"><input type="checkbox" id="z-log"> PSF en échelle log</label>
+ <div class="btns"><button type="button" id="z-ex">Exemple Z2 + Z3 + Z56</button><button type="button" id="z-clr">Tout décocher</button></div>
+</div></div></div>
+<div class="band" style="padding-top:0"><div class="wrap zt">
+ <div class="pan"><div class="zq"><input type="search" id="z-q" placeholder="Filtrer : 56, n=6, coma, cochés" aria-label="Filtrer les modes"></div>
+  <div class="zm zh"><span></span><span>Mode</span><span>n, m et nom</span><span class="pv" style="line-height:1.15">PV/<br>RMS</span><span id="z-uh">nm RMS</span></div>
+  <div class="zl" id="z-list"></div></div>
+ <div class="zviews">
+  <div class="pan card">
+   <div class="zv">
+    <div><h3>Carte 2D</h3><div class="fig"><canvas id="z-map"></canvas></div><div class="cbar" id="z-cb"></div><div class="cl num" id="z-cbl"></div></div>
+    <div><h3>Surface 3D <span class="hint">· glisser pour tourner</span></h3><div class="fig"><canvas id="z-3d" style="touch-action:none;cursor:grab"></canvas></div></div>
+    <div><h3>PSF</h3><div class="fig"><canvas id="z-psf"></canvas></div><p class="hint" id="z-psfc">Champ ±12 λ/D, échantillonnage λ/4D, normalisée au pic sans aberration.</p></div>
+   </div>
+   <div class="kf" id="z-kf" style="grid-template-columns:repeat(auto-fit,minmax(8.6em,1fr))"></div>
+  </div>
+  <div class="pan card" style="margin-top:20px"><div class="zf">
+   <div><p class="hint">Mode courant</p><h2 id="z-ft"></h2><p class="frm" id="z-frm"></p><div class="scroll"><table><tbody id="z-fc"></tbody></table></div></div>
+   <div><div class="row"><label for="z-sl" id="z-sll">Amplitude</label><div class="in"><input type="range" id="z-sl" step="any"><span class="num" id="z-slv" style="min-width:6.5em;text-align:right"></span></div></div>
+    <div class="btns" style="margin:6px 0"><button type="button" id="z-play">Animer de 0 au maximum</button><button type="button" id="z-solo">Ce mode seul</button></div>
+    <div class="fig" style="min-height:230px;height:250px"><svg id="z-cur" class="sv" role="img" aria-label="Strehl en fonction de l'amplitude du mode courant"></svg></div>
+    <p class="hint">Strehl en fonction de l'amplitude du mode courant, les autres modes fixés. Trait plein : calcul exact sur la pupille, tip-tilt exclu. Tirets : Maréchal. Point rose : Strehl pic de la PSF.</p></div>
+  </div></div>
+ </div>
+</div></div>
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card fm"><h2>Définitions (Noll 1976)</h2>
+ <p><code>Z_j(ρ, θ) = √(n+1) · R_n^m(ρ)</code> si m = 0, sinon <code>√(2(n+1)) · R_n^m(ρ) · cos(mθ)</code> pour j pair et <code>· sin(mθ)</code> pour j impair. Polynôme radial : <code>R_n^m(ρ) = Σ_s (−1)^s (n−s)! / [s! ((n+m)/2 − s)! ((n−m)/2 − s)!] · ρ^(n−2s)</code>, s de 0 à (n−m)/2.</p>
+ <p>Indexation : n = ⌊(√(8j − 7) − 1)/2⌋. Chaque Z_j a un RMS de 1 sur le disque unité, donc un coefficient a_j est directement le RMS du mode et <code>σ² = Σ a_j²</code> (piston exclu). Le PV vaut a_j fois le rapport PV/RMS de la liste : <code>2√(2(n+1))</code> pour m ≠ 0. Avec une obstruction centrale, les modes ne sont plus orthogonaux : PV et RMS affichés sont alors calculés numériquement sur la pupille annulaire.</p>
+ <p>Phase <code>φ = 2π W / λ</code>. PSF = |TF(P e^{iφ})|², pupille de 64 pixels dans une grille de 256. Strehl pic = max(PSF) / max(PSF sans aberration). Maréchal : <code>S ≈ exp(−σ_φ²)</code>.</p>
+</div></div></div>
+</section>
+<span id="cProbe" style="display:none"></span>
+<script>
+{const V=['lame','angles','strehl','zernike'];const go=()=>{const h=location.hash.slice(1),v=V.includes(h)?h:'lame';for(const x of V)document.getElementById('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false')};addEventListener('hashchange',()=>{go();try{scrollTo(0,0)}catch(e){}});go()}
+</script>
+<script src="lame.js"></script>
+<script src="angles.js"></script>
+<script src="strehl.js"></script>
+<script src="zernike.js"></script>
+</body></html>
