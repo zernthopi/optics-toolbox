@@ -92,6 +92,10 @@ select{width:100%}
 .kf div{background:var(--pan);padding:12px 14px}
 .kf b{display:block;font-size:clamp(22px,2.3vw,30px);white-space:nowrap}
 .kf span{font-size:13px;color:var(--mut)}
+.dof{margin-top:16px;padding:16px 18px}.dof h3{margin:0 0 10px}
+.dofin{display:flex;gap:16px;flex-wrap:wrap}.dofin .row{flex:1;min-width:12em;margin:0}.dofin input{width:100%}
+.dof .kf{margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr))}.dof .kf div{background:#1b1b1b}.dof .kf b{font-size:clamp(19px,1.9vw,25px)}
+.dofeq{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:12px;color:var(--ink)}
 .kf .hot b{color:var(--acc)}
 .warn{color:var(--acc);font-size:14px;font-weight:600;margin:10px 0 0}
 .warn:empty{display:none}
@@ -118,6 +122,12 @@ select{width:100%}
    <div class="cap"><span>Meridional section, exact ray trace. Without the plate the beam converges at F₀.</span><span class="lg"><i style="background:var(--ink)"></i>rays <i style="background:var(--acc);margin-left:10px"></i>shifted focus F′</span></div></div>
   <div class="kf" id="kf"></div>
   <p class="warn" id="warn"></p>
+  <div class="pan dof"><h3>Defocus and depth of focus (DoF) at this F/#, without the plate</h3>
+   <div class="dofin"><div class="row"><label for="dzN">Longitudinal defocus Δz (mm)</label><input type="number" id="dzN" min="0" max="1000" step="0.1"></div><div class="row"><label for="cbN">Accepted blur diameter c (µm)</label><input type="number" id="cbN" min="0" max="10000" step="1"></div></div>
+   <div class="kf" id="dkf"></div>
+   <p class="hint dofeq"><span class="tex">\sigma=\dfrac{\Delta z}{16\sqrt{3}\,N^2}</span><span class="tex">\delta z_{\lambda/4\,\mathrm{PV}}=\pm 2\lambda N^2</span><span class="tex">\delta z_{S=80\%}=\pm 16\sqrt{3}\,N^2\,\dfrac{\sqrt{-\ln 0.8}}{2\pi}\,\lambda\approx\pm1.97\lambda N^2</span><span class="tex">\delta z_{\mathrm{geo}}=\pm cN</span></p>
+   <p class="hint">Pure defocus, no plate: the beam at F/# with sin u = 1/(2N) is focused Δz away from the detector. Values are exact (OPD Δz(1 − cos u) over the pupil, piston removed); the formulas are the paraxial limits. Depths of focus are half-ranges around best focus; the full range is twice.</p>
+  </div>
  </div>
 </div></div>
 

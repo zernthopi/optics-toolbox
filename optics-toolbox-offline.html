@@ -93,6 +93,10 @@ select{width:100%}
 .kf div{background:var(--pan);padding:12px 14px}
 .kf b{display:block;font-size:clamp(22px,2.3vw,30px);white-space:nowrap}
 .kf span{font-size:13px;color:var(--mut)}
+.dof{margin-top:16px;padding:16px 18px}.dof h3{margin:0 0 10px}
+.dofin{display:flex;gap:16px;flex-wrap:wrap}.dofin .row{flex:1;min-width:12em;margin:0}.dofin input{width:100%}
+.dof .kf{margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr))}.dof .kf div{background:#1b1b1b}.dof .kf b{font-size:clamp(19px,1.9vw,25px)}
+.dofeq{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:12px;color:var(--ink)}
 .kf .hot b{color:var(--acc)}
 .warn{color:var(--acc);font-size:14px;font-weight:600;margin:10px 0 0}
 .warn:empty{display:none}
@@ -119,6 +123,12 @@ select{width:100%}
    <div class="cap"><span>Meridional section, exact ray trace. Without the plate the beam converges at F₀.</span><span class="lg"><i style="background:var(--ink)"></i>rays <i style="background:var(--acc);margin-left:10px"></i>shifted focus F′</span></div></div>
   <div class="kf" id="kf"></div>
   <p class="warn" id="warn"></p>
+  <div class="pan dof"><h3>Defocus and depth of focus (DoF) at this F/#, without the plate</h3>
+   <div class="dofin"><div class="row"><label for="dzN">Longitudinal defocus Δz (mm)</label><input type="number" id="dzN" min="0" max="1000" step="0.1"></div><div class="row"><label for="cbN">Accepted blur diameter c (µm)</label><input type="number" id="cbN" min="0" max="10000" step="1"></div></div>
+   <div class="kf" id="dkf"></div>
+   <p class="hint dofeq"><span class="tex">\sigma=\dfrac{\Delta z}{16\sqrt{3}\,N^2}</span><span class="tex">\delta z_{\lambda/4\,\mathrm{PV}}=\pm 2\lambda N^2</span><span class="tex">\delta z_{S=80\%}=\pm 16\sqrt{3}\,N^2\,\dfrac{\sqrt{-\ln 0.8}}{2\pi}\,\lambda\approx\pm1.97\lambda N^2</span><span class="tex">\delta z_{\mathrm{geo}}=\pm cN</span></p>
+   <p class="hint">Pure defocus, no plate: the beam at F/# with sin u = 1/(2N) is focused Δz away from the detector. Values are exact (OPD Δz(1 − cos u) over the pupil, piston removed); the formulas are the paraxial limits. Depths of focus are half-ranges around best focus; the full range is twice.</p>
+  </div>
  </div>
 </div></div>
 
@@ -823,7 +833,7 @@ const INF=[[0,[0,0,4]],[0.13,[31,12,72]],[0.25,[85,15,109]],[0.38,[136,34,106]],
 const inf=t=>{t=Math.max(0,Math.min(1,t));for(let i=1;i<INF.length;i++)if(t<=INF[i][0]){const[a,ca]=INF[i-1],[b,cb]=INF[i],u=(t-a)/(b-a);return ca.map((v,k)=>v+(cb[k]-v)*u)}return INF[8][1]};
 const pc=v=>{const p=100*v;return p>=99.95?'100 %':p>=10?p.toFixed(1)+' %':p>=0.1?p.toFixed(2)+' %':p>0?'< 0.1 %':'0 %'};
 const $=id=>document.getElementById(id);
-const DEF={t:10,mat:'bk7',n:1.5168,th:10,fn:17.75,lam:1,l1:0.9,l2:1.1,d:100,exag:true};
+const DEF={t:10,mat:'bk7',n:1.5168,th:10,fn:17.75,lam:1,l1:0.9,l2:1.1,d:100,exag:true,dz:1,cb:15};
 const PRE=[
  ['BK7 plate 10 mm, 10°, F/17.75',{t:10,mat:'bk7',th:10,fn:17.75,lam:1,l1:0.9,l2:1.1,d:100}],
  ['ELT silica window 30 mm, F/17.75',{t:30,mat:'sio2',th:0,fn:17.75,lam:1.65,l1:1.45,l2:1.85,d:300}],
@@ -838,10 +848,11 @@ const pairs=[['t','tR','tN'],['n','nR','nN'],['th','thR','thN'],['fn','fnR','fnN
 $('presets').innerHTML=PRE.map((p,i)=>`<button type="button" data-p="${i}">${p[0]}</button>`).join('');
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S={...S,...PRE[+b.dataset.p][1]};sync();update()});
 const nOf=()=>S.mat==='man'?S.n:nGlass(S.mat,S.lam);
-function sync(){if(S.mat!=='man')S.n=+nOf().toFixed(5);for(const[k,r,nb]of pairs){$(r).value=S[k];$(nb).value=S[k]}$('mat').value=S.mat;$('l1').value=S.l1;$('l2').value=S.l2;$('exag').checked=S.exag}
+function sync(){if(S.mat!=='man')S.n=+nOf().toFixed(5);for(const[k,r,nb]of pairs){$(r).value=S[k];$(nb).value=S[k]}$('mat').value=S.mat;$('l1').value=S.l1;$('l2').value=S.l2;$('exag').checked=S.exag;$('dzN').value=S.dz;$('cbN').value=S.cb}
 for(const[k,r,nb]of pairs){for(const id of[r,nb])$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isFinite(v))return;S[k]=v;if(k==='n')S.mat='man';$(id===r?nb:r).value=v;if(k==='lam'&&S.mat!=='man'){S.n=+nOf().toFixed(5);$('nR').value=S.n;$('nN').value=S.n}$('mat').value=S.mat;update()})}
 $('mat').addEventListener('change',e=>{S.mat=e.target.value;sync();update()});
 for(const id of['l1','l2'])$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>0){S[id]=v;update()}});
+for(const[id,k]of[['dzN','dz'],['cbN','cb']])$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>=0){S[k]=v;update()}});
 $('exag').addEventListener('change',e=>{S.exag=e.target.checked;update()});
 $('reset').addEventListener('click',()=>{S={...DEF};sync();update()});
 $('ctl').addEventListener('submit',e=>e.preventDefault());
@@ -870,6 +881,10 @@ function update(){
  if(S.d-p.t/(2*cT)-foot/2*Math.abs(sT/cT)<=0)w.push('The focus falls inside or in front of the plate: increase d.');
  if(sig>0.25)w.push('WFE > λ/4: the Maréchal approximation is no longer reliable.');
  $('warn').textContent=w.join(' ');
+ {const N=p.N,NA=Math.min(0.999,1/(2*N)),dz=Math.max(0,+S.dz||0),cb=Math.max(0,+S.cb||0)*1e-3;let m1=0,m2=0;const K=400;for(let i=0;i<K;i++){const r=(i+0.5)/K,w=1-Math.sqrt(1-NA*NA*r*r),g=2*r/K;m1+=w*g;m2+=w*w*g}
+  const k=Math.sqrt(Math.max(0,m2-m1*m1)),kpv=1-Math.sqrt(1-NA*NA),sd=k*dz,sl=sd/lam,sd0=dz/(16*Math.sqrt(3)*N*N),sm=Math.sqrt(-Math.log(0.8))/(2*Math.PI)*lam;
+  const dofR=lam/4/kpv,dofM=sm/k,dofG=cb*N,pm=v=>'± '+lenS(v);
+  $('dkf').innerHTML=[['RMS WFE at Δz',nmS(sd),`${f3(sl)} λ`+(Math.abs(sd0/sd-1)>0.005?` · paraxial ${nmS(sd0)}`:''),1],['Strehl at Δz',pc(Math.exp(-((2*Math.PI*sl)**2))),`PV ${nmS(kpv*dz)}`],['DoF, λ/4 PV',pm(dofR),`full ${lenS(2*dofR)}`],['DoF, Strehl 80 %',pm(dofM),`full ${lenS(2*dofM)}`],['DoF, geometric',pm(dofG),`full ${lenS(2*dofG)}`]].map(x=>`<div class="${x[3]?'hot':''}"><span>${x[0]}</span><b class="num">${x[1]}</b><span>${x[2]}</span></div>`).join('')}
  // Zernike bars
  const z=R.z.map(v=>v*1e6),mx=Math.max(1e-12,...z.slice(4,22).map(Math.abs));
  const grp=(f)=>Math.sqrt(z.reduce((s,v,i)=>{const q=noll(i+1);return s+(i>=4&&f(q.n,q.m)?v*v:0)},0));
@@ -1528,9 +1543,9 @@ function bindDraw(c,N,paint,done){let last=null,er=false;const pos=e=>{const b=c
  const up=()=>{if(last){last=null;done(true)}};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
 bindDraw($('f-in'),()=>F.N,(x,y,er)=>paintF(x,y,er||F.erase),fin=>{F.pre='custom';if(fin||F.N*F.pad<=1024)ftUpd();else drawIn()});
 // ---------- Part 2: convolution ----------
-const CN=32;const CV={k:5,kp:'edge',val:1,flip:true,sp:4,loop:true,erase:false,dig:'3'};
-try{const s=JSON.parse(localStorage.getItem('optCV2')||'null');if(s)Object.assign(CV,s)}catch(e){}
-const saveC=()=>{try{localStorage.setItem('optCV2',JSON.stringify(CV))}catch(e){}};
+const CN=32;const CV={k:5,kp:'edge',val:1,flip:true,sp:2,loop:true,erase:false,dig:'3'};
+try{const s=(()=>{let s=JSON.parse(localStorage.getItem('optCV3')||'null');if(!s){s=JSON.parse(localStorage.getItem('optCV2')||'null');if(s)delete s.sp}return s})();if(s)Object.assign(CV,s)}catch(e){}
+const saveC=()=>{try{localStorage.setItem('optCV3',JSON.stringify(CV))}catch(e){}};
 let I=new Float32Array(CN*CN),K=new Float32Array(CV.k*CV.k),O=new Float32Array(CN*CN),Omin=0,Omax=1,pos=0,playing=true,hold=0;
 const SPEEDS=[2,5,10,20,30,60,120,240,480,960,Infinity];let acc=0,lastT=0;
 function digit(d){const c=document.createElement('canvas');c.width=c.height=CN;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,CN,CN);x.fillStyle='#fff';x.font='bold 27px system-ui,"Segoe UI",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(d,CN/2,CN/2+1.5);const D=x.getImageData(0,0,CN,CN).data;for(let k=0;k<CN*CN;k++)I[k]=D[4*k]/255}
@@ -1653,9 +1668,9 @@ bindDraw($('x-g'),()=>QN,(x,y,er)=>paintX(Xg,x,y,er||XV.erase),()=>{XV.pg='custo
 {const c=$('x-map');let dn=false;const set=e=>{const b=c.getBoundingClientRect();const sx=Math.max(-(QN-1),Math.min(QN-1,Math.floor((e.clientX-b.left)/b.width*QS)-(QN-1))),sy=Math.max(-(QN-1),Math.min(QN-1,(QN-1)-Math.floor((e.clientY-b.top)/b.height*QS)));xcur=[sx,sy];xDraw()};
  c.addEventListener('pointerdown',e=>{dn=true;c.setPointerCapture(e.pointerId);set(e)});c.addEventListener('pointermove',e=>{if(dn)set(e)});const up=()=>{dn=false};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
 // ---------- Part 4: autocorrelation ----------
-const QV={pre:'circ',sp:5,loop:true};
-try{const s=JSON.parse(localStorage.getItem('optAC1')||'null');if(s)Object.assign(QV,s)}catch(e){}
-const saveQ=()=>{try{localStorage.setItem('optAC1',JSON.stringify(QV))}catch(e){}};
+const QV={pre:'circ',sp:1,loop:true};
+try{const s=(()=>{let s=JSON.parse(localStorage.getItem('optAC2')||'null');if(!s){s=JSON.parse(localStorage.getItem('optAC1')||'null');if(s)delete s.sp}return s})();if(s)Object.assign(QV,s)}catch(e){}
+const saveQ=()=>{try{localStorage.setItem('optAC2',JSON.stringify(QV))}catch(e){}};
 const QSP=[30,60,120,240,480,960,1920,3840,Infinity];
 let QP=new Float32Array(QN*QN),QA=new Float32Array(QS*QS),qpos=0,qplay=true,qacc=0,qhold=0,qman=null,qarea=1;
 function qSet(src){QP=src;qarea=corr(QP,QP,false,QA).area||1;qpos=0;qhold=0;qman=null}
@@ -1679,7 +1694,7 @@ function qDraw(){const[sx,sy]=qShift(),done=!qman&&qpos>=QS*QS;
  $('q-pg').style.width=`${qman?100:Math.min(100,100*qpos/(QS*QS))}%`}
 function qStep(dt){if(qplay&&!qman){if(qpos<QS*QS){const r=QSP[QV.sp];if(!isFinite(r))qpos=QS*QS;else{qacc+=r*dt;const n=Math.floor(qacc);qacc-=n;qpos=Math.min(QS*QS,qpos+n)}}else if(QV.loop){if(++qhold>90){qpos=0;qhold=0}}}qDraw()}
 $('q-pre').value=QV.pre==='custom'?'circ':QV.pre;$('q-sp').value=QV.sp;$('q-loop').checked=QV.loop;
-const qspL=()=>{const r=QSP[QV.sp];$('q-spv').textContent=isFinite(r)?`${r} shifts/s`:'instant'};qspL();
+const qspL=()=>{const r=QSP[QV.sp];$('q-spv').textContent=isFinite(r)?`${r} px/s`:'instant'};qspL();
 $('q-pre').addEventListener('change',e=>{QV.pre=e.target.value;qSet(shape(QV.pre,QN));saveQ()});
 $('q-use').addEventListener('click',()=>{const N=F.N,r=N/QN,a=new Float32Array(QN*QN);for(let j=0;j<QN;j++)for(let i=0;i<QN;i++){let s=0;for(let b=0;b<r;b++)for(let c=0;c<r;c++)s+=A[(j*r+b)*N+i*r+c];a[j*QN+i]=s/(r*r)}QV.pre='custom';qSet(a)});
 $('q-play').addEventListener('click',()=>{qman=null;qplay=!qplay;if(qplay&&qpos>=QS*QS){qpos=0;qhold=0}$('q-play').textContent=qplay?'Pause':'Play'});

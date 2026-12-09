@@ -73,9 +73,9 @@ function bindDraw(c,N,paint,done){let last=null,er=false;const pos=e=>{const b=c
  const up=()=>{if(last){last=null;done(true)}};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
 bindDraw($('f-in'),()=>F.N,(x,y,er)=>paintF(x,y,er||F.erase),fin=>{F.pre='custom';if(fin||F.N*F.pad<=1024)ftUpd();else drawIn()});
 // ---------- Part 2: convolution ----------
-const CN=32;const CV={k:5,kp:'edge',val:1,flip:true,sp:4,loop:true,erase:false,dig:'3'};
-try{const s=JSON.parse(localStorage.getItem('optCV2')||'null');if(s)Object.assign(CV,s)}catch(e){}
-const saveC=()=>{try{localStorage.setItem('optCV2',JSON.stringify(CV))}catch(e){}};
+const CN=32;const CV={k:5,kp:'edge',val:1,flip:true,sp:2,loop:true,erase:false,dig:'3'};
+try{const s=(()=>{let s=JSON.parse(localStorage.getItem('optCV3')||'null');if(!s){s=JSON.parse(localStorage.getItem('optCV2')||'null');if(s)delete s.sp}return s})();if(s)Object.assign(CV,s)}catch(e){}
+const saveC=()=>{try{localStorage.setItem('optCV3',JSON.stringify(CV))}catch(e){}};
 let I=new Float32Array(CN*CN),K=new Float32Array(CV.k*CV.k),O=new Float32Array(CN*CN),Omin=0,Omax=1,pos=0,playing=true,hold=0;
 const SPEEDS=[2,5,10,20,30,60,120,240,480,960,Infinity];let acc=0,lastT=0;
 function digit(d){const c=document.createElement('canvas');c.width=c.height=CN;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,CN,CN);x.fillStyle='#fff';x.font='bold 27px system-ui,"Segoe UI",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(d,CN/2,CN/2+1.5);const D=x.getImageData(0,0,CN,CN).data;for(let k=0;k<CN*CN;k++)I[k]=D[4*k]/255}
@@ -198,9 +198,9 @@ bindDraw($('x-g'),()=>QN,(x,y,er)=>paintX(Xg,x,y,er||XV.erase),()=>{XV.pg='custo
 {const c=$('x-map');let dn=false;const set=e=>{const b=c.getBoundingClientRect();const sx=Math.max(-(QN-1),Math.min(QN-1,Math.floor((e.clientX-b.left)/b.width*QS)-(QN-1))),sy=Math.max(-(QN-1),Math.min(QN-1,(QN-1)-Math.floor((e.clientY-b.top)/b.height*QS)));xcur=[sx,sy];xDraw()};
  c.addEventListener('pointerdown',e=>{dn=true;c.setPointerCapture(e.pointerId);set(e)});c.addEventListener('pointermove',e=>{if(dn)set(e)});const up=()=>{dn=false};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
 // ---------- Part 4: autocorrelation ----------
-const QV={pre:'circ',sp:5,loop:true};
-try{const s=JSON.parse(localStorage.getItem('optAC1')||'null');if(s)Object.assign(QV,s)}catch(e){}
-const saveQ=()=>{try{localStorage.setItem('optAC1',JSON.stringify(QV))}catch(e){}};
+const QV={pre:'circ',sp:1,loop:true};
+try{const s=(()=>{let s=JSON.parse(localStorage.getItem('optAC2')||'null');if(!s){s=JSON.parse(localStorage.getItem('optAC1')||'null');if(s)delete s.sp}return s})();if(s)Object.assign(QV,s)}catch(e){}
+const saveQ=()=>{try{localStorage.setItem('optAC2',JSON.stringify(QV))}catch(e){}};
 const QSP=[30,60,120,240,480,960,1920,3840,Infinity];
 let QP=new Float32Array(QN*QN),QA=new Float32Array(QS*QS),qpos=0,qplay=true,qacc=0,qhold=0,qman=null,qarea=1;
 function qSet(src){QP=src;qarea=corr(QP,QP,false,QA).area||1;qpos=0;qhold=0;qman=null}
@@ -224,7 +224,7 @@ function qDraw(){const[sx,sy]=qShift(),done=!qman&&qpos>=QS*QS;
  $('q-pg').style.width=`${qman?100:Math.min(100,100*qpos/(QS*QS))}%`}
 function qStep(dt){if(qplay&&!qman){if(qpos<QS*QS){const r=QSP[QV.sp];if(!isFinite(r))qpos=QS*QS;else{qacc+=r*dt;const n=Math.floor(qacc);qacc-=n;qpos=Math.min(QS*QS,qpos+n)}}else if(QV.loop){if(++qhold>90){qpos=0;qhold=0}}}qDraw()}
 $('q-pre').value=QV.pre==='custom'?'circ':QV.pre;$('q-sp').value=QV.sp;$('q-loop').checked=QV.loop;
-const qspL=()=>{const r=QSP[QV.sp];$('q-spv').textContent=isFinite(r)?`${r} shifts/s`:'instant'};qspL();
+const qspL=()=>{const r=QSP[QV.sp];$('q-spv').textContent=isFinite(r)?`${r} px/s`:'instant'};qspL();
 $('q-pre').addEventListener('change',e=>{QV.pre=e.target.value;qSet(shape(QV.pre,QN));saveQ()});
 $('q-use').addEventListener('click',()=>{const N=F.N,r=N/QN,a=new Float32Array(QN*QN);for(let j=0;j<QN;j++)for(let i=0;i<QN;i++){let s=0;for(let b=0;b<r;b++)for(let c=0;c<r;c++)s+=A[(j*r+b)*N+i*r+c];a[j*QN+i]=s/(r*r)}QV.pre='custom';qSet(a)});
 $('q-play').addEventListener('click',()=>{qman=null;qplay=!qplay;if(qplay&&qpos>=QS*QS){qpos=0;qhold=0}$('q-play').textContent=qplay?'Pause':'Play'});

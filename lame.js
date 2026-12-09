@@ -54,7 +54,7 @@ const INF=[[0,[0,0,4]],[0.13,[31,12,72]],[0.25,[85,15,109]],[0.38,[136,34,106]],
 const inf=t=>{t=Math.max(0,Math.min(1,t));for(let i=1;i<INF.length;i++)if(t<=INF[i][0]){const[a,ca]=INF[i-1],[b,cb]=INF[i],u=(t-a)/(b-a);return ca.map((v,k)=>v+(cb[k]-v)*u)}return INF[8][1]};
 const pc=v=>{const p=100*v;return p>=99.95?'100 %':p>=10?p.toFixed(1)+' %':p>=0.1?p.toFixed(2)+' %':p>0?'< 0.1 %':'0 %'};
 const $=id=>document.getElementById(id);
-const DEF={t:10,mat:'bk7',n:1.5168,th:10,fn:17.75,lam:1,l1:0.9,l2:1.1,d:100,exag:true};
+const DEF={t:10,mat:'bk7',n:1.5168,th:10,fn:17.75,lam:1,l1:0.9,l2:1.1,d:100,exag:true,dz:1,cb:15};
 const PRE=[
  ['BK7 plate 10 mm, 10°, F/17.75',{t:10,mat:'bk7',th:10,fn:17.75,lam:1,l1:0.9,l2:1.1,d:100}],
  ['ELT silica window 30 mm, F/17.75',{t:30,mat:'sio2',th:0,fn:17.75,lam:1.65,l1:1.45,l2:1.85,d:300}],
@@ -69,10 +69,11 @@ const pairs=[['t','tR','tN'],['n','nR','nN'],['th','thR','thN'],['fn','fnR','fnN
 $('presets').innerHTML=PRE.map((p,i)=>`<button type="button" data-p="${i}">${p[0]}</button>`).join('');
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S={...S,...PRE[+b.dataset.p][1]};sync();update()});
 const nOf=()=>S.mat==='man'?S.n:nGlass(S.mat,S.lam);
-function sync(){if(S.mat!=='man')S.n=+nOf().toFixed(5);for(const[k,r,nb]of pairs){$(r).value=S[k];$(nb).value=S[k]}$('mat').value=S.mat;$('l1').value=S.l1;$('l2').value=S.l2;$('exag').checked=S.exag}
+function sync(){if(S.mat!=='man')S.n=+nOf().toFixed(5);for(const[k,r,nb]of pairs){$(r).value=S[k];$(nb).value=S[k]}$('mat').value=S.mat;$('l1').value=S.l1;$('l2').value=S.l2;$('exag').checked=S.exag;$('dzN').value=S.dz;$('cbN').value=S.cb}
 for(const[k,r,nb]of pairs){for(const id of[r,nb])$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isFinite(v))return;S[k]=v;if(k==='n')S.mat='man';$(id===r?nb:r).value=v;if(k==='lam'&&S.mat!=='man'){S.n=+nOf().toFixed(5);$('nR').value=S.n;$('nN').value=S.n}$('mat').value=S.mat;update()})}
 $('mat').addEventListener('change',e=>{S.mat=e.target.value;sync();update()});
 for(const id of['l1','l2'])$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>0){S[id]=v;update()}});
+for(const[id,k]of[['dzN','dz'],['cbN','cb']])$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>=0){S[k]=v;update()}});
 $('exag').addEventListener('change',e=>{S.exag=e.target.checked;update()});
 $('reset').addEventListener('click',()=>{S={...DEF};sync();update()});
 $('ctl').addEventListener('submit',e=>e.preventDefault());
@@ -101,6 +102,10 @@ function update(){
  if(S.d-p.t/(2*cT)-foot/2*Math.abs(sT/cT)<=0)w.push('The focus falls inside or in front of the plate: increase d.');
  if(sig>0.25)w.push('WFE > λ/4: the Maréchal approximation is no longer reliable.');
  $('warn').textContent=w.join(' ');
+ {const N=p.N,NA=Math.min(0.999,1/(2*N)),dz=Math.max(0,+S.dz||0),cb=Math.max(0,+S.cb||0)*1e-3;let m1=0,m2=0;const K=400;for(let i=0;i<K;i++){const r=(i+0.5)/K,w=1-Math.sqrt(1-NA*NA*r*r),g=2*r/K;m1+=w*g;m2+=w*w*g}
+  const k=Math.sqrt(Math.max(0,m2-m1*m1)),kpv=1-Math.sqrt(1-NA*NA),sd=k*dz,sl=sd/lam,sd0=dz/(16*Math.sqrt(3)*N*N),sm=Math.sqrt(-Math.log(0.8))/(2*Math.PI)*lam;
+  const dofR=lam/4/kpv,dofM=sm/k,dofG=cb*N,pm=v=>'± '+lenS(v);
+  $('dkf').innerHTML=[['RMS WFE at Δz',nmS(sd),`${f3(sl)} λ`+(Math.abs(sd0/sd-1)>0.005?` · paraxial ${nmS(sd0)}`:''),1],['Strehl at Δz',pc(Math.exp(-((2*Math.PI*sl)**2))),`PV ${nmS(kpv*dz)}`],['DoF, λ/4 PV',pm(dofR),`full ${lenS(2*dofR)}`],['DoF, Strehl 80 %',pm(dofM),`full ${lenS(2*dofM)}`],['DoF, geometric',pm(dofG),`full ${lenS(2*dofG)}`]].map(x=>`<div class="${x[3]?'hot':''}"><span>${x[0]}</span><b class="num">${x[1]}</b><span>${x[2]}</span></div>`).join('')}
  // Zernike bars
  const z=R.z.map(v=>v*1e6),mx=Math.max(1e-12,...z.slice(4,22).map(Math.abs));
  const grp=(f)=>Math.sqrt(z.reduce((s,v,i)=>{const q=noll(i+1);return s+(i>=4&&f(q.n,q.m)?v*v:0)},0));
