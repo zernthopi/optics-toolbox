@@ -56,7 +56,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .texd{display:block;overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:6px 0;position:relative}
 .tex{position:relative}
 </style></head><body>
-<nav class="nav"><div class="navi"><span class="brand">Optics Toolbox</span><div class="tabs"><a href="#plate">Plane-parallel plate</a><a href="#angles">Angles and sampling</a><a href="#strehl">Strehl and r₀</a><a href="#zernike">Zernike</a></div><a class="dl" id="dl" href="optics-toolbox-offline.html" download hidden>Download offline version</a></div></nav>
+<nav class="nav"><div class="navi"><span class="brand">Optics Toolbox</span><div class="tabs"><a href="#plate">Plane-parallel plate</a><a href="#angles">Angles and sampling</a><a href="#strehl">Strehl and r₀</a><a href="#zernike">Zernike</a><a href="#fourier">2D Fourier</a></div><a class="dl" id="dl" href="optics-toolbox-offline.html" download hidden>Download offline version</a></div></nav>
 <section id="v-plate" class="view">
 
 <style>
@@ -328,7 +328,12 @@ td.r,th.r{text-align:right}
 .frm .katex-display{margin:4px 0;text-align:left}
 .frm .katex-display>.katex{text-align:left}
 .zm small{display:block;color:var(--mut);font-size:12px;line-height:1.3}
-.zv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.zv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.zi{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;margin-top:8px}
+.zi label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.zi input[type=text]{width:6.5em;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.zi input[type=range]{accent-color:var(--acc);width:140px;height:32px;margin:0}
+.zi select{font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .zv h3{font-size:15px;margin:0 0 6px;font-weight:600}
 .zv .fig{aspect-ratio:1;min-height:0}
 .zf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
@@ -354,6 +359,11 @@ td.r,th.r{text-align:right}
     <div><h3>2D map</h3><div class="fig"><canvas id="z-map"></canvas></div><div class="cbar" id="z-cb"></div><div class="cl num" id="z-cbl"></div></div>
     <div><h3>3D surface <span class="hint">· drag to rotate</span></h3><div class="fig"><canvas id="z-3d" style="touch-action:none;cursor:grab"></canvas></div></div>
     <div><h3>PSF</h3><div class="fig"><canvas id="z-psf"></canvas></div><p class="hint" id="z-psfc">Field ±12 λ/D, sampled at λ/4D, normalised to the unaberrated peak.</p></div>
+    <div><h3>Interferogram</h3><div class="fig"><canvas id="z-int" role="img" aria-label="Interferogram of the composite wavefront"></canvas></div>
+     <div class="zi"><label for="z-lt">Test λ (µm)<input type="text" inputmode="decimal" id="z-lt"></label>
+      <label for="z-tf">Tilt fringes <span class="num" id="z-tfv"></span><input type="range" id="z-tf" min="0" max="30" step="0.5"></label>
+      <label for="z-td">Tilt direction<select id="z-td"><option value="0">x</option><option value="90">y</option><option value="45">45°</option></select></label></div>
+     <p class="hint" id="z-intc" style="margin-top:6px"></p></div>
    </div>
    <div class="kf" id="z-kf" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
   </div>
@@ -372,11 +382,164 @@ td.r,th.r{text-align:right}
  <p>Each <span class="tex">Z_j</span> has unit RMS over the unit disc, so a coefficient <span class="tex">a_j</span> is directly the RMS of that mode, and the total variance is <span class="tex">\sigma^2=\sum_{j\ge2}a_j^2</span>. The PV equals <span class="tex">a_j</span> times the PV/RMS ratio in the list, which is <span class="tex">2\sqrt{2(n+1)}</span> whenever <span class="tex">m\neq0</span>. With a central obstruction the modes are no longer orthogonal, so the PV and RMS shown are computed numerically over the annular pupil.</p>
  <span class="tex texd">\varphi=\frac{2\pi W}{\lambda},\qquad \mathrm{PSF}=\left|\mathcal{F}\{P\,e^{i\varphi}\}\right|^2,\qquad S_{\text{peak}}=\frac{\max \mathrm{PSF}}{\max \mathrm{PSF}_0},\qquad S_{\text{Maréchal}}\approx e^{-\sigma_\varphi^2}</span>
  <p>The PSF uses a 64-pixel pupil in a 256 × 256 grid.</p>
+ <p>The interferogram is what a Fizeau or Twyman–Green interferometer shows for this wavefront at the test wavelength. Each fringe is one wave of wavefront error, which is half a wave of surface error when the surface is tested in reflection. Added tilt turns the pattern into a carrier of straight fringes that the aberrations bend.</p>
+ <span class="tex texd">I(x,y)=\tfrac12\left[1+\cos\!\left(\frac{2\pi\,W(x,y)}{\lambda_{\text{test}}}+2\pi N_t\,\frac{x\cos\alpha+y\sin\alpha+1}{2}\right)\right]</span>
+</div></div></div>
+</section><section id="v-fourier" class="view" hidden>
+<style>
+.ftbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
+.ftbar label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.ftbar select,.ftbar input[type=text]{font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.ftbar input[type=range]{accent-color:var(--acc);width:120px;height:32px;margin:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--acc);color:#000}
+.ft2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
+.ft2 .fig,.cv3 .fig{aspect-ratio:1;min-height:0;max-height:520px;background:#000;border-radius:6px;overflow:hidden}
+.ft2 h3,.cv3 h3{margin:0 0 6px}
+.ft2 canvas,.cv3 canvas{touch-action:none}
+#f-in,#c-in,#c-k{cursor:crosshair}
+.cv3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr);gap:18px;margin-top:14px}
+.cg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"a m x" "b y i";gap:18px;margin-top:14px;align-items:start}
+.cg .ga{grid-area:a}.cg .gb{grid-area:b}.cg .gm{grid-area:m}.cg .gx{grid-area:x}.cg .gy{grid-area:y}.cg .gi{grid-area:i}
+.cg .fig{min-height:0;background:#000;border-radius:6px;overflow:hidden}
+.cg .sqf{aspect-ratio:1}
+.cg .cutx{aspect-ratio:.87}
+.cg .cuty{aspect-ratio:2.1}
+.cg h3{margin:0 0 6px}
+.cg canvas{touch-action:none}
+.cg .kf b{font-size:clamp(20px,2vw,26px)}
+@media(max-width:900px){.cg{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"a b" "m m" "x y" "i i"}.cg .cutx,.cg .cuty{aspect-ratio:1.3}}
+@media(max-width:600px){.cg{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "b" "m" "x" "y" "i"}}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mut);margin-top:8px}
+.lgd i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.ro{font-family:var(--fm);font-size:18px;margin-top:12px;min-height:1.6em}
+.prog{height:6px;background:#000;border-radius:3px;margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);width:0}
+.mini{aspect-ratio:1;max-width:220px;margin-top:12px}
+.mini canvas{width:100%;height:100%;display:block;background:#000;border-radius:6px}
+@media(max-width:900px){.cv3{grid-template-columns:repeat(2,minmax(0,1fr))}.cv3>div:nth-child(2){order:3}}
+@media(max-width:600px){.ft2,.cv3{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band hd2" style="padding-bottom:12px"><div class="wrap"><h1>2D Fourier transform and convolution</h1><p>Draw on the pixel grids with a mouse or a finger. The Fourier transform updates as you draw. The convolution replays the sliding kernel pixel by pixel, like an animation.</p></div></header>
+
+<div class="band" style="padding-top:8px"><div class="wrap"><div class="pan card">
+ <h2>Fourier transform of a drawing</h2>
+ <div class="ftbar" style="margin-top:10px">
+  <label for="f-pre">Shape<select id="f-pre"><option value="hex">Hexagon</option><option value="seg">Segmented mirror</option><option value="elt">Circular pupil, obstruction and spiders</option><option value="circ">Circular pupil</option><option value="sq">Square</option><option value="slit">Single slit</option><option value="dslit">Double slit</option><option value="grat">Grating</option><option value="holes">Random holes</option><option value="blank">Blank</option></select></label>
+  <label for="f-N">Grid<select id="f-N"><option>64</option><option selected>128</option><option>256</option><option>512</option></select></label>
+  <label for="f-pad">Zero padding<select id="f-pad"><option value="1">×1</option><option value="2" selected>×2</option><option value="4">×4</option><option value="8">×8</option></select></label>
+  <label for="f-view">Display<select id="f-view"><option value="log">log |F|²</option><option value="lin">|F|²</option><option value="amp">|F|</option><option value="ph">Phase</option></select></label>
+  <label for="f-dyn">Range<select id="f-dyn"><option value="2">2 decades</option><option value="3">3 decades</option><option value="4" selected>4 decades</option><option value="5">5 decades</option><option value="6">6 decades</option></select></label>
+  <label for="f-zoom">Zoom<select id="f-zoom"><option value="1">×1</option><option value="2" selected>×2</option><option value="4">×4</option><option value="8">×8</option><option value="16">×16</option><option value="32">×32</option></select></label>
+  <label for="f-br">Brush <span class="num" id="f-brv"></span><input type="range" id="f-br" min="1" max="40" step="1"></label>
+  <div class="seg" role="group" aria-label="Brush mode"><button type="button" id="f-draw" aria-pressed="true">Draw</button><button type="button" id="f-erase" aria-pressed="false">Erase</button></div>
+  <button type="button" id="f-inv">Invert</button><button type="button" id="f-clr">Clear</button>
+ </div>
+ <div class="ft2">
+  <div><h3>Input f(x, y)</h3><div class="fig"><canvas id="f-in" role="img" aria-label="Drawable input grid"></canvas></div></div>
+  <div><h3 id="f-outt">Fourier transform</h3><div class="fig"><canvas id="f-out" role="img" aria-label="Two-dimensional Fourier transform of the input"></canvas></div></div>
+ </div>
+ <p class="hint num" id="f-info" style="margin-top:10px;white-space:normal"></p>
+ <p class="hint" style="margin-top:4px">FFT size N × padding is capped at 2048 × 2048 (×8 up to a 256 grid, ×4 at 512). Above 1024 the transform updates when you lift the pen.</p>
+</div></div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card">
+ <h2>Convolution, step by step</h2>
+ <div class="ftbar" style="margin-top:10px">
+  <label for="c-dig">Digit<select id="c-dig"><option>0</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label>
+  <div class="seg" role="group" aria-label="Input brush mode"><button type="button" id="c-draw" aria-pressed="true">Draw</button><button type="button" id="c-erase" aria-pressed="false">Erase</button></div>
+  <button type="button" id="c-clr">Clear input</button>
+  <label for="c-ks">Kernel size<select id="c-ks"><option>3</option><option selected>5</option><option>7</option><option>9</option><option>11</option></select></label>
+  <label for="c-kp">Kernel<select id="c-kp"><option value="edge">Edge (outline)</option><option value="sobx">Sobel X</option><option value="soby">Sobel Y</option><option value="gauss">Gaussian blur</option><option value="box">Box blur</option><option value="sharp">Sharpen</option><option value="emb">Emboss</option><option value="mot">Motion blur</option><option value="id">Identity</option><option value="custom">Custom</option></select></label>
+  <label for="c-kv">Paint value <span class="num" id="c-kvv"></span><input type="range" id="c-kv" min="-2" max="2" step="0.25"></label>
+  <button type="button" id="c-norm">Normalise to sum 1</button>
+  <label class="chk"><input type="checkbox" id="c-flip"> Flip kernel (true convolution)</label>
+ </div>
+ <div class="ftbar" style="margin-top:12px">
+  <button type="button" id="c-play">Pause</button><button type="button" id="c-step">Step</button><button type="button" id="c-rst">Restart</button><button type="button" id="c-all">Show result</button>
+  <label for="c-sp">Speed <span class="num" id="c-spv"></span><input type="range" id="c-sp" min="0" max="10" step="1"></label>
+  <label class="chk"><input type="checkbox" id="c-loop"> Loop</label>
+ </div>
+ <div class="cv3">
+  <div><h3>Input I</h3><div class="fig"><canvas id="c-in" role="img" aria-label="Drawable input digit with the sliding kernel window"></canvas></div></div>
+  <div><h3>Kernel K <span class="hint">· click to paint, right-click to clear</span></h3><div class="fig"><canvas id="c-k" role="img" aria-label="Editable kernel"></canvas></div>
+   <p class="hint" style="margin-top:12px">Products I · K under the window</p><div class="mini"><canvas id="c-pr" role="img" aria-label="Element-wise products under the current window"></canvas></div></div>
+  <div><h3>Output I ∗ K</h3><div class="fig"><canvas id="c-out" role="img" aria-label="Convolution output revealed pixel by pixel"></canvas></div></div>
+ </div>
+ <div class="prog"><i id="c-pg"></i></div>
+ <p class="ro" id="c-ro"></p>
+</div></div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card">
+ <h2>Cross-correlation of two signals</h2>
+ <p class="hint" style="max-width:82ch">Pick or draw two 2D signals. Their cross-correlation C(s) = Σ f(x) g(x − s) is large where g, moved by s, lines up with f: the peak gives the shift that best matches g to f, as in template matching. Click or drag on the map to move the cuts.</p>
+ <div class="ftbar" style="margin-top:10px">
+  <label for="x-pf">Signal f<select id="x-pf"><option value="scene">Scene of shapes</option><option value="digit">Digit 3</option><option value="circ">Circle</option><option value="circo">Circle, off-centre</option><option value="hex">Hexagon</option><option value="sq">Square</option><option value="ring">Ring</option><option value="gauss">Gaussian spot</option><option value="holes">Random holes</option><option value="dslit">Double slit</option><option value="blank">Blank</option></select></label>
+  <label for="x-pg">Signal g<select id="x-pg"><option value="circs">Small circle</option><option value="scene">Scene of shapes</option><option value="digit">Digit 3</option><option value="circ">Circle</option><option value="circo">Circle, off-centre</option><option value="hex">Hexagon</option><option value="sq">Square</option><option value="ring">Ring</option><option value="gauss">Gaussian spot</option><option value="holes">Random holes</option><option value="dslit">Double slit</option><option value="blank">Blank</option></select></label>
+  <label for="x-br">Brush <span class="num" id="x-brv"></span><input type="range" id="x-br" min="1" max="12" step="1"></label>
+  <div class="seg" role="group" aria-label="Signal brush mode"><button type="button" id="x-draw" aria-pressed="true">Draw</button><button type="button" id="x-erase" aria-pressed="false">Erase</button></div>
+  <button type="button" id="x-swap">Swap f and g</button>
+  <label class="chk"><input type="checkbox" id="x-rm"> Remove the means</label>
+ </div>
+ <div class="cg">
+  <div class="ga"><h3>Signal f</h3><div class="fig sqf"><canvas id="x-f" role="img" aria-label="Drawable signal f"></canvas></div></div>
+  <div class="gb"><h3>Signal g</h3><div class="fig sqf"><canvas id="x-g" role="img" aria-label="Drawable signal g"></canvas></div></div>
+  <div class="gm"><h3>Cross-correlation C(s)</h3><div class="fig sqf"><canvas id="x-map" role="img" aria-label="Cross-correlation map with the cut lines" style="cursor:crosshair"></canvas></div></div>
+  <div class="gx"><h3>Cut along sₓ</h3><div class="fig cutx"><svg id="x-xc" class="sv" role="img" aria-label="Cut of the cross-correlation along the x shift"></svg></div></div>
+  <div class="gy"><h3>Cut along sᵧ</h3><div class="fig cuty"><svg id="x-yc" class="sv" role="img" aria-label="Cut of the cross-correlation along the y shift"></svg></div></div>
+  <div class="gi"><div class="kf" id="x-kf" style="margin-top:0;grid-template-columns:minmax(0,1fr)"></div><div class="btns" style="margin-top:12px"><button type="button" id="x-pk">Cuts through the peak</button></div></div>
+ </div>
+</div></div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card">
+ <h2>Autocorrelation of a pupil: the OTF</h2>
+ <p class="hint" style="max-width:82ch">The autocorrelation is the cross-correlation of a signal with itself. A copy of the pupil slides over the original; at each shift s the overlap area is one value of the map, which, normalised to the pupil area, is the optical transfer function. Drag on the left panel to set the shift by hand.</p>
+ <div class="ftbar" style="margin-top:10px">
+  <label for="q-pre">Pupil<select id="q-pre"><option value="circ">Circular pupil</option><option value="elt">Circular pupil, obstruction and spiders</option><option value="hex">Hexagon</option><option value="seg">Segmented mirror</option><option value="sq">Square</option><option value="dslit">Double slit</option><option value="holes">Random holes</option></select></label>
+  <button type="button" id="q-use">Use the drawing above</button>
+  <button type="button" id="q-play">Pause</button><button type="button" id="q-rst">Restart</button><button type="button" id="q-all">Show result</button>
+  <label for="q-sp">Speed <span class="num" id="q-spv"></span><input type="range" id="q-sp" min="0" max="8" step="1"></label>
+  <label class="chk"><input type="checkbox" id="q-loop"> Loop</label>
+ </div>
+ <div class="cg">
+  <div class="ga"><h3>P(x) and P(x − s)</h3><div class="fig sqf"><canvas id="q-ov" role="img" aria-label="Pupil and its shifted copy, overlap in white" style="cursor:grab"></canvas></div>
+   <div class="lgd"><span><i style="border-color:#b06cff"></i>P(x)</span><span><i style="border-color:#ffd21f"></i>P(x − s)</span><span><i style="border-color:#fff"></i>overlap</span></div></div>
+  <div class="gm"><h3>Autocorrelation (P ⋆ P)(s) = OTF</h3><div class="fig sqf"><canvas id="q-map" role="img" aria-label="Autocorrelation map revealed shift by shift"></canvas></div></div>
+  <div class="gx"><h3>MTF along sₓ (sᵧ = 0)</h3><div class="fig cutx"><svg id="q-xc" class="sv" role="img" aria-label="Cut of the autocorrelation along the x shift"></svg></div></div>
+  <div class="gy"><h3>MTF along sᵧ (sₓ = 0)</h3><div class="fig cuty"><svg id="q-yc" class="sv" role="img" aria-label="Cut of the autocorrelation along the y shift"></svg></div></div>
+  <div class="gb gi2"><div class="kf" id="q-kf" style="margin-top:0;grid-template-columns:minmax(0,1fr)"></div></div>
+ </div>
+ <div class="prog"><i id="q-pg"></i></div>
+</div></div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card fm">
+ <h2>Fourier transform, pupils and convolution</h2>
+ <h3>Fourier transform</h3>
+ <p>The continuous transform and the discrete transform computed here, on an M × M grid made of the N × N drawing padded with zeros:</p>
+ <span class="tex texd">F(u,v)=\iint f(x,y)\,e^{-2i\pi(ux+vy)}\,dx\,dy,\qquad F[k,l]=\sum_{m=0}^{M-1}\sum_{n=0}^{M-1} f[m,n]\,e^{-2i\pi(km+ln)/M}</span>
+ <p>Zero padding by a factor p samples the same continuous spectrum more finely, with a step of <span class="tex">1/(pN)</span> cycles per pixel. It adds no information. The zero frequency is shown at the centre.</p>
+ <h3>From pupil to PSF</h3>
+ <p>In Fraunhofer diffraction the far-field amplitude is the Fourier transform of the pupil, so the PSF is its squared modulus. A hexagon gives six diffraction spikes, each perpendicular to a pair of edges. A pattern of segments adds a grid of peaks set by the segment spacing. A larger aperture gives a smaller pattern.</p>
+ <span class="tex texd">\mathrm{PSF}(\mathbf{x})\propto\left|\mathcal{F}\{P\}\!\left(\frac{\mathbf{x}}{\lambda f}\right)\right|^2,\qquad \mathcal{F}\{f(ax,ay)\}=\frac{1}{a^2}\,F\!\left(\frac{u}{a},\frac{v}{a}\right)</span>
+ <h3>Cross-correlation</h3>
+ <p>The cross-correlation of two signals is a convolution without the flip. Computed through the Fourier domain it is a product with a complex conjugate. Normalising by <span class="tex">\sqrt{\sum f^2\sum g^2}</span> gives 1 when g is an exact shifted copy of f; removing the means first stops large bright areas from dominating, as in normalised template matching.</p>
+ <span class="tex texd">C(\mathbf{s})=\sum_{\mathbf{x}} f(\mathbf{x})\,g(\mathbf{x}-\mathbf{s}),\qquad \mathcal{F}\{C\}=\mathcal{F}\{f\}\cdot\mathcal{F}\{g\}^{*}</span>
+ <h3>Autocorrelation and the OTF</h3>
+ <p>The autocorrelation of the pupil measures how much it overlaps with a shifted copy of itself. By the Wiener–Khinchin theorem its Fourier transform is the PSF, so the autocorrelation itself, normalised at zero shift, is the OTF. A shift s in the pupil corresponds to the spatial frequency <span class="tex">\nu=s/(\lambda f)</span>; the OTF vanishes once the copy no longer overlaps, at <span class="tex">s=D</span>, which is the cut-off <span class="tex">\nu_c=D/(\lambda f)=1/(\lambda F)</span>. For a circular pupil the overlap of two discs gives the classic MTF curve.</p>
+ <span class="tex texd">(P\star P)(\mathbf{s})=\iint P(\mathbf{x})\,P^*(\mathbf{x}-\mathbf{s})\,d^2x,\qquad \mathcal{F}\{P\star P\}=\left|\mathcal{F}\{P\}\right|^2=\mathrm{PSF},\qquad \mathrm{OTF}(\boldsymbol\nu)=\frac{(P\star P)(\lambda f\boldsymbol\nu)}{(P\star P)(\mathbf 0)}</span>
+ <span class="tex texd">\mathrm{MTF}_{\text{disc}}(q)=\frac{2}{\pi}\left[\arccos q-q\sqrt{1-q^2}\right],\qquad q=\frac{|\mathbf s|}{D}</span>
+ <h3>Convolution</h3>
+ <p>Each output pixel is the sum of the input pixels under the kernel, weighted by the kernel values. True convolution flips the kernel; without the flip the same operation is a correlation, which is what most image-processing libraries call convolution. With zero padding outside the grid:</p>
+ <span class="tex texd">(I*K)[x,y]=\sum_{i=-h}^{h}\sum_{j=-h}^{h} I[x-i,\,y-j]\;K[i,j],\qquad h=\frac{k-1}{2}</span>
+ <p>The convolution theorem links both parts of this page: a convolution is a product in the Fourier domain. An image is the object convolved with the PSF, which is why the OTF, the Fourier transform of the PSF, multiplies the object spectrum.</p>
+ <span class="tex texd">\mathcal{F}\{I*K\}=\mathcal{F}\{I\}\cdot\mathcal{F}\{K\},\qquad \text{image}=\text{object}*\mathrm{PSF}\ \Longleftrightarrow\ \tilde{\text{image}}=\tilde{\text{object}}\cdot\mathrm{OTF}</span>
 </div></div></div>
 </section>
+
 <span id="cProbe" style="display:none"></span>
 <script>
-{const V=['plate','angles','strehl','zernike'];const go=()=>{let h=location.hash.slice(1);if(h==='lame')h='plate';const v=V.includes(h)?h:'plate';for(const x of V)document.getElementById('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false')};addEventListener('hashchange',()=>{go();try{scrollTo(0,0)}catch(e){}});go();
+{const V=['plate','angles','strehl','zernike','fourier'];const go=()=>{let h=location.hash.slice(1);if(h==='lame')h='plate';const v=V.includes(h)?h:'plate';for(const x of V)document.getElementById('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false')};addEventListener('hashchange',()=>{go();try{scrollTo(0,0)}catch(e){}});go();
 try{if(window.top===window.self&&!window.OFFLINE)document.getElementById('dl').hidden=false}catch(e){}}
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -387,4 +550,5 @@ try{if(window.top===window.self&&!window.OFFLINE)document.getElementById('dl').h
 <script src="angles.js"></script>
 <script src="strehl.js"></script>
 <script src="zernike.js"></script>
+<script src="fourier.js"></script>
 </body></html>
