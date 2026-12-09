@@ -56,7 +56,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .texd{display:block;overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:6px 0;position:relative}
 .tex{position:relative}
 </style></head><body>
-<nav class="nav"><div class="navi"><span class="brand">Optics Toolbox</span><div class="tabs"><a href="#plate">Plane-parallel plate</a><a href="#angles">Angles and sampling</a><a href="#strehl">Strehl and r₀</a><a href="#zernike">Zernike</a><a href="#fourier">2D Fourier</a></div><a class="dl" id="dl" href="optics-toolbox-offline.html" download hidden>Download offline version</a></div></nav>
+<nav class="nav"><div class="navi"><span class="brand">Optics Toolbox</span><div class="tabs"><a href="#plate">Plane-parallel plate</a><a href="#angles">Angles and sampling</a><a href="#strehl">Strehl and r₀</a><a href="#zernike">Zernike</a><a href="#fourier">2D Fourier</a><a href="#fibre">Fibre</a></div><a class="dl" id="dl" href="optics-toolbox-offline.html" download hidden>Download offline version</a></div></nav>
 <section id="v-plate" class="view">
 
 <style>
@@ -625,10 +625,140 @@ td.r,th.r{text-align:right}
  <span class="tex texd">\mathcal{F}\{I*K\}=\mathcal{F}\{I\}\cdot\mathcal{F}\{K\},\qquad \text{image}=\text{object}*\mathrm{PSF}\ \Longleftrightarrow\ \tilde{\text{image}}=\tilde{\text{object}}\cdot\mathrm{OTF}</span>
 </div></div></div>
 </section>
+<section id="v-fibre" class="view" hidden>
+<style>
+.fbg{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+.fbg .ctl input{width:100%;font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.fsch{aspect-ratio:2.3;min-height:0;background:#0b0b0b;border-radius:6px;overflow:hidden}
+.ff4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:14px}
+.ff4 .fig{aspect-ratio:1;min-height:0;background:#000;border-radius:6px;overflow:hidden}
+.ff4 h3,.eqg h3{margin:0 0 6px}
+.ff4 canvas{touch-action:none}
+#fb-ni,#fb-np{cursor:crosshair}
+.ffp{height:clamp(240px,24vw,320px);margin-top:16px}
+.eqg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:12px;align-items:start}
+.eqi{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-top:8px}
+.eqi label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.eqi input{width:6em;font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+#fb-eqt td,#fb-eqt th{text-align:right;white-space:nowrap}
+#fb-eqt td:first-child,#fb-eqt th:first-child{text-align:left}
+.qv input.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.pmg{margin-top:12px}
+.pmg2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:18px;margin-top:18px;align-items:start}
+.pmx{aspect-ratio:1.7;min-height:0;background:#0b0b0b;border-radius:6px;overflow:hidden}
+.pmb{aspect-ratio:3.2;min-height:0;background:#0b0b0b;border-radius:6px;overflow:hidden}
+.pmc{aspect-ratio:1;min-height:0;background:#000;border-radius:6px;overflow:hidden}
+@media(max-width:860px){.pmg2{grid-template-columns:minmax(0,1fr)}.pmb{aspect-ratio:1.6}.pmx{aspect-ratio:1.3}}
+#fb-eqt tr.hl td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+@media(max-width:1000px){.ff4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.fbg,.eqg{grid-template-columns:minmax(0,1fr)}.fbg>.stackc{order:-1}}
+@media(max-width:480px){.ff4{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band hd2" style="padding-bottom:12px"><div class="wrap"><h1>Fibre injection, FRD and far field</h1><p>Size a fibre feed from the telescope to the spectrograph, see how azimuthal scrambling and focal-ratio degradation reshape the far field, and convert between the usual ways of quoting FRD. Starting values are examples.</p></div></header>
+
+<div class="band" style="padding-top:8px"><div class="wrap fbg">
+ <form class="pan ctl" id="fb-ctl" autocomplete="off">
+  <h2>Feed</h2>
+  <div class="two"><div class="row" style="flex:1"><label for="fb-D">Telescope D (m)</label><input type="text" inputmode="decimal" id="fb-D"></div><div class="row" style="flex:1"><label for="fb-Ft">Telescope F/#</label><input type="text" inputmode="decimal" id="fb-Ft"></div></div>
+  <div class="two"><div class="row" style="flex:1"><label for="fb-lam">λ (µm)</label><input type="text" inputmode="decimal" id="fb-lam"></div><div class="row" style="flex:1"><label for="fb-see">Image FWHM (″)</label><input type="text" inputmode="decimal" id="fb-see"></div></div>
+  <h2 style="margin-top:6px">Fibre</h2>
+  <div class="two"><div class="row" style="flex:1"><label for="fb-d">Core ⌀ (µm)</label><input type="text" inputmode="decimal" id="fb-d"></div><div class="row" style="flex:1"><label for="fb-NA">Fibre NA</label><input type="text" inputmode="decimal" id="fb-NA"></div></div>
+  <div class="two"><div class="row" style="flex:1"><label for="fb-F">Injection F/#</label><input type="text" inputmode="decimal" id="fb-F"></div><div class="row" style="flex:1"><label for="fb-frd">FRD FWHM (°)</label><input type="text" inputmode="decimal" id="fb-frd"></div></div>
+  <h2 style="margin-top:6px">Output</h2>
+  <div class="two"><div class="row" style="flex:1"><label for="fb-L">Screen distance (mm)</label><input type="text" inputmode="decimal" id="fb-L"></div><div class="row" style="flex:1"><label for="fb-fc">Collimator f (mm)</label><input type="text" inputmode="decimal" id="fb-fc"></div></div>
+  <div class="row"><label for="fb-eeT">Output EE criterion (%)</label><input type="text" inputmode="decimal" id="fb-eeT"></div>
+  <div class="row"><label for="fb-kern">FRD kernel</label><select id="fb-kern" style="width:100%;font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"><option value="2d">Isotropic 2D Gaussian blur</option><option value="rad">Radial Gaussian (ring-test profile)</option></select></div>
+  <div class="row"><label for="fb-conv">F/# ↔ angle convention</label><select id="fb-conv" style="width:100%;font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"><option value="sin">NA = sin θ = 1/(2F/#), fibre</option><option value="tan">tan θ = 1/(2F/#), paraxial</option></select></div>
+ </form>
+ <div class="stackc">
+  <div class="pan"><div class="card" style="padding-bottom:0"><h2>Injection and output cones</h2><p class="hint">Angles to scale. Dashed: input cone, carried to the output without FRD. Yellow: output cone holding the EE criterion.</p></div><div class="fig fsch" style="margin:10px 16px 16px"><svg id="fb-sch" class="sv" role="img" aria-label="Schematic of the input cone, the fibre and the output cone"></svg></div></div>
+  <div class="kf" id="fb-kf" style="margin-top:0"></div>
+  <p class="warn" id="fb-warn"></p>
+ </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card">
+ <h2>Far-field response: scrambling and FRD</h2>
+ <p class="hint" style="max-width:86ch">Draw or pick the image on the fibre face (near field) and the input pupil, which is the angular distribution of the injected light (far field). A circular fibre keeps each ray's angle but randomises its azimuth, then FRD blurs the angles. A tilted input beam (telecentricity error) becomes a ring.</p>
+ <div class="ftbar" style="margin-top:10px">
+  <label for="fb-ni-p">Input image<select id="fb-ni-p"><option value="spot">Seeing spot, centred</option><option value="offspot">Seeing spot, off-centre</option><option value="hex">Hexagon</option><option value="circ">Circle filling the core</option><option value="elt">ELT pupil image</option><option value="sq">Square</option><option value="blank">Blank</option></select></label>
+  <label for="fb-np-p">Input pupil<select id="fb-np-p"><option value="elt">ELT pupil</option><option value="circ">Circular pupil</option><option value="hex">Hexagon</option><option value="ring">Annulus</option><option value="sq">Square</option><option value="blank">Blank</option></select></label>
+  <label for="fb-frd2">FRD FWHM <span class="num" id="fb-frd2v"></span><input type="range" id="fb-frd2" min="0" max="6" step="0.1"></label>
+  <label for="fb-tilt">Input tilt <span class="num" id="fb-tiltv"></span><input type="range" id="fb-tilt" min="0" max="10" step="0.1"></label>
+  <label for="fb-rs">Radial scrambling <span class="num" id="fb-rsv"></span><input type="range" id="fb-rs" min="0" max="1" step="0.05"></label>
+  <label for="fb-br">Brush <span class="num" id="fb-brv"></span><input type="range" id="fb-br" min="1" max="16" step="1"></label>
+  <div class="seg" role="group" aria-label="Brush mode"><button type="button" id="fb-dr" aria-pressed="true">Draw</button><button type="button" id="fb-er" aria-pressed="false">Erase</button></div>
+ </div>
+ <div class="ff4">
+  <div><h3>Input image (near field)</h3><div class="fig"><canvas id="fb-ni" role="img" aria-label="Drawable image on the fibre face, core outlined"></canvas></div></div>
+  <div><h3>Output near field</h3><div class="fig"><canvas id="fb-no" role="img" aria-label="Output near field after scrambling"></canvas></div></div>
+  <div><h3>Input pupil (far field)</h3><div class="fig"><canvas id="fb-np" role="img" aria-label="Drawable input pupil in angle space, input cone and NA outlined"></canvas></div></div>
+  <div><h3>Output far field</h3><div class="fig"><canvas id="fb-fo" role="img" aria-label="Output far field after azimuthal scrambling and FRD"></canvas></div></div>
+ </div>
+ <div class="lgd"><span><i style="border-color:#fff"></i>input cone F/#ᵢₙ</span><span><i style="border-color:#b06cff"></i>fibre NA</span><span><i style="border-color:#ffd21f"></i>output EE criterion</span><span><i style="border-color:#4ea8ff"></i>core</span></div>
+ <p class="hint" style="margin-top:8px;max-width:90ch">Radial scrambling: 0 % is an ideal circular fibre, which only scrambles the azimuth, so the radial profile of the input image survives in the output near field. 100 % is a perfectly uniform core, as from an octagonal or square fibre or a double scrambler. In between, a linear blend of the two.</p>
+ <div class="g2" style="margin-top:14px"><div><h3>Power per ring, dP/dθ = 2πθ·I(θ)</h3><div class="fig ffp" style="margin-top:6px"><svg id="fb-pr" class="sv" role="img" aria-label="Far-field power integrated over rings, input and output"></svg></div></div>
+ <div><h3>Encircled energy</h3><div class="fig ffp" style="margin-top:6px"><svg id="fb-ee" class="sv" role="img" aria-label="Far-field encircled energy, input and output"></svg></div></div></div>
+ <div class="kf" id="fb-fkf" style="margin-top:12px"></div>
+</div></div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card">
+ <h2>FRD equivalences: FWHM, energy outside the cone, EE and output F/#</h2>
+ <p class="hint" style="max-width:90ch">Edit any of the five fields: the others follow. The input is a uniformly filled cone at F/# (with an optional central obstruction ε) and FRD is a Gaussian kernel, an isotropic 2D blur of the far field by default: each ray is kicked by a random 2D angle, so it also moves sideways. The radial option (a ray injected at θ leaves at θ + Δθ, the ring-test profile) gives about 4 to 7 % less L and matches the 2nd-order formula. L is the fraction of the output energy beyond the injection half-angle θᵢₙ, so EE(θᵢₙ) = 1 − L: the power-meter measurement with the same iris at input and output. The ring-test FRD [%] follows Singh et al. (1/e² ring thickness over ring diameter), a width ratio and not an energy fraction.</p>
+ <div class="eqg">
+  <div>
+   <div class="bp" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <label for="fb-qF">Injection F/#<input type="text" inputmode="decimal" id="fb-qF"></label>
+    <label for="fb-qe">Obstruction ε (0.28 for the ELT)<input type="text" inputmode="decimal" id="fb-qe"></label>
+   </div>
+   <div class="bp qv" style="grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));margin-top:12px">
+    <label for="fb-qw">FRD FWHM (°)<input type="text" inputmode="decimal" id="fb-qw"></label>
+    <label for="fb-qL">Energy outside cone L (%)<input type="text" inputmode="decimal" id="fb-qL"></label>
+    <label for="fb-qEE">EE in F/#ᵢₙ (%)<input type="text" inputmode="decimal" id="fb-qEE"></label>
+    <label for="fb-qR">Ring-test FRD (%)<input type="text" inputmode="decimal" id="fb-qR"></label>
+    <label for="fb-qd">Box kernel δ (°)<input type="text" inputmode="decimal" id="fb-qd"></label>
+   </div>
+   <p class="warn" id="fb-qwarn" style="margin-top:8px"></p>
+   <div class="kf" id="fb-qkf" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+   <h3 style="margin-top:16px">Conversion table at this F/#</h3>
+   <div class="scroll"><table id="fb-eqt"><thead><tr><th>L</th><th>EE(θᵢₙ)</th><th>FWHM/θᵢₙ</th><th>FWHM (°)</th><th>δ (°)</th><th>Ring FRD</th><th>F/# EE95</th><th>F/# EE98</th></tr></thead><tbody></tbody></table></div></div>
+  <div><h3>Energy outside the injection cone vs FRD FWHM</h3><div class="fig" style="height:clamp(340px,36vw,440px)"><svg id="fb-lw" class="sv" role="img" aria-label="Energy outside the injection cone versus FRD FWHM for several F-numbers"></svg></div>
+   <h3 style="margin-top:16px">Output encircled energy</h3><div class="fig" style="height:clamp(260px,28vw,320px)"><svg id="fb-eqc" class="sv" role="img" aria-label="Encircled energy versus output angle, with and without FRD"></svg></div></div>
+ </div>
+</div></div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card">
+ <h2>What the power meter shows: gate measurement</h2>
+ <p class="hint" style="max-width:88ch">The case set in the converter above, as measured on a bench: a diffuse source fills the input iris at F/#ᵢₙ, the fibre broadens the cone, and an iris at the same F/# in front of the power meter (the gate) blocks what leaves the cone. The reading is normalised to the same measurement with the output iris wide open, so absorption and coupling losses cancel.</p>
+ <div class="pmg"><div><h3>Bench</h3><div class="fig pmb"><svg id="fb-pm" class="sv" role="img" aria-label="Bench schematic: source, input iris, fibre, output gate and power meter reading"></svg></div></div>
+</div>
+ <div class="pmg2"><div><h3>Far field on the gate plane</h3><div class="fig pmc"><canvas id="fb-pmc" role="img" aria-label="Output far field with the gate aperture, transmitted part in yellow and blocked part in red"></canvas></div></div>
+  <div><h3>Cross-section of the energy on the gate plane</h3><div class="fig pmx"><svg id="fb-pmx" class="sv" role="img" aria-label="Cross-section of the input and output energy per unit solid angle, blocked part highlighted"></svg></div></div></div>
+</div></div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card fm">
+ <h2>Relations used</h2>
+ <h3>Cones, aperture on the sky, étendue</h3>
+ <span class="tex texd">\sin\theta=\mathrm{NA}=\frac{1}{2F}\ \ (\text{fibre, default})\ \ \text{or}\ \ \tan\theta=\frac{1}{2F}\ \ (\text{paraxial}),\qquad \theta_{\text{sky}}=\frac{d_{\text{core}}}{D\,F_{\text{in}}},\qquad G=\pi\left(\tfrac{d}{2}\right)^2\cdot\pi\sin^2\theta</span>
+ <p>Light is guided only if the injection cone fits inside the fibre acceptance, <span class="tex">\sin\theta_{\text{in}}\le\mathrm{NA}</span>. FRD widens the output cone, so the étendue grows and a collimator sized for the input F/# clips part of the light.</p>
+ <h3>Coupling into the core</h3>
+ <span class="tex texd">\mathrm{EE}_{\text{Airy}}=1-J_0^2(x)-J_1^2(x),\quad x=\frac{\pi d}{2\lambda F_{\text{in}}},\qquad \mathrm{EE}_{\text{Gauss}}=1-2^{-(\theta_{\text{sky}}/\mathrm{FWHM})^2}</span>
+ <p>The first is the diffraction-limited case, the second a Gaussian image of given FWHM on the sky falling into an aperture of diameter θ<sub>sky</sub>.</p>
+ <h3>Energy outside the cone</h3>
+ <p>For a kernel small compared with θᵢₙ, only a band along the edge of the cone leaks; per unit edge length the leak is half the mean absolute deviation of the kernel. With the curvature correction, the obstruction factor, the Gaussian case and the box kernel of equal leak (T. Pichon, LAM note, Nov. 2026):</p>
+ <span class="tex texd">L\simeq\frac{\langle|\Delta\theta|\rangle}{\theta_{\text{in}}}-\frac{\langle\Delta\theta^2\rangle}{2\theta_{\text{in}}^2},\qquad L_\varepsilon=\frac{L_{\varepsilon=0}}{1-\varepsilon^2},\qquad L_{\text{Gauss}}\simeq0.339\,\frac{\mathrm{FWHM}}{\theta_{\text{in}}}-0.0902\left(\frac{\mathrm{FWHM}}{\theta_{\text{in}}}\right)^2</span>
+ <span class="tex texd">\delta=1.355\,\mathrm{FWHM},\qquad \mathrm{FWHM}\approx3\,L\,\theta_{\text{in}},\qquad \mathrm{FWHM}=\mathrm{FRD}_{\text{ring}}\,\frac{\sin2\theta_0}{\sqrt{2/\ln2}}\ \ (\text{Singh et al., }\theta_0=\theta_{\text{in}})</span>
+ <h3>Azimuthal scrambling and FRD</h3>
+ <p>A circular step-index fibre keeps the angle θ₀ of each ray to the axis but spreads its azimuth over 2π, so the output far field is the azimuthal average of the input far field. FRD is modelled as a Gaussian blur of the ray directions, of width σ, which turns each ring of radius θ₀ into a Bessel-shaped annulus (a model in the spirit of Carrasco & Parry 1994):</p>
+ <span class="tex texd">f(\theta)=\int p(\theta_0)\,\frac{1}{2\pi\sigma^2}\,e^{-\frac{\theta^2+\theta_0^2}{2\sigma^2}}\,I_0\!\left(\frac{\theta\theta_0}{\sigma^2}\right)d\theta_0,\qquad \mathrm{FWHM}=2\sqrt{2\ln2}\;\sigma</span>
+ <span class="tex texd">\mathrm{EE}(\theta)=\int_0^{\theta}f(\theta')\,2\pi\theta'\,d\theta',\qquad F_{\text{out}}(\mathrm{EE})=\frac{1}{2\tan\theta_{\mathrm{EE}}}</span>
+ <p>Angles are treated as a flat 2D space, which is accurate at the slow focal ratios used for fibre feeds. Light pushed beyond the fibre NA, at the input or by FRD, is counted as lost. The near field of a circular fibre is scrambled in azimuth only; the radial-scrambling slider blends it towards a uniform core, as with octagonal or square fibres and double scramblers.</p>
+</div></div></div>
+</section>
 
 <span id="cProbe" style="display:none"></span>
 <script>
-{const V=['plate','angles','strehl','zernike','fourier'];const go=()=>{let h=location.hash.slice(1);if(h==='lame')h='plate';const v=V.includes(h)?h:'plate';for(const x of V)document.getElementById('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false')};addEventListener('hashchange',()=>{go();try{scrollTo(0,0)}catch(e){}});go();
+{const V=['plate','angles','strehl','zernike','fourier','fibre'];const go=()=>{let h=location.hash.slice(1);if(h==='lame')h='plate';const v=V.includes(h)?h:'plate';for(const x of V)document.getElementById('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false')};addEventListener('hashchange',()=>{go();try{scrollTo(0,0)}catch(e){}});go();
 try{if(window.top===window.self&&!window.OFFLINE)document.getElementById('dl').hidden=false}catch(e){}}
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -641,4 +771,5 @@ try{if(window.top===window.self&&!window.OFFLINE)document.getElementById('dl').h
 <script src="atmo.js"></script>
 <script src="zernike.js"></script>
 <script src="fourier.js"></script>
+<script src="fibre.js"></script>
 </body></html>

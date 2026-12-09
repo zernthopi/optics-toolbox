@@ -32,10 +32,13 @@ function shape(name,N){const a=new Float32Array(N*N),c=N/2,R=0.4*N;let s=12345;c
  return a}
 const MAXM=2048,B={};const buf=M=>{if(!B[M]){for(const k in B)delete B[k];B[M]={re:new Float32Array(M*M),im:new Float32Array(M*M),I:new Float32Array(M*M),P:null}}return B[M]};
 let FTmax=1;
+let FTbg=0;
 function computeFT(){const N=F.N,M=N*F.pad,o=(M-N)/2,b=buf(M),f=getFFT(M);b.re.fill(0);b.im.fill(0);
- for(let j=0;j<N;j++)for(let i=0;i<N;i++)b.re[(j+o)*M+i+o]=A[j*N+i];
+ let bs=0;for(let k=0;k<N;k++){bs+=A[k]+A[(N-1)*N+k]+A[k*N]+A[k*N+N-1]}const bg=bs/(4*N);FTbg=bg;
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++)b.re[(j+o)*M+i+o]=A[j*N+i]-bg;
  for(let r=o;r<o+N;r++)f(b.re,b.im,r*M,1);for(let c=0;c<M;c++)f(b.re,b.im,c,M);
  let mx=0;for(let k=0;k<M*M;k++){const v=b.re[k]*b.re[k]+b.im[k]*b.im[k];b.I[k]=v;if(v>mx)mx=v}FTmax=mx||1;
+ if(FTbg>1e-6){const k0=0;b.I[k0]=Math.max(b.I[k0],mx);}
  if(F.view==='ph'){if(!b.P)b.P=new Float32Array(M*M);for(let l=0;l<M;l++)for(let k=0;k<M;k++){const q=l*M+k,s=(k+l)%2?-1:1;b.P[q]=Math.atan2(s*b.im[q],s*b.re[q])}}}
 function drawIn(){const c=$('f-in');if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),N=F.N,o=document.createElement('canvas');o.width=o.height=N;const ox=o.getContext('2d'),img=ox.createImageData(N,N);
  for(let k=0;k<N*N;k++){const v=A[k]*235+8;img.data[4*k]=v;img.data[4*k+1]=v;img.data[4*k+2]=v;img.data[4*k+3]=255}
@@ -50,7 +53,7 @@ function drawOut(){const c=$('f-out');if(!c.clientWidth)return;const{w,h,dpr}=fi
  ox.putImageData(img,0,0);x.imageSmoothingEnabled=false;x.drawImage(o,0,0,w,h);
  x.fillStyle='#fff';x.font=`${13*dpr}px ${FONT}`;x.fillText(`±${(0.5/F.zoom).toFixed(3)} cycles/pixel`,10*dpr,h-12*dpr);
  const area=A.reduce((s,v)=>s+v,0);$('f-outt').textContent=F.view==='ph'?'Fourier transform, phase arg F':F.view==='amp'?'Fourier transform, amplitude |F|':`Fourier transform, intensity |F|²${F.view==='log'?' (log)':''}`;
- $('f-info').textContent=`Grid ${F.N} × ${F.N}, zero padding ×${F.pad}: FFT on ${M} × ${M}. Frequency step 1/${M} cycles/pixel. Open area ${area.toFixed(0)} pixels, peak |F|² = area² = ${(FTmax).toExponential(3)}. Display ${F.view==='log'?`${F.dyn} decades below the peak`:F.view==='ph'?'phase as hue, brightness from log intensity':'linear, normalised to the peak'}.`}
+ $('f-info').textContent=`Grid ${F.N} × ${F.N}, padding ×${F.pad} with the background level ${FTbg.toFixed(2)}: FFT on ${M} × ${M}.${FTbg>1e-6?' The uniform background only adds a spike at zero frequency (Babinet): the rest is the transform of the drawing minus the background.':''} Frequency step 1/${M} cycles/pixel. Open area ${area.toFixed(0)} pixels, peak |F|² = ${FTmax.toExponential(3)}${FTbg>1e-6?'':' (= area²)'}. Display ${F.view==='log'?`${F.dyn} decades below the peak`:F.view==='ph'?'phase as hue, brightness from log intensity':'linear, normalised to the peak'}.`}
 let ftQ=0;const ftUpd=()=>{if(ftQ)return;ftQ=requestAnimationFrame(()=>{ftQ=0;computeFT();drawIn();drawOut()})};
 function padFix(){for(const o of $('f-pad').options)o.disabled=F.N*(+o.value)>MAXM;while(F.N*F.pad>MAXM)F.pad/=2;$('f-pad').value=String(F.pad);$('f-br').max=String(Math.max(16,Math.round(F.N/12)))}
 const ctl=[['f-N','N',v=>+v],['f-pad','pad',v=>+v],['f-view','view',v=>v],['f-dyn','dyn',v=>+v],['f-zoom','zoom',v=>+v]];

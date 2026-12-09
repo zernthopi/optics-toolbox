@@ -8,7 +8,9 @@ A static web app (HTML + JavaScript, no build step) for optical engineering and 
 - **Zernike**: first 200 Noll modes with thumbnails and LaTeX formulas, PV/RMS ratios, 2D map, 3D surface, interferogram with tilt fringes, surface PSD, FFT PSF and Strehl ratio.
 - **2D Fourier**: draw on a pixel grid (or start from a hexagon, segmented mirror, pupil, slits, grating) and see its 2D Fourier transform live; draw a digit and a kernel and watch the convolution run pixel by pixel; cross-correlate two drawn signals with cuts along x and y; slide a pupil over itself to build its autocorrelation, the OTF.
 
-Each tool has a direct link: `#plate`, `#angles`, `#strehl`, `#zernike`, `#fourier`.
+- **Fibre**: injection sizing (aperture on the sky, cones, NA, coupling, étendue, output beam and collimated pupil), far-field response to a drawn input image and pupil after azimuthal scrambling, FRD and NA losses (telecentricity tilt), and FRD equivalences between FWHM, %EE and output F/#.
+
+Each tool has a direct link: `#plate`, `#angles`, `#strehl`, `#zernike`, `#fourier`, `#fibre`.
 
 ## Offline use
 
