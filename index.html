@@ -266,6 +266,28 @@ td.r,th.r{text-align:right}
 #s-tab td:first-child,#s-tab th:first-child{text-align:left}
 #s-tab tr.hl td{background:color-mix(in srgb,var(--acc) 12%,transparent)}
 @media(max-width:860px){.st{grid-template-columns:minmax(0,1fr)}.st>.stackc{order:-1}}
+.tb{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:18px;margin-top:14px;align-items:start}
+.tb .side{aspect-ratio:.82;min-height:0;background:#0b0b0b;border-radius:6px;overflow:hidden}
+.tb4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tb4 .fig{aspect-ratio:1;min-height:0;background:#000;border-radius:6px;overflow:hidden}
+.tb h3,.bud h3{margin:0 0 6px}
+.tbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin-top:10px}
+.tbar label{font-size:14px;font-weight:600;display:grid;gap:2px}
+.tbar input[type=range]{accent-color:var(--acc);width:150px;height:30px;margin:0}
+.bud{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;margin-top:14px;align-items:start}
+.bt{width:100%;border-collapse:collapse}
+.bt td,.bt th{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.bt input{font-size:16px;padding:5px 7px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);width:100%}
+.bt input.v{text-align:right;width:6.5em}
+.bt .x{min-height:34px;padding:2px 10px}
+.bp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin-top:12px}
+.bp label{font-size:13px;font-weight:600;display:grid;gap:3px}
+.bp input{font-size:16px;padding:5px 7px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);width:100%}
+.shr{display:grid;grid-template-columns:9em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:13px;padding:2px 0}
+.shr .tr{height:10px;background:#000;border-radius:2px;position:relative}.shr .tr i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:2px}
+@media(max-width:900px){.tb,.bud{grid-template-columns:minmax(0,1fr)}.tb .side{aspect-ratio:1.2}}
+@media(max-width:520px){.tb4{grid-template-columns:minmax(0,1fr)}}
+
 </style>
 <header class="band hd2" style="padding-bottom:12px"><div class="wrap"><h1>Strehl ratio and r₀ versus wavelength</h1><p>Maréchal for the Strehl ratio of a given wavefront; Kolmogorov turbulence for r₀, seeing, τ₀, θ₀ and the residual after correcting the first J modes. Starting values are examples (ELT, 0.8″ seeing).</p></div></header>
 <div class="band" style="padding-top:8px"><div class="wrap st">
@@ -280,7 +302,7 @@ td.r,th.r{text-align:right}
   <div class="row"><label for="s-z">Zenith angle z (°)</label><input type="text" inputmode="decimal" id="s-z"></div>
   <div class="row"><label for="s-D">Diameter D (m)</label><input type="text" inputmode="decimal" id="s-D"></div>
   <div class="two"><div class="row" style="flex:1"><label for="s-v">Wind v̄ (m/s)</label><input type="text" inputmode="decimal" id="s-v"></div><div class="row" style="flex:1"><label for="s-h">Height h̄ (km)</label><input type="text" inputmode="decimal" id="s-h"></div></div>
-  <div class="row"><label for="s-J">Corrected modes J (Noll)</label><input type="text" inputmode="numeric" id="s-J"><p class="hint">J = 1: no correction (piston only). J = 3: tip-tilt corrected.</p></div>
+  <div class="row"><label for="s-J">Corrected modes J (Noll)</label><input type="text" inputmode="numeric" id="s-J"><p class="hint">J = 1: no correction (piston only). J = 3: tip-tilt corrected. "AO J" assumes an ideal AO that removes the first J Zernike modes exactly: residual σ² = Δ<sub>J</sub>(D/r₀)<sup>5/3</sup> (Noll), so fitting error only, with no lag, noise or aliasing.</p></div>
  </form>
  <div class="stackc">
   <div class="pan"><div class="card" style="padding-bottom:0"><h2>Strehl ratio versus λ</h2><p class="hint">Solid yellow: fixed σ (instrument). Dashed: turbulent residual after J corrected modes.</p></div><div class="fig chart"><svg id="s-ch1" class="sv" role="img" aria-label="Strehl ratio versus wavelength"></svg></div></div>
@@ -290,6 +312,54 @@ td.r,th.r{text-align:right}
 </div></div>
 <div class="band" style="padding-top:0"><div class="wrap"><div class="pan card"><h2>By photometric band</h2><p class="hint">Approximate central wavelengths; r₀, τ₀ and θ₀ at the chosen zenith angle. The highlighted row is the closest to the target λ.</p>
  <div class="scroll" style="margin-top:8px"><table id="s-tab"><thead><tr><th>Band</th><th>λ (µm)</th><th>r₀ (cm)</th><th>Seeing (″)</th><th>τ₀ (ms)</th><th>θ₀ (″)</th><th>D/r₀</th><th>λ/D (mas)</th><th>Strehl σ</th><th>Strehl AO J</th></tr></thead><tbody></tbody></table></div></div></div></div>
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card">
+ <h2>Turbulence, live</h2>
+ <p class="hint" style="max-width:86ch">A plane wave crosses drifting turbulent cells and reaches the pupil corrugated, as in the side view. On the right, a von Kármán phase screen moves across the pupil with the wind (frozen flow), giving the instantaneous speckle PSF, the long-exposure PSF that builds up, and their Strehl ratios.</p>
+ <div class="tbar">
+  <label for="t-l">λ <span class="num" id="t-lv"></span><input type="range" id="t-l" min="0" max="1" step="0.001"></label>
+  <label for="t-r0">r₀ at 500 nm <span class="num" id="t-r0v"></span><input type="range" id="t-r0" min="3" max="40" step="0.5"></label>
+  <label for="t-v">Wind v <span class="num" id="t-vv"></span><input type="range" id="t-v" min="0" max="40" step="0.5"></label>
+  <label for="t-L0">Outer scale L₀ <span class="num" id="t-L0v"></span><input type="range" id="t-L0" min="2" max="100" step="1"></label>
+  <label for="t-D">Diameter D <span class="num" id="t-Dv"></span><input type="range" id="t-D" min="0.5" max="10" step="0.1"></label>
+  <label for="t-ts">Slow motion <span class="num" id="t-tsv"></span><input type="range" id="t-ts" min="0" max="5" step="1"></label>
+  <label class="chk"><input type="checkbox" id="t-tt"> Tip-tilt corrected</label>
+  <button type="button" id="t-play">Pause</button><button type="button" id="t-rst">Reset long exposure</button>
+ </div>
+ <div class="tb">
+  <div><h3>Plane wave through turbulent cells</h3><div class="fig side"><canvas id="t-side" role="img" aria-label="Side view of wavefronts distorted by drifting turbulent cells"></canvas></div></div>
+  <div class="tb4">
+   <div><h3>Pupil phase (rad)</h3><div class="fig"><canvas id="t-ph" role="img" aria-label="Turbulent phase over the pupil"></canvas></div></div>
+   <div><h3>Short-exposure PSF</h3><div class="fig"><canvas id="t-se" role="img" aria-label="Instantaneous speckle PSF"></canvas></div></div>
+   <div><h3>Long-exposure PSF</h3><div class="fig"><canvas id="t-le" role="img" aria-label="Accumulated long-exposure PSF"></canvas></div></div>
+   <div><h3>Strehl over time</h3><div class="fig"><svg id="t-hist" class="sv" role="img" aria-label="Strehl ratio history"></svg></div></div>
+  </div>
+ </div>
+ <div class="kf" id="t-kf" style="margin-top:14px"></div>
+ <p class="hint" id="t-warn" style="margin-top:8px"></p>
+</div></div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card">
+ <h2>Wavefront error budget</h2>
+ <p class="hint" style="max-width:86ch">Enter each term in nm RMS, as in a TIPTOP-style AO budget. Independent terms add in quadrature (RSS); Maréchal then turns the total into a Strehl ratio, multiplied by the tip-tilt jitter term. The values shown are examples. Estimates use the turbulence inputs at the top of this page.</p>
+ <div class="bud">
+  <div><div class="scroll"><table class="bt"><thead><tr><th>Term</th><th class="r">nm RMS</th><th class="r">Estimate</th><th class="r">Share</th><th></th></tr></thead><tbody id="b-rows"></tbody></table></div>
+   <div class="btns" style="margin-top:10px"><button type="button" id="b-add">Add a term</button><button type="button" id="b-est">Use the estimates</button><button type="button" id="b-rst">Reset example</button></div>
+   <h3 style="margin-top:16px">Parameters for the estimates</h3>
+   <div class="bp">
+    <label for="b-d">Actuator pitch d (m)<input type="text" inputmode="decimal" id="b-d"></label>
+    <label for="b-k">Fitting coefficient κ<input type="text" inputmode="decimal" id="b-k"></label>
+    <label for="b-tau">Loop delay τ (ms)<input type="text" inputmode="decimal" id="b-tau"></label>
+    <label for="b-th">Off-axis angle θ (″)<input type="text" inputmode="decimal" id="b-th"></label>
+    <label for="b-j">Tip-tilt jitter (mas RMS per axis)<input type="text" inputmode="decimal" id="b-j"></label>
+    <label for="b-l">Target λ (µm)<input type="text" inputmode="decimal" id="b-l"></label>
+   </div></div>
+  <div><div class="res"><span class="hint">Total wavefront error (RSS)</span><div class="big num" id="b-sig"></div><span class="hint num" id="b-sig2"></span></div>
+   <div class="kf" id="b-kf" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+   <h3 style="margin-top:16px">Variance shares</h3><div id="b-sh"></div>
+   <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Band</th><th class="r">λ (µm)</th><th class="r">Maréchal</th><th class="r">with jitter</th></tr></thead><tbody id="b-tab"></tbody></table></div></div>
+ </div>
+</div></div></div>
+
 <div class="band" style="padding-top:0"><div class="wrap">
  <div class="pan card fm"><h2>Formulas</h2>
   <p>Maréchal approximation, valid above <span class="tex">S\approx10\,\%</span>, and its wavelength scaling at constant σ:</p>
@@ -299,7 +369,12 @@ td.r,th.r{text-align:right}
   <span class="tex texd">\tau_0=0.314\,\frac{r_0}{\bar v},\qquad \theta_0=0.314\,\cos z\,\frac{r_0}{\bar h}</span>
   <p>Noll (1976) residual after correcting the first J modes, with <span class="tex">\Delta_1=1.0299</span>, <span class="tex">\Delta_3=0.134</span>, <span class="tex">\Delta_{11}=0.0377</span>; the AO Strehl <span class="tex">e^{-\sigma^2}</span> is only indicative once <span class="tex">\sigma^2</span> exceeds 1 to 2 rad²:</p>
   <span class="tex texd">\sigma^2=\Delta_J\left(\frac{D}{r_0}\right)^{5/3}\ \text{rad}^2,\qquad \Delta_J\approx0.2944\,J^{-\sqrt3/2}\quad (J>21)</span>
- </div>
+  <p>Error budget: independent terms add in quadrature, and a Gaussian tip-tilt jitter of σ<sub>j</sub> per axis widens the core, which divides the peak by the factor on the right (TIPTOP-style):</p>
+  <span class="tex texd">\sigma_{\text{tot}}=\sqrt{\textstyle\sum_i\sigma_i^2},\qquad S\approx e^{-(2\pi\sigma_{\text{tot}}/\lambda)^2}\times\frac{1}{1+\frac{\pi^2}{2}\left(\frac{\sigma_j}{\lambda/D}\right)^2}</span>
+  <p>Estimates, at 500 nm then converted to nm of wavefront: fitting <span class="tex">\kappa\,(d/r_0)^{5/3}</span> (κ ≈ 0.28 for a continuous face-sheet mirror), servo lag <span class="tex">(\tau/\tau_0)^{5/3}</span>, anisoplanatism <span class="tex">(\theta/\theta_0)^{5/3}</span>, and aliasing taken as a third of the fitting variance (a common rule of thumb for Shack–Hartmann sensing).</p>
+  <p>Live turbulence: von Kármán phase spectrum, frozen flow at speed v, pupil sampled with 64 pixels and PSF computed by FFT. The screen is 8 pupils long and periodic, so the sequence repeats every 8D/v.</p>
+  <span class="tex texd">\Phi_\varphi(f)=0.023\,r_0^{-5/3}\left(f^2+L_0^{-2}\right)^{-11/6},\qquad S_{\text{LE}}\approx\left(\frac{r_0}{D}\right)^2\ \text{when}\ D\gg r_0</span>
+</div>
 </div></div>
 </section>
 <section id="v-zernike" class="view" hidden>
@@ -311,7 +386,11 @@ td.r,th.r{text-align:right}
 .zt{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:20px;align-items:start}
 .zq{padding:12px 14px}
 .zq input{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
-.zl{max-height:min(80vh,900px);overflow:auto;border-top:1px solid var(--line);position:relative}
+.zl{max-height:max(220px,calc(100vh - 560px));overflow:auto;border-top:1px solid var(--line);position:relative}
+.zleft{display:grid;gap:16px;align-self:start;min-width:0}
+.zcm{font-family:var(--ft);font-weight:600;font-size:17px;margin:2px 0 8px}
+.zctl .kf b{font-size:clamp(20px,2vw,24px)}
+@media(min-width:1021px){.zleft{position:sticky;top:64px}}
 .zx,.frm,.texd{position:relative}
 .frm{overflow-x:auto;overflow-y:hidden}
 .zm{display:grid;grid-template-columns:24px 44px minmax(0,1fr) 3.3em 6.4em;gap:4px 8px;align-items:center;padding:5px 10px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
@@ -338,7 +417,7 @@ td.r,th.r{text-align:right}
 .zv .fig{aspect-ratio:1;min-height:0}
 .zf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 .frm{font-size:clamp(17px,1.7vw,21px);line-height:1.6;margin:6px 0 10px}
-@media(max-width:1020px){.zt{grid-template-columns:minmax(0,1fr)}.zviews{order:-1}.zl{max-height:60vh}}
+@media(max-width:1020px){.zt{grid-template-columns:minmax(0,1fr)}.zviews{order:-1}.zl{max-height:60vh}.zctl{position:fixed;left:8px;right:8px;bottom:8px;z-index:30;padding:10px 14px!important;box-shadow:0 -6px 24px rgba(0,0,0,.7)}.zctl .hint,.zctl #z-mini{display:none}.zctl .zcm{margin:0 0 2px}.zctl .btns button{min-height:38px}#v-zernike{padding-bottom:170px}}
 @media(max-width:680px){.zv{grid-template-columns:minmax(0,1fr)}.zf{grid-template-columns:minmax(0,1fr)}.zm{grid-template-columns:24px 44px minmax(0,1fr) 6em}.zm .pv{display:none}}
 </style>
 <header class="band hd2" style="padding-bottom:12px"><div class="wrap"><h1>Zernike polynomials, first 200 modes</h1><p>Tick modes and give their amplitudes: the composite wavefront is drawn in 2D and 3D with its PV, RMS, PSF and Strehl ratio. Clicking a mode makes it the current mode, with its formula, unit conversions, an amplitude slider and its Strehl curve.</p></div></header>
@@ -350,9 +429,14 @@ td.r,th.r{text-align:right}
  <div class="btns"><button type="button" id="z-ex">Example Z2 + Z3 + Z56</button><button type="button" id="z-clr">Untick all</button></div>
 </div></div></div>
 <div class="band" style="padding-top:0"><div class="wrap zt">
- <div class="pan"><div class="zq"><input type="search" id="z-q" placeholder="Filter: 56, n=6, m=2, coma, ticked" aria-label="Filter the modes"></div>
+ <div class="zleft"><div class="pan"><div class="zq"><input type="search" id="z-q" placeholder="Filter: 56, n=6, m=2, coma, ticked" aria-label="Filter the modes"></div>
   <div class="zm zh"><span></span><span>Shape</span><span>Mode, n and m</span><span class="pv" style="line-height:1.15">PV/<br>RMS</span><span id="z-uh">nm RMS</span></div>
   <div class="zl" id="z-list"></div></div>
+  <div class="pan card zctl"><p class="hint">Current mode</p><p class="zcm" id="z-cm"></p>
+   <div class="row"><label for="z-sl" id="z-sll">Amplitude</label><div class="in"><input type="range" id="z-sl" step="any"><span class="num" id="z-slv" style="min-width:6.5em;text-align:right"></span></div></div>
+   <div class="btns" style="margin-top:8px"><button type="button" id="z-play">Animate from 0 to max</button><button type="button" id="z-solo">This mode only</button></div>
+   <div class="kf" id="z-mini" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px"></div></div>
+ </div>
  <div class="zviews">
   <div class="pan card">
    <div class="zv">
@@ -366,11 +450,14 @@ td.r,th.r{text-align:right}
      <p class="hint" id="z-intc" style="margin-top:6px"></p></div>
    </div>
    <div class="kf" id="z-kf" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+   <div style="margin-top:20px"><div class="zi" style="justify-content:space-between;margin-top:0"><div><h3 style="margin:0">Power spectral density of the composite surface</h3><p class="hint">Radially averaged, piston removed. The area under 2πf·PSD is the variance.</p></div>
+    <label for="z-Dmm">Aperture D (mm)<input type="text" inputmode="decimal" id="z-Dmm"></label></div>
+    <div class="fig" style="min-height:0;height:300px;margin-top:8px"><svg id="z-psd" class="sv" role="img" aria-label="Radially averaged power spectral density of the surface"></svg></div>
+    <p class="hint num" id="z-psdc" style="white-space:normal;margin-top:6px"></p></div>
   </div>
   <div class="pan card" style="margin-top:20px"><div class="zf">
    <div><p class="hint">Current mode</p><h2 id="z-ft"></h2><div class="frm" id="z-frm"></div><div class="scroll"><table><tbody id="z-fc"></tbody></table></div></div>
-   <div><div class="row"><label for="z-sl" id="z-sll">Amplitude</label><div class="in"><input type="range" id="z-sl" step="any"><span class="num" id="z-slv" style="min-width:6.5em;text-align:right"></span></div></div>
-    <div class="btns" style="margin:6px 0"><button type="button" id="z-play">Animate from 0 to max</button><button type="button" id="z-solo">This mode only</button></div>
+   <div>
     <div class="fig" style="min-height:230px;height:250px"><svg id="z-cur" class="sv" role="img" aria-label="Strehl ratio versus the current mode amplitude"></svg></div>
     <p class="hint">Strehl ratio versus the current mode amplitude, other modes fixed. Solid: exact computation over the pupil, tip-tilt excluded. Dashed: Maréchal. Yellow dot: peak Strehl of the PSF.</p></div>
   </div></div>
@@ -382,6 +469,8 @@ td.r,th.r{text-align:right}
  <p>Each <span class="tex">Z_j</span> has unit RMS over the unit disc, so a coefficient <span class="tex">a_j</span> is directly the RMS of that mode, and the total variance is <span class="tex">\sigma^2=\sum_{j\ge2}a_j^2</span>. The PV equals <span class="tex">a_j</span> times the PV/RMS ratio in the list, which is <span class="tex">2\sqrt{2(n+1)}</span> whenever <span class="tex">m\neq0</span>. With a central obstruction the modes are no longer orthogonal, so the PV and RMS shown are computed numerically over the annular pupil.</p>
  <span class="tex texd">\varphi=\frac{2\pi W}{\lambda},\qquad \mathrm{PSF}=\left|\mathcal{F}\{P\,e^{i\varphi}\}\right|^2,\qquad S_{\text{peak}}=\frac{\max \mathrm{PSF}}{\max \mathrm{PSF}_0},\qquad S_{\text{Maréchal}}\approx e^{-\sigma_\varphi^2}</span>
  <p>The PSF uses a 64-pixel pupil in a 256 × 256 grid.</p>
+ <p>The PSD is the squared modulus of the Fourier transform of the masked, piston-free wavefront, normalised so that it integrates to the variance (Parseval), then averaged over rings of constant spatial frequency. A Zernike mode of radial order n puts its power near <span class="tex">f\approx n/2</span> cycles per aperture.</p>
+ <span class="tex texd">\mathrm{PSD}(\mathbf f)=\frac{\left|\mathcal F\{W\,P\}(\mathbf f)\right|^2}{A_{\text{pupil}}},\qquad \sigma^2=\int_0^\infty \mathrm{PSD}(f)\,2\pi f\,df</span>
  <p>The interferogram is what a Fizeau or Twyman–Green interferometer shows for this wavefront at the test wavelength. Each fringe is one wave of wavefront error, which is half a wave of surface error when the surface is tested in reflection. Added tilt turns the pattern into a carrier of straight fringes that the aberrations bend.</p>
  <span class="tex texd">I(x,y)=\tfrac12\left[1+\cos\!\left(\frac{2\pi\,W(x,y)}{\lambda_{\text{test}}}+2\pi N_t\,\frac{x\cos\alpha+y\sin\alpha+1}{2}\right)\right]</span>
 </div></div></div>
@@ -549,6 +638,7 @@ try{if(window.top===window.self&&!window.OFFLINE)document.getElementById('dl').h
 <script src="lame.js"></script>
 <script src="angles.js"></script>
 <script src="strehl.js"></script>
+<script src="atmo.js"></script>
 <script src="zernike.js"></script>
 <script src="fourier.js"></script>
 </body></html>

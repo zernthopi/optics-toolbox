@@ -267,6 +267,28 @@ td.r,th.r{text-align:right}
 #s-tab td:first-child,#s-tab th:first-child{text-align:left}
 #s-tab tr.hl td{background:color-mix(in srgb,var(--acc) 12%,transparent)}
 @media(max-width:860px){.st{grid-template-columns:minmax(0,1fr)}.st>.stackc{order:-1}}
+.tb{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:18px;margin-top:14px;align-items:start}
+.tb .side{aspect-ratio:.82;min-height:0;background:#0b0b0b;border-radius:6px;overflow:hidden}
+.tb4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tb4 .fig{aspect-ratio:1;min-height:0;background:#000;border-radius:6px;overflow:hidden}
+.tb h3,.bud h3{margin:0 0 6px}
+.tbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin-top:10px}
+.tbar label{font-size:14px;font-weight:600;display:grid;gap:2px}
+.tbar input[type=range]{accent-color:var(--acc);width:150px;height:30px;margin:0}
+.bud{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;margin-top:14px;align-items:start}
+.bt{width:100%;border-collapse:collapse}
+.bt td,.bt th{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.bt input{font-size:16px;padding:5px 7px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);width:100%}
+.bt input.v{text-align:right;width:6.5em}
+.bt .x{min-height:34px;padding:2px 10px}
+.bp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin-top:12px}
+.bp label{font-size:13px;font-weight:600;display:grid;gap:3px}
+.bp input{font-size:16px;padding:5px 7px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);width:100%}
+.shr{display:grid;grid-template-columns:9em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:13px;padding:2px 0}
+.shr .tr{height:10px;background:#000;border-radius:2px;position:relative}.shr .tr i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:2px}
+@media(max-width:900px){.tb,.bud{grid-template-columns:minmax(0,1fr)}.tb .side{aspect-ratio:1.2}}
+@media(max-width:520px){.tb4{grid-template-columns:minmax(0,1fr)}}
+
 </style>
 <header class="band hd2" style="padding-bottom:12px"><div class="wrap"><h1>Strehl ratio and r₀ versus wavelength</h1><p>Maréchal for the Strehl ratio of a given wavefront; Kolmogorov turbulence for r₀, seeing, τ₀, θ₀ and the residual after correcting the first J modes. Starting values are examples (ELT, 0.8″ seeing).</p></div></header>
 <div class="band" style="padding-top:8px"><div class="wrap st">
@@ -281,7 +303,7 @@ td.r,th.r{text-align:right}
   <div class="row"><label for="s-z">Zenith angle z (°)</label><input type="text" inputmode="decimal" id="s-z"></div>
   <div class="row"><label for="s-D">Diameter D (m)</label><input type="text" inputmode="decimal" id="s-D"></div>
   <div class="two"><div class="row" style="flex:1"><label for="s-v">Wind v̄ (m/s)</label><input type="text" inputmode="decimal" id="s-v"></div><div class="row" style="flex:1"><label for="s-h">Height h̄ (km)</label><input type="text" inputmode="decimal" id="s-h"></div></div>
-  <div class="row"><label for="s-J">Corrected modes J (Noll)</label><input type="text" inputmode="numeric" id="s-J"><p class="hint">J = 1: no correction (piston only). J = 3: tip-tilt corrected.</p></div>
+  <div class="row"><label for="s-J">Corrected modes J (Noll)</label><input type="text" inputmode="numeric" id="s-J"><p class="hint">J = 1: no correction (piston only). J = 3: tip-tilt corrected. "AO J" assumes an ideal AO that removes the first J Zernike modes exactly: residual σ² = Δ<sub>J</sub>(D/r₀)<sup>5/3</sup> (Noll), so fitting error only, with no lag, noise or aliasing.</p></div>
  </form>
  <div class="stackc">
   <div class="pan"><div class="card" style="padding-bottom:0"><h2>Strehl ratio versus λ</h2><p class="hint">Solid yellow: fixed σ (instrument). Dashed: turbulent residual after J corrected modes.</p></div><div class="fig chart"><svg id="s-ch1" class="sv" role="img" aria-label="Strehl ratio versus wavelength"></svg></div></div>
@@ -291,6 +313,54 @@ td.r,th.r{text-align:right}
 </div></div>
 <div class="band" style="padding-top:0"><div class="wrap"><div class="pan card"><h2>By photometric band</h2><p class="hint">Approximate central wavelengths; r₀, τ₀ and θ₀ at the chosen zenith angle. The highlighted row is the closest to the target λ.</p>
  <div class="scroll" style="margin-top:8px"><table id="s-tab"><thead><tr><th>Band</th><th>λ (µm)</th><th>r₀ (cm)</th><th>Seeing (″)</th><th>τ₀ (ms)</th><th>θ₀ (″)</th><th>D/r₀</th><th>λ/D (mas)</th><th>Strehl σ</th><th>Strehl AO J</th></tr></thead><tbody></tbody></table></div></div></div></div>
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card">
+ <h2>Turbulence, live</h2>
+ <p class="hint" style="max-width:86ch">A plane wave crosses drifting turbulent cells and reaches the pupil corrugated, as in the side view. On the right, a von Kármán phase screen moves across the pupil with the wind (frozen flow), giving the instantaneous speckle PSF, the long-exposure PSF that builds up, and their Strehl ratios.</p>
+ <div class="tbar">
+  <label for="t-l">λ <span class="num" id="t-lv"></span><input type="range" id="t-l" min="0" max="1" step="0.001"></label>
+  <label for="t-r0">r₀ at 500 nm <span class="num" id="t-r0v"></span><input type="range" id="t-r0" min="3" max="40" step="0.5"></label>
+  <label for="t-v">Wind v <span class="num" id="t-vv"></span><input type="range" id="t-v" min="0" max="40" step="0.5"></label>
+  <label for="t-L0">Outer scale L₀ <span class="num" id="t-L0v"></span><input type="range" id="t-L0" min="2" max="100" step="1"></label>
+  <label for="t-D">Diameter D <span class="num" id="t-Dv"></span><input type="range" id="t-D" min="0.5" max="10" step="0.1"></label>
+  <label for="t-ts">Slow motion <span class="num" id="t-tsv"></span><input type="range" id="t-ts" min="0" max="5" step="1"></label>
+  <label class="chk"><input type="checkbox" id="t-tt"> Tip-tilt corrected</label>
+  <button type="button" id="t-play">Pause</button><button type="button" id="t-rst">Reset long exposure</button>
+ </div>
+ <div class="tb">
+  <div><h3>Plane wave through turbulent cells</h3><div class="fig side"><canvas id="t-side" role="img" aria-label="Side view of wavefronts distorted by drifting turbulent cells"></canvas></div></div>
+  <div class="tb4">
+   <div><h3>Pupil phase (rad)</h3><div class="fig"><canvas id="t-ph" role="img" aria-label="Turbulent phase over the pupil"></canvas></div></div>
+   <div><h3>Short-exposure PSF</h3><div class="fig"><canvas id="t-se" role="img" aria-label="Instantaneous speckle PSF"></canvas></div></div>
+   <div><h3>Long-exposure PSF</h3><div class="fig"><canvas id="t-le" role="img" aria-label="Accumulated long-exposure PSF"></canvas></div></div>
+   <div><h3>Strehl over time</h3><div class="fig"><svg id="t-hist" class="sv" role="img" aria-label="Strehl ratio history"></svg></div></div>
+  </div>
+ </div>
+ <div class="kf" id="t-kf" style="margin-top:14px"></div>
+ <p class="hint" id="t-warn" style="margin-top:8px"></p>
+</div></div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card">
+ <h2>Wavefront error budget</h2>
+ <p class="hint" style="max-width:86ch">Enter each term in nm RMS, as in a TIPTOP-style AO budget. Independent terms add in quadrature (RSS); Maréchal then turns the total into a Strehl ratio, multiplied by the tip-tilt jitter term. The values shown are examples. Estimates use the turbulence inputs at the top of this page.</p>
+ <div class="bud">
+  <div><div class="scroll"><table class="bt"><thead><tr><th>Term</th><th class="r">nm RMS</th><th class="r">Estimate</th><th class="r">Share</th><th></th></tr></thead><tbody id="b-rows"></tbody></table></div>
+   <div class="btns" style="margin-top:10px"><button type="button" id="b-add">Add a term</button><button type="button" id="b-est">Use the estimates</button><button type="button" id="b-rst">Reset example</button></div>
+   <h3 style="margin-top:16px">Parameters for the estimates</h3>
+   <div class="bp">
+    <label for="b-d">Actuator pitch d (m)<input type="text" inputmode="decimal" id="b-d"></label>
+    <label for="b-k">Fitting coefficient κ<input type="text" inputmode="decimal" id="b-k"></label>
+    <label for="b-tau">Loop delay τ (ms)<input type="text" inputmode="decimal" id="b-tau"></label>
+    <label for="b-th">Off-axis angle θ (″)<input type="text" inputmode="decimal" id="b-th"></label>
+    <label for="b-j">Tip-tilt jitter (mas RMS per axis)<input type="text" inputmode="decimal" id="b-j"></label>
+    <label for="b-l">Target λ (µm)<input type="text" inputmode="decimal" id="b-l"></label>
+   </div></div>
+  <div><div class="res"><span class="hint">Total wavefront error (RSS)</span><div class="big num" id="b-sig"></div><span class="hint num" id="b-sig2"></span></div>
+   <div class="kf" id="b-kf" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+   <h3 style="margin-top:16px">Variance shares</h3><div id="b-sh"></div>
+   <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Band</th><th class="r">λ (µm)</th><th class="r">Maréchal</th><th class="r">with jitter</th></tr></thead><tbody id="b-tab"></tbody></table></div></div>
+ </div>
+</div></div></div>
+
 <div class="band" style="padding-top:0"><div class="wrap">
  <div class="pan card fm"><h2>Formulas</h2>
   <p>Maréchal approximation, valid above <span class="tex">S\approx10\,\%</span>, and its wavelength scaling at constant σ:</p>
@@ -300,7 +370,12 @@ td.r,th.r{text-align:right}
   <span class="tex texd">\tau_0=0.314\,\frac{r_0}{\bar v},\qquad \theta_0=0.314\,\cos z\,\frac{r_0}{\bar h}</span>
   <p>Noll (1976) residual after correcting the first J modes, with <span class="tex">\Delta_1=1.0299</span>, <span class="tex">\Delta_3=0.134</span>, <span class="tex">\Delta_{11}=0.0377</span>; the AO Strehl <span class="tex">e^{-\sigma^2}</span> is only indicative once <span class="tex">\sigma^2</span> exceeds 1 to 2 rad²:</p>
   <span class="tex texd">\sigma^2=\Delta_J\left(\frac{D}{r_0}\right)^{5/3}\ \text{rad}^2,\qquad \Delta_J\approx0.2944\,J^{-\sqrt3/2}\quad (J>21)</span>
- </div>
+  <p>Error budget: independent terms add in quadrature, and a Gaussian tip-tilt jitter of σ<sub>j</sub> per axis widens the core, which divides the peak by the factor on the right (TIPTOP-style):</p>
+  <span class="tex texd">\sigma_{\text{tot}}=\sqrt{\textstyle\sum_i\sigma_i^2},\qquad S\approx e^{-(2\pi\sigma_{\text{tot}}/\lambda)^2}\times\frac{1}{1+\frac{\pi^2}{2}\left(\frac{\sigma_j}{\lambda/D}\right)^2}</span>
+  <p>Estimates, at 500 nm then converted to nm of wavefront: fitting <span class="tex">\kappa\,(d/r_0)^{5/3}</span> (κ ≈ 0.28 for a continuous face-sheet mirror), servo lag <span class="tex">(\tau/\tau_0)^{5/3}</span>, anisoplanatism <span class="tex">(\theta/\theta_0)^{5/3}</span>, and aliasing taken as a third of the fitting variance (a common rule of thumb for Shack–Hartmann sensing).</p>
+  <p>Live turbulence: von Kármán phase spectrum, frozen flow at speed v, pupil sampled with 64 pixels and PSF computed by FFT. The screen is 8 pupils long and periodic, so the sequence repeats every 8D/v.</p>
+  <span class="tex texd">\Phi_\varphi(f)=0.023\,r_0^{-5/3}\left(f^2+L_0^{-2}\right)^{-11/6},\qquad S_{\text{LE}}\approx\left(\frac{r_0}{D}\right)^2\ \text{when}\ D\gg r_0</span>
+</div>
 </div></div>
 </section>
 <section id="v-zernike" class="view" hidden>
@@ -312,7 +387,11 @@ td.r,th.r{text-align:right}
 .zt{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:20px;align-items:start}
 .zq{padding:12px 14px}
 .zq input{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
-.zl{max-height:min(80vh,900px);overflow:auto;border-top:1px solid var(--line);position:relative}
+.zl{max-height:max(220px,calc(100vh - 560px));overflow:auto;border-top:1px solid var(--line);position:relative}
+.zleft{display:grid;gap:16px;align-self:start;min-width:0}
+.zcm{font-family:var(--ft);font-weight:600;font-size:17px;margin:2px 0 8px}
+.zctl .kf b{font-size:clamp(20px,2vw,24px)}
+@media(min-width:1021px){.zleft{position:sticky;top:64px}}
 .zx,.frm,.texd{position:relative}
 .frm{overflow-x:auto;overflow-y:hidden}
 .zm{display:grid;grid-template-columns:24px 44px minmax(0,1fr) 3.3em 6.4em;gap:4px 8px;align-items:center;padding:5px 10px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
@@ -339,7 +418,7 @@ td.r,th.r{text-align:right}
 .zv .fig{aspect-ratio:1;min-height:0}
 .zf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 .frm{font-size:clamp(17px,1.7vw,21px);line-height:1.6;margin:6px 0 10px}
-@media(max-width:1020px){.zt{grid-template-columns:minmax(0,1fr)}.zviews{order:-1}.zl{max-height:60vh}}
+@media(max-width:1020px){.zt{grid-template-columns:minmax(0,1fr)}.zviews{order:-1}.zl{max-height:60vh}.zctl{position:fixed;left:8px;right:8px;bottom:8px;z-index:30;padding:10px 14px!important;box-shadow:0 -6px 24px rgba(0,0,0,.7)}.zctl .hint,.zctl #z-mini{display:none}.zctl .zcm{margin:0 0 2px}.zctl .btns button{min-height:38px}#v-zernike{padding-bottom:170px}}
 @media(max-width:680px){.zv{grid-template-columns:minmax(0,1fr)}.zf{grid-template-columns:minmax(0,1fr)}.zm{grid-template-columns:24px 44px minmax(0,1fr) 6em}.zm .pv{display:none}}
 </style>
 <header class="band hd2" style="padding-bottom:12px"><div class="wrap"><h1>Zernike polynomials, first 200 modes</h1><p>Tick modes and give their amplitudes: the composite wavefront is drawn in 2D and 3D with its PV, RMS, PSF and Strehl ratio. Clicking a mode makes it the current mode, with its formula, unit conversions, an amplitude slider and its Strehl curve.</p></div></header>
@@ -351,9 +430,14 @@ td.r,th.r{text-align:right}
  <div class="btns"><button type="button" id="z-ex">Example Z2 + Z3 + Z56</button><button type="button" id="z-clr">Untick all</button></div>
 </div></div></div>
 <div class="band" style="padding-top:0"><div class="wrap zt">
- <div class="pan"><div class="zq"><input type="search" id="z-q" placeholder="Filter: 56, n=6, m=2, coma, ticked" aria-label="Filter the modes"></div>
+ <div class="zleft"><div class="pan"><div class="zq"><input type="search" id="z-q" placeholder="Filter: 56, n=6, m=2, coma, ticked" aria-label="Filter the modes"></div>
   <div class="zm zh"><span></span><span>Shape</span><span>Mode, n and m</span><span class="pv" style="line-height:1.15">PV/<br>RMS</span><span id="z-uh">nm RMS</span></div>
   <div class="zl" id="z-list"></div></div>
+  <div class="pan card zctl"><p class="hint">Current mode</p><p class="zcm" id="z-cm"></p>
+   <div class="row"><label for="z-sl" id="z-sll">Amplitude</label><div class="in"><input type="range" id="z-sl" step="any"><span class="num" id="z-slv" style="min-width:6.5em;text-align:right"></span></div></div>
+   <div class="btns" style="margin-top:8px"><button type="button" id="z-play">Animate from 0 to max</button><button type="button" id="z-solo">This mode only</button></div>
+   <div class="kf" id="z-mini" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px"></div></div>
+ </div>
  <div class="zviews">
   <div class="pan card">
    <div class="zv">
@@ -367,11 +451,14 @@ td.r,th.r{text-align:right}
      <p class="hint" id="z-intc" style="margin-top:6px"></p></div>
    </div>
    <div class="kf" id="z-kf" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+   <div style="margin-top:20px"><div class="zi" style="justify-content:space-between;margin-top:0"><div><h3 style="margin:0">Power spectral density of the composite surface</h3><p class="hint">Radially averaged, piston removed. The area under 2πf·PSD is the variance.</p></div>
+    <label for="z-Dmm">Aperture D (mm)<input type="text" inputmode="decimal" id="z-Dmm"></label></div>
+    <div class="fig" style="min-height:0;height:300px;margin-top:8px"><svg id="z-psd" class="sv" role="img" aria-label="Radially averaged power spectral density of the surface"></svg></div>
+    <p class="hint num" id="z-psdc" style="white-space:normal;margin-top:6px"></p></div>
   </div>
   <div class="pan card" style="margin-top:20px"><div class="zf">
    <div><p class="hint">Current mode</p><h2 id="z-ft"></h2><div class="frm" id="z-frm"></div><div class="scroll"><table><tbody id="z-fc"></tbody></table></div></div>
-   <div><div class="row"><label for="z-sl" id="z-sll">Amplitude</label><div class="in"><input type="range" id="z-sl" step="any"><span class="num" id="z-slv" style="min-width:6.5em;text-align:right"></span></div></div>
-    <div class="btns" style="margin:6px 0"><button type="button" id="z-play">Animate from 0 to max</button><button type="button" id="z-solo">This mode only</button></div>
+   <div>
     <div class="fig" style="min-height:230px;height:250px"><svg id="z-cur" class="sv" role="img" aria-label="Strehl ratio versus the current mode amplitude"></svg></div>
     <p class="hint">Strehl ratio versus the current mode amplitude, other modes fixed. Solid: exact computation over the pupil, tip-tilt excluded. Dashed: Maréchal. Yellow dot: peak Strehl of the PSF.</p></div>
   </div></div>
@@ -383,6 +470,8 @@ td.r,th.r{text-align:right}
  <p>Each <span class="tex">Z_j</span> has unit RMS over the unit disc, so a coefficient <span class="tex">a_j</span> is directly the RMS of that mode, and the total variance is <span class="tex">\sigma^2=\sum_{j\ge2}a_j^2</span>. The PV equals <span class="tex">a_j</span> times the PV/RMS ratio in the list, which is <span class="tex">2\sqrt{2(n+1)}</span> whenever <span class="tex">m\neq0</span>. With a central obstruction the modes are no longer orthogonal, so the PV and RMS shown are computed numerically over the annular pupil.</p>
  <span class="tex texd">\varphi=\frac{2\pi W}{\lambda},\qquad \mathrm{PSF}=\left|\mathcal{F}\{P\,e^{i\varphi}\}\right|^2,\qquad S_{\text{peak}}=\frac{\max \mathrm{PSF}}{\max \mathrm{PSF}_0},\qquad S_{\text{Maréchal}}\approx e^{-\sigma_\varphi^2}</span>
  <p>The PSF uses a 64-pixel pupil in a 256 × 256 grid.</p>
+ <p>The PSD is the squared modulus of the Fourier transform of the masked, piston-free wavefront, normalised so that it integrates to the variance (Parseval), then averaged over rings of constant spatial frequency. A Zernike mode of radial order n puts its power near <span class="tex">f\approx n/2</span> cycles per aperture.</p>
+ <span class="tex texd">\mathrm{PSD}(\mathbf f)=\frac{\left|\mathcal F\{W\,P\}(\mathbf f)\right|^2}{A_{\text{pupil}}},\qquad \sigma^2=\int_0^\infty \mathrm{PSD}(f)\,2\pi f\,df</span>
  <p>The interferogram is what a Fizeau or Twyman–Green interferometer shows for this wavefront at the test wavelength. Each fringe is one wave of wavefront error, which is half a wave of surface error when the surface is tested in reflection. Added tilt turns the pattern into a carrier of straight fringes that the aberrations bend.</p>
  <span class="tex texd">I(x,y)=\tfrac12\left[1+\cos\!\left(\frac{2\pi\,W(x,y)}{\lambda_{\text{test}}}+2\pi N_t\,\frac{x\cos\alpha+y\sin\alpha+1}{2}\right)\right]</span>
 </div></div></div>
@@ -938,6 +1027,121 @@ fill();upd();
 <script>
 {
 const $=id=>document.getElementById(id);
+const TAU=2*Math.PI,AS=Math.PI/648000;
+const INF=[[0,[0,0,4]],[0.13,[31,12,72]],[0.25,[85,15,109]],[0.38,[136,34,106]],[0.5,[186,54,85]],[0.63,[227,89,51]],[0.75,[249,140,10]],[0.88,[249,201,50]],[1,[252,255,164]]];
+const inf=t=>{t=Math.max(0,Math.min(1,t));for(let i=1;i<INF.length;i++)if(t<=INF[i][0]){const[a,ca]=INF[i-1],[b,cb]=INF[i],u=(t-a)/(b-a);return ca.map((v,k)=>v+(cb[k]-v)*u)}return INF[8][1]};
+const DIV=t=>{const P=[176,108,255],Y=[255,210,31],e=t<0?P:Y,q=Math.min(1,Math.abs(t));return[e[0]*q,e[1]*q,e[2]*q]};
+const fit=c=>{const dpr=Math.min(2,window.devicePixelRatio||1);c.width=Math.max(1,Math.round(c.clientWidth*dpr));c.height=Math.max(1,Math.round(c.clientHeight*dpr));return{w:c.width,h:c.height,dpr}};
+const FONT='UIsym,KaTeX_Main,serif';
+const num=s=>{const v=parseFloat(String(s).replace(',','.'));return isFinite(v)?v:NaN};
+const pc=v=>{const p=100*v;return p>=99.95?'100 %':p>=10?p.toFixed(1)+' %':p>=0.1?p.toFixed(2)+' %':p>0?'< 0.1 %':'0 %'};
+const p3=v=>v>=100?v.toFixed(0):v>=10?v.toFixed(1):v>=1?v.toFixed(2):v.toPrecision(3);
+const FC={};
+function getFFT(N){if(FC[N])return FC[N];const LG=Math.round(Math.log2(N)),rev=new Uint32Array(N),cs=new Float64Array(N/2),sn=new Float64Array(N/2);
+ for(let i=0;i<N;i++){let r=0;for(let b=0;b<LG;b++)r|=((i>>b)&1)<<(LG-1-b);rev[i]=r}for(let i=0;i<N/2;i++){cs[i]=Math.cos(-TAU*i/N);sn[i]=Math.sin(-TAU*i/N)}
+ return FC[N]=(re,im,o,st)=>{for(let i=0;i<N;i++){const j=rev[i];if(j>i){const a=o+i*st,b=o+j*st;let t=re[a];re[a]=re[b];re[b]=t;t=im[a];im[a]=im[b];im[b]=t}}
+  for(let sz=2;sz<=N;sz<<=1){const h=sz>>1,stp=N/sz;for(let i=0;i<N;i+=sz)for(let k=0;k<h;k++){const a=o+(i+k)*st,b=a+h*st,wr=cs[k*stp],wi=sn[k*stp],xr=re[b]*wr-im[b]*wi,xi=re[b]*wi+im[b]*wr;re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi}}}}
+// ================= Live turbulence =================
+const T={l:0.37,r0:15,v:10,L0:25,D:2,ts:3,tt:false};
+try{const s=JSON.parse(localStorage.getItem('optTurb1')||'null');if(s)Object.assign(T,s)}catch(e){}
+const saveT=()=>{try{localStorage.setItem('optTurb1',JSON.stringify(T))}catch(e){}};
+const TS=[1,0.5,0.25,0.1,0.05,0.02];
+const lam=()=>0.4*Math.pow(12.5,T.l);
+const r0l=()=>T.r0/100*Math.pow(lam()/0.5,1.2);
+const NP=64,SN=512,NF=256;
+let SCR=null,sx=0,playing=true;
+function seeded(s){return()=>(s=s*16807%2147483647)/2147483647}
+function gauss(r){let u=0,v=0;while(u===0)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v)}
+function makeScreen(){const dx=T.D/NP,df=1/(SN*dx),re=new Float64Array(SN*SN),im=new Float64Array(SN*SN),r=seeded(424242),f=getFFT(SN);
+ for(let l=0;l<SN;l++){const fy=(l<=SN/2?l:l-SN)*df;for(let k=0;k<SN;k++){const fx=(k<=SN/2?k:k-SN)*df,f2=fx*fx+fy*fy,a=(k===0&&l===0)?0:Math.sqrt(0.023*Math.pow(f2+1/(T.L0*T.L0),-11/6))*df;re[l*SN+k]=a*gauss(r);im[l*SN+k]=a*gauss(r)}}
+ for(let q=0;q<SN;q++)f(re,im,q*SN,1);for(let c=0;c<SN;c++)f(re,im,c,SN);
+ SCR=new Float32Array(SN*NP);for(let j=0;j<NP;j++)for(let i=0;i<SN;i++)SCR[j*SN+i]=re[j*SN+i];resetLE()}
+const RE=new Float64Array(NF*NF),IM=new Float64Array(NF*NF),LE=new Float64Array(NF*NF);let leN=0,hist=[];
+const PH=new Float32Array(NP*NP),MK=new Uint8Array(NP*NP);let npix=0;
+for(let j=0;j<NP;j++)for(let i=0;i<NP;i++){const x=(2*i+1)/NP-1,y=(2*j+1)/NP-1;if(x*x+y*y<=1){MK[j*NP+i]=1;npix++}}
+function resetLE(){LE.fill(0);leN=0;hist=[]}
+let SE=0,SL=0;
+function frame(dt){if(!SCR)return;const dx=T.D/NP;if(playing)sx=(sx+T.v*dt*TS[T.ts]/dx)%SN;
+ const amp=Math.pow(T.r0/100,-5/6)*(0.5/lam()),x0=Math.floor(sx),a=sx-x0;let sm=0,sxx=0,syy=0,sxv=0,syv=0;
+ for(let j=0;j<NP;j++)for(let i=0;i<NP;i++){const q=j*NP+i;if(!MK[q]){PH[q]=0;continue}const k0=(x0+i)%SN,k1=(k0+1)%SN,v=amp*((1-a)*SCR[j*SN+k0]+a*SCR[j*SN+k1]);PH[q]=v;sm+=v}
+ const me=sm/npix;for(let j=0;j<NP;j++)for(let i=0;i<NP;i++){const q=j*NP+i;if(!MK[q])continue;PH[q]-=me;const x=i-NP/2+0.5,y=j-NP/2+0.5;sxx+=x*x;syy+=y*y;sxv+=x*PH[q];syv+=y*PH[q]}
+ if(T.tt){const bx=sxv/sxx,by=syv/syy;for(let j=0;j<NP;j++)for(let i=0;i<NP;i++){const q=j*NP+i;if(MK[q])PH[q]-=bx*(i-NP/2+0.5)+by*(j-NP/2+0.5)}}
+ RE.fill(0);IM.fill(0);const o=(NF-NP)/2,f=getFFT(NF);for(let j=0;j<NP;j++)for(let i=0;i<NP;i++){const q=j*NP+i;if(!MK[q])continue;const d=(j+o)*NF+i+o;RE[d]=Math.cos(PH[q]);IM[d]=Math.sin(PH[q])}
+ for(let r=o;r<o+NP;r++)f(RE,IM,r*NF,1);for(let c=0;c<NF;c++)f(RE,IM,c,NF);
+ let mx=0;for(let k=0;k<NF*NF;k++){const v=RE[k]*RE[k]+IM[k]*IM[k];RE[k]=v;if(v>mx)mx=v}SE=mx/(npix*npix);
+ if(playing){for(let k=0;k<NF*NF;k++)LE[k]+=RE[k];leN++;hist.push(SE);if(hist.length>300)hist.shift()}
+ let ml=0;if(leN)for(let k=0;k<NF*NF;k++)if(LE[k]>ml)ml=LE[k];SL=leN?ml/leN/(npix*npix):0}
+function drawPsf(id,arr,norm){const c=$(id);if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),Dr=T.D/r0l(),half=Math.max(24,Math.min(128,Math.round(4*(1.6*Dr+3)))),C=2*half,o=document.createElement('canvas');o.width=o.height=C;const ox=o.getContext('2d'),img=ox.createImageData(C,C);
+ for(let v=0;v<C;v++)for(let u=0;u<C;u++){const kx=(u-half+NF)%NF,ky=(v-half+NF)%NF,I=arr[ky*NF+kx]/norm,t=(Math.log10(Math.max(I,1e-7))+5)/5,cl=inf(t),q=4*(v*C+u);img.data[q]=cl[0];img.data[q+1]=cl[1];img.data[q+2]=cl[2];img.data[q+3]=255}
+ ox.putImageData(img,0,0);x.imageSmoothingEnabled=true;x.drawImage(o,0,0,w,h);x.fillStyle='#fff';x.font=`${13*dpr}px ${FONT}`;x.fillText(`±${half/4} λ/D · log, 5 decades`,10*dpr,h-12*dpr)}
+function drawPhase(){const c=$('t-ph');if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),o=document.createElement('canvas');o.width=o.height=NP;const ox=o.getContext('2d'),img=ox.createImageData(NP,NP),Dr=T.D/r0l(),sg=Math.sqrt((T.tt?0.134:1.03)*Math.pow(Dr,5/3))||1;
+ for(let q=0;q<NP*NP;q++){if(!MK[q])continue;const cl=DIV(PH[q]/(2.5*sg));img.data[4*q]=cl[0];img.data[4*q+1]=cl[1];img.data[4*q+2]=cl[2];img.data[4*q+3]=255}
+ ox.putImageData(img,0,0);x.clearRect(0,0,w,h);x.imageSmoothingEnabled=true;x.drawImage(o,0,0,w,h);x.fillStyle='#fff';x.font=`${13*dpr}px ${FONT}`;x.fillText(`colour range ±${(2.5*sg).toFixed(1)} rad`,10*dpr,h-12*dpr)}
+const thLE=()=>{const Dr=T.D/r0l(),s2=(T.tt?0.134:1.03)*Math.pow(Dr,5/3),e=Math.exp(-s2);return e+(1-e)/(1+Dr*Dr)};
+function drawHist(){const s=$('t-hist'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:44,r:10,t:12,b:30},Y=v=>m.t+(1-(Math.log10(Math.max(v,1e-3))+3)/3)*(H-m.t-m.b),X=i=>m.l+i/299*(W-m.l-m.r);
+ let h='';for(const e of[0,-1,-2,-3])h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(10**e)+4}" text-anchor="end">${e===0?'100 %':e===-1?'10 %':e===-2?'1 %':'0.1 %'}</text>`;
+ h+=`<text x="${W-m.r}" y="${H-8}" text-anchor="end">last ${hist.length} frames</text>`;
+ if(hist.length>1)h+=`<path d="${hist.map((v,i)=>(i?'L':'M')+X(i+300-hist.length).toFixed(1)+','+Y(v).toFixed(1)).join('')}" fill="none" stroke="var(--acc)" stroke-width="1.6"/>`;
+ h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(SL)}" y2="${Y(SL)}" stroke="var(--ink)" stroke-width="2"/><line x1="${m.l}" x2="${W-m.r}" y1="${Y(thLE())}" y2="${Y(thLE())}" stroke="var(--blue)" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+ s.innerHTML=h}
+// side view
+let ED=null,sideW=0;
+function makeEddies(W,H){const r=seeded(97),n=42,rmin=0.018*W,rmax=W*(0.06+0.2*T.L0/100);ED=[];for(let k=0;k<n;k++){const u=r(),rad=rmin*Math.pow(rmax/rmin,Math.pow(u,1.7));ED.push({x:r()*W*1.3-0.15*W,y:H*(0.15+0.6*r()),r:rad,s:(r()<0.5?-1:1)*(0.5+0.5*r())*Math.pow(rad/rmax,1/3),sp:0.6+0.8*r()})}sideW=W}
+function drawSide(dt){const c=$('t-side');if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d');if(!ED||Math.abs(sideW-w)>2)makeEddies(w,h);
+ const pxm=w/20;if(playing)for(const e of ED){e.x+=T.v*e.sp*dt*TS[T.ts]*pxm;if(e.x-e.r>w*1.15)e.x=-0.15*w-e.r}
+ x.fillStyle='#0b0b0b';x.fillRect(0,0,w,h);
+ for(const e of ED){x.beginPath();x.arc(e.x,e.y,e.r,0,7);x.fillStyle='rgba(176,108,255,.10)';x.fill();x.lineWidth=1.6*dpr;x.strokeStyle='rgba(176,108,255,.85)';x.stroke()}
+ const g=0.14*Math.pow(15/T.r0,5/6),K=24,y0=0.035*h,y1=0.95*h,step=Math.max(2,Math.round(3*dpr));
+ for(let L=0;L<K;L++){const yl=y0+(y1-y0)*L/(K-1);x.beginPath();for(let px=0;px<=w;px+=step){let opd=0;for(const e of ED){const d=px-e.x;if(Math.abs(d)>=e.r)continue;const hc=Math.sqrt(e.r*e.r-d*d),top=e.y-hc,len=Math.min(Math.max(yl-top,0),2*hc);opd+=e.s*len}const yy=yl+g*opd;if(px===0)x.moveTo(px,yy);else x.lineTo(px,yy)}
+  const ends=L===0||L===K-1;x.lineWidth=(ends?2.4:1.1)*dpr;x.strokeStyle=ends?'#ffd21f':'rgba(220,220,214,.55)';x.stroke()}
+ x.fillStyle='#ffd21f';x.font=`${13*dpr}px ${FONT}`;x.fillText('incoming plane wave',10*dpr,y0-6*dpr>12*dpr?y0-6*dpr:y0+16*dpr);x.fillText('wavefront at the pupil',10*dpr,h-8*dpr)}
+function kf(){const l=lam(),r=r0l(),Dr=T.D/r,see=0.98*l*1e-6/r/AS,t0=T.v>0?0.314*r/T.v*1e3:Infinity;
+ $('t-kf').innerHTML=[['r₀ at λ',`${p3(r*100)} cm`,`λ = ${l.toFixed(2)} µm`],['D/r₀',p3(Dr),`≈ ${Math.round(Dr*Dr)} speckles`],['Seeing FWHM',`${p3(see)}″`,`${p3(0.98*Dr)} λ/D`],['τ₀ at λ',isFinite(t0)?`${p3(t0)} ms`:'∞','0.314 r₀ / v'],['Short-exposure Strehl',pc(SE),'this frame'],['Long-exposure Strehl',pc(SL),`${leN} frames · Kolmogorov ≈ ${pc(thLE())}`]]
+  .map((k,i)=>`<div class="${i===5?'hot':''}"><span>${k[0]}</span><b class="num">${k[1]}</b><span>${k[2]}</span></div>`).join('');
+ $('t-warn').textContent=(NP/Dr<3?`The pupil has ${(NP/Dr).toFixed(1)} pixels per r₀ (fewer than 3): phase under-sampled, results approximate. `:'')+`Screen 8D long, repeats every ${T.v>0?p3(8*T.D/T.v/TS[T.ts]):'∞'} s at this playback speed. Yellow: short exposure · white: long exposure · dashed purple: Kolmogorov estimate (L₀ = ∞, infinite average). A finite L₀ and the finite screen reduce the image motion, so the measured long-exposure Strehl is higher, especially without tip-tilt correction.`}
+let rgT=0;
+const lab=()=>{$('t-lv').textContent=`${lam().toFixed(2)} µm`;$('t-r0v').textContent=`${T.r0} cm`;$('t-vv').textContent=`${T.v} m/s`;$('t-L0v').textContent=`${T.L0} m`;$('t-Dv').textContent=`${T.D} m`;$('t-tsv').textContent=TS[T.ts]===1?'real time':`×${TS[T.ts]}`};
+for(const[id,k,regen,reset]of[['t-l','l',0,1],['t-r0','r0',0,1],['t-v','v',0,0],['t-L0','L0',1,1],['t-D','D',1,1],['t-ts','ts',0,0]]){$(id).value=T[k];$(id).addEventListener('input',e=>{T[k]=+e.target.value;lab();if(k==='L0'){ED=null}if(regen){clearTimeout(rgT);rgT=setTimeout(makeScreen,150)}else if(reset)resetLE();saveT()})}
+$('t-tt').checked=T.tt;$('t-tt').addEventListener('change',e=>{T.tt=e.target.checked;resetLE();saveT()});
+$('t-play').addEventListener('click',()=>{playing=!playing;$('t-play').textContent=playing?'Pause':'Play'});
+$('t-rst').addEventListener('click',resetLE);
+let vis=false,last=0;const io=new IntersectionObserver(es=>{vis=es.some(e=>e.isIntersecting)});io.observe($('t-side'));
+function loop(t){requestAnimationFrame(loop);const dt=last?Math.min(0.1,(t-last)/1000):0;last=t;if(!vis||$('v-strehl').hidden)return;frame(dt);drawSide(dt);drawPhase();drawPsf('t-se',RE,npix*npix);if(leN)drawPsf('t-le',LE,leN*npix*npix);drawHist();kf()}
+lab();makeScreen();requestAnimationFrame(loop);
+// ================= Error budget =================
+const EX=[{n:'Fitting',v:80,e:'fit'},{n:'Aliasing',v:45,e:'alias'},{n:'Servo lag (temporal)',v:60,e:'servo'},{n:'WFS noise',v:40},{n:'Anisoplanatism',v:50,e:'aniso'},{n:'NCPA',v:40},{n:'Telescope and calibration',v:50},{n:'Chromatic and differential refraction',v:20},{n:'Scintillation',v:10}];
+let BD={rows:EX.map(r=>({...r})),d:0.5,k:0.28,tau:2,th:1,j:2,l:2.2};
+try{const s=JSON.parse(localStorage.getItem('optBud2')||'null');if(s&&Array.isArray(s.rows))BD={...BD,...s}}catch(e){}
+const saveB=()=>{try{localStorage.setItem('optBud2',JSON.stringify(BD))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const atm=()=>{const g=id=>num($(id)?.value);const r0=(g('s-r0')||12.6)/100,z=(g('s-z')||0)*Math.PI/180,v=g('s-v')||10,hb=(g('s-h')||5)*1000,D=g('s-D')||39.3,rz=r0*Math.pow(Math.cos(z),0.6);return{rz,t0:0.314*rz/v,th0:0.314*Math.cos(z)*rz/hb,D}};
+const toNm=rad2=>Math.sqrt(Math.max(0,rad2))*500/TAU;
+function estimates(){const a=atm(),fitv=BD.k*Math.pow(BD.d/a.rz,5/3);return{fit:toNm(fitv),alias:toNm(fitv/3),servo:toNm(Math.pow(BD.tau*1e-3/a.t0,5/3)),aniso:toNm(Math.pow(BD.th*AS/a.th0,5/3))}}
+function rowsHTML(){const E=estimates();$('b-rows').innerHTML=BD.rows.map((r,i)=>`<tr><td><input class="n" data-i="${i}" value="${esc(r.n)}" aria-label="Term name"></td><td class="r"><input class="v" data-i="${i}" inputmode="decimal" value="${esc(r.v)}" aria-label="Value in nm RMS"></td><td class="r num">${r.e?p3(E[r.e])+' nm':'—'}</td><td class="r num" id="b-s${i}"></td><td><button type="button" class="x" data-i="${i}" aria-label="Remove term">×</button></td></tr>`).join('');calc()}
+function calc(){const E=estimates();BD.rows.forEach((r,i)=>{const c=$('b-rows').rows[i]?.cells[2];if(c)c.textContent=r.e?p3(E[r.e])+' nm':'—'});
+ const v2=BD.rows.reduce((s,r)=>s+(num(r.v)>0?num(r.v)**2:0),0),sig=Math.sqrt(v2),a=atm(),l=BD.l>0?BD.l:2.2,ld=l*1e-6/a.D/AS*1e3,jf=1/(1+Math.PI**2/2*(BD.j/ld)**2),sm=Math.exp(-((TAU*sig/(l*1000))**2));
+ BD.rows.forEach((r,i)=>{const e=$('b-s'+i);if(e)e.textContent=v2?(100*(num(r.v)>0?num(r.v)**2:0)/v2).toFixed(1)+' %':'—'});
+ $('b-sig').textContent=`${p3(sig)} nm RMS`;$('b-sig2').textContent=`${(sig/(l*1000)).toPrecision(3)} λ · ${(TAU*sig/(l*1000)).toPrecision(3)} rad at ${l} µm`;
+ $('b-kf').innerHTML=[['Maréchal Strehl',pc(sm),`at λ = ${l} µm`],['Jitter factor',pc(jf),`${BD.j} mas vs λ/D = ${p3(ld)} mas`],['Strehl incl. jitter',pc(sm*jf),'Maréchal × jitter'],['Largest term',BD.rows.length?esc(BD.rows.reduce((b,r)=>(num(r.v)||0)>(num(b.v)||0)?r:b).n):'—',v2?'share shown below':'']].map((k,i)=>`<div class="${i===2?'hot':''}"><span>${k[0]}</span><b class="num" style="${i===3?'font-size:18px;white-space:normal':''}">${k[1]}</b><span>${k[2]}</span></div>`).join('');
+ const srt=BD.rows.map(r=>({n:r.n,v:num(r.v)>0?num(r.v)**2:0})).sort((p,q)=>q.v-p.v);
+ $('b-sh').innerHTML=srt.map(r=>`<div class="shr"><span>${esc(r.n)}</span><span class="tr"><i style="width:${v2?100*r.v/v2:0}%"></i></span><span class="num" style="text-align:right">${v2?(100*r.v/v2).toFixed(0):0} %</span></div>`).join('');
+ const B=[['V',0.55],['R',0.64],['I',0.8],['J',1.25],['H',1.65],['K',2.2],['L',3.5],['M',4.8]];
+ $('b-tab').innerHTML=B.map(([b,x])=>{const s=Math.exp(-((TAU*sig/(x*1000))**2)),ldx=x*1e-6/a.D/AS*1e3,j=1/(1+Math.PI**2/2*(BD.j/ldx)**2);return `<tr><td>${b}</td><td class="r num">${x}</td><td class="r num">${pc(s)}</td><td class="r num">${pc(s*j)}</td></tr>`}).join('');saveB()}
+$('b-rows').addEventListener('input',e=>{const i=+e.target.dataset.i;if(!(i>=0))return;if(e.target.classList.contains('n'))BD.rows[i].n=e.target.value;else BD.rows[i].v=e.target.value;calc()});
+$('b-rows').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;BD.rows.splice(+b.dataset.i,1);rowsHTML()});
+$('b-add').addEventListener('click',()=>{BD.rows.push({n:'New term',v:0});rowsHTML()});
+$('b-est').addEventListener('click',()=>{const E=estimates();for(const r of BD.rows)if(r.e)r.v=+E[r.e].toFixed(1);rowsHTML()});
+$('b-rst').addEventListener('click',()=>{BD.rows=EX.map(r=>({...r}));rowsHTML()});
+for(const[id,k]of[['b-d','d'],['b-k','k'],['b-tau','tau'],['b-th','th'],['b-j','j'],['b-l','l']]){$(id).value=BD[k];$(id).addEventListener('input',e=>{const v=num(e.target.value);if(v>=0){BD[k]=v;calc()}})}
+for(const id of['s-r0','s-see','s-z','s-v','s-h','s-D'])$(id)?.addEventListener('input',()=>setTimeout(calc,0));
+rowsHTML();
+const ro=new ResizeObserver(()=>{ED=null});ro.observe($('t-side'));
+}
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
 const JM=200,TAU=2*Math.PI;
 const pc=v=>{const p=100*v;return p>=99.95?'100 %':p>=10?p.toFixed(1)+' %':p>=0.1?p.toFixed(2)+' %':p>0?'< 0.1 %':'0 %'};
 
@@ -959,7 +1163,7 @@ const ZC={},zg=(j,res)=>{const key=res+'_'+j;if(ZC[key])return ZC[key];const o=M
 const MKC={},mask=res=>{const key=res+'_'+S.eps;if(MKC[key])return MKC[key];const m=new Uint8Array(res*res),e2=S.eps*S.eps;for(let i=0;i<res;i++){const y=1-(2*i+1)/res;for(let k=0;k<res;k++){const x=(2*k+1)/res-1,r2=x*x+y*y;m[i*res+k]=r2<=1&&r2>=e2?1:0}}return MKC[key]=m};
 // state
 const EX={sel:[2,3,56],amp:{2:30,3:-20,56:40},f:56};
-let S={lam:1.65,unit:'nm',eps:0,log:true,lt:0.6328,tf:0,td:0,...EX,amp:{...EX.amp}};
+let S={lam:1.65,unit:'nm',eps:0,log:true,lt:0.6328,tf:0,td:0,Dmm:100,...EX,amp:{...EX.amp}};
 try{const s=JSON.parse(localStorage.getItem('optZer1')||'null');if(s&&Array.isArray(s.sel))S={...S,...s}}catch(e){}
 const save=()=>{try{localStorage.setItem('optZer1',JSON.stringify(S))}catch(e){}};
 const sel=()=>new Set(S.sel);
@@ -1008,6 +1212,7 @@ $('z-ex').addEventListener('click',()=>{stop();S.sel=[...EX.sel];S.amp={...EX.am
 $('z-clr').addEventListener('click',()=>{stop();S.sel=[];rows();render()});
 $('z-solo').addEventListener('click',()=>{stop();S.sel=[S.f];if(!S.amp[S.f])S.amp[S.f]=+(0.05*lnm()).toFixed(1);rows();render()});
 $('z-sl').addEventListener('input',e=>{const v=num(e.target.value);S.amp[S.f]=fromU(S.f,v);if(!S.sel.includes(S.f))S.sel.push(S.f);rows(S.f);render()});
+$('z-Dmm').value=S.Dmm;$('z-Dmm').addEventListener('input',e=>{const v=num(e.target.value);if(v>0){S.Dmm=v;drawPsd();save()}});
 $('z-lt').value=S.lt;$('z-tf').value=S.tf;$('z-td').value=String(S.td);
 $('z-lt').addEventListener('input',e=>{const v=num(e.target.value);if(v>0){S.lt=v;drawInt();save()}});
 $('z-tf').addEventListener('input',e=>{S.tf=+e.target.value;drawInt();save()});
@@ -1032,18 +1237,19 @@ function psf(){const W=comp(NP),mk=mask(NP),k=TAU/lnm();RE.fill(0);IM.fill(0);le
  let mx=0;for(let i=0;i<N*N;i++){const v=RE[i]*RE[i]+IM[i]*IM[i];RE[i]=v;if(v>mx)mx=v}PS={np,S:np?mx/(np*np):0}}
 function render(){
  stats();psf();polar3();
- drawMap();draw3();drawPsf();drawInt();
+ drawMap();draw3();drawPsf();drawInt();drawPsd();
  const l=lnm(),mar=Math.exp(-((TAU*G2.rtt/l)**2));
  const kf=[['PV',nmS(G2.pv),`${fv(G2.pv/l)} λ`],['RMS',nmS(G2.rms),`${fv(G2.rms/l)} λ · ${fv(TAU*G2.rms/l)} rad`],['RMS without tip-tilt',nmS(G2.rtt),`${fv(G2.rtt/l)} λ`],['Peak Strehl (PSF)',pc(PS.S),`at λ = ${S.lam} µm`],['Maréchal Strehl',pc(mar),'σ without tip-tilt'],['Modes included',String(S.sel.length),S.sel.length?S.sel.slice().sort((a,b)=>a-b).slice(0,6).map(j=>'Z'+j).join(' ')+(S.sel.length>6?' …':''):'none']];
  $('z-kf').innerHTML=kf.map((x,i)=>`<div class="${i===3?'hot':''}"><span>${x[0]}</span><b class="num">${x[1]}</b><span>${x[2]}</span></div>`).join('');
  focusCard();
+ $('z-mini').innerHTML=[['Peak Strehl',pc(PS.S),`at λ = ${S.lam} µm`],['RMS',nmS(G2.rms),`PV ${nmS(G2.pv)}`]].map((x,i)=>`<div class="${i===0?'hot':''}"><span>${x[0]}</span><b class="num">${x[1]}</b><span>${x[2]}</span></div>`).join('');
  const key=JSON.stringify([S.f,S.lam,S.eps,amax,S.sel.filter(j=>j!==S.f).map(j=>[j,S.amp[j]])]);if(key!==ckey){ckey=key;curve()}drawCurve();
  if(!playing)save()}
 function focusCard(){const o=M[S.f],a=S.amp[S.f]||0,l=lnm();
  $('z-ft').textContent=`Z${o.j} · ${o.name}`;if($('z-frm').dataset.j!=String(o.j)){$('z-frm').innerHTML=K(texOf(o,true),false);$('z-frm').dataset.j=o.j}
  $('z-fc').innerHTML=[['n, m',`${o.n}, ${o.m}${o.m?(o.c>0?' (cos)':' (sin)'):''}`],['Normalisation',`√${o.k} = ${o.N.toFixed(4)}`],['PV / RMS, full disc',o.j===1?'—':o.pv.toFixed(4)],['Coefficient',`${fv(a)} nm RMS · ${fv(a*o.pv)} nm PV`],['Phase',`${fv(a*TAU/l)} rad RMS · ${fv(a/l)} λ RMS`],['Surface in reflection',`${fv(a/2)} nm RMS · ${fv(a*o.pv/2)} nm PV`],['Included in the sum',S.sel.includes(o.j)?'yes':'no']].map(r=>`<tr><td>${r[0]}</td><td class="r num" style="white-space:normal">${r[1]}</td></tr>`).join('');
  const sl=$('z-sl'),A=toU(S.f,amax)||1;sl.min=-A;sl.max=A;sl.step=A/500;if(document.activeElement!==sl)sl.value=toU(S.f,a);
- $('z-sll').textContent=`Amplitude of Z${o.j} (${UL[S.unit]})`;$('z-slv').textContent=`${fv(toU(S.f,a))} ${UL[S.unit]}`}
+ $('z-sll').textContent=`Amplitude of Z${o.j} (${UL[S.unit]})`;$('z-cm').textContent=`Z${o.j} · ${o.name}`;$('z-slv').textContent=`${fv(toU(S.f,a))} ${UL[S.unit]}`}
 function curve(){const j=S.f,R=NP,mk=mask(R),B=comp(R,j,true),Z=zg(j,R),k=TAU/lnm(),tt=j===2||j===3,idx=[];for(let i=0;i<mk.length;i++)if(mk[i])idx.push(i);
  const pts=[],mar=[],K=61;for(let s=0;s<K;s++){const a=-amax+2*amax*s/(K-1);let cr=0,ci=0,sm=0,sq=0;for(const i of idx){const w=B[i]+(tt?0:a*Z[i]),ph=k*w;cr+=Math.cos(ph);ci+=Math.sin(ph);sm+=w;sq+=w*w}
   const n=idx.length||1,me=sm/n;pts.push([a,(cr*cr+ci*ci)/(n*n)]);mar.push([a,Math.exp(-(k*k)*Math.max(0,sq/n-me*me))])}CD={pts,mar}}
@@ -1076,6 +1282,22 @@ function drawPsf(){const c=$('z-psf');if(!c.clientWidth||!PS)return;const{w,h,dp
  for(let v=0;v<CR;v++)for(let u=0;u<CR;u++){const kx=(u-CR/2+N)%N,ky=(v-CR/2+N)%N,I=RE[ky*N+kx]/n2,t=S.log?(Math.log10(Math.max(I,1e-6))+4)/4:I,cl=hot(t),q=4*(v*CR+u);img.data[q]=cl[0];img.data[q+1]=cl[1];img.data[q+2]=cl[2];img.data[q+3]=255}
  ox.putImageData(img,0,0);const sz=Math.min(w,h);x.imageSmoothingEnabled=true;x.drawImage(o,(w-sz)/2,(h-sz)/2,sz,sz);
  x.fillStyle='#fff';x.font=`${13*dpr}px UIsym,KaTeX_Main,serif`;x.fillText(`S = ${pc(PS.S)}`,(w-sz)/2+10*dpr,(h-sz)/2+22*dpr)}
+const M_=M;const N2=256,R2E=new Float32Array(N2*N2),I2E=new Float32Array(N2*N2);
+function drawPsd(){const s=$('z-psd');if(!s.clientWidth||!G2)return;const N=128,M=N2,o=(M-N)/2,{W,mk,mean}=G2;R2E.fill(0);I2E.fill(0);let np=0;
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=j*N+i;if(!mk[q])continue;np++;R2E[(j+o)*M+i+o]=W[q]-mean}
+ const f=fft1;for(let r=o;r<o+N;r++)f(R2E,I2E,r*M,1);for(let c=0;c<M;c++)f(R2E,I2E,c,M);
+ const df=N/M,nb=M/2,sum=new Float64Array(nb+1),cnt=new Float64Array(nb+1);
+ for(let l=0;l<M;l++){const ky=l<=M/2?l:l-M;for(let k=0;k<M;k++){const kx=k<=M/2?k:k-M,b=Math.round(Math.hypot(kx,ky));if(b>nb)continue;sum[b]+=(R2E[l*M+k]**2+I2E[l*M+k]**2)/(Math.max(1,np)*M*M*df*df);cnt[b]++}}
+ const Dmm=S.Dmm>0?S.Dmm:100,pts=[];let v2=0;for(let b=1;b<=nb;b++){const P=cnt[b]?sum[b]/cnt[b]:0,fa=b*df;v2+=P*2*Math.PI*fa*df;if(P>0)pts.push([fa/Dmm,P*Dmm*Dmm])}
+ const W0=s.clientWidth,H0=s.clientHeight,m={l:62,r:14,t:14,b:38};if(!pts.length){s.innerHTML='';$('z-psdc').textContent='No aberration selected.';return}
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.log10(Math.min(...xs)),x1=Math.log10(Math.max(...xs)),ymx=Math.log10(Math.max(...ys)),y0=Math.max(ymx-10,Math.log10(Math.min(...ys))),y1=Math.ceil(ymx);
+ const X=v=>m.l+(Math.log10(v)-x0)/((x1-x0)||1)*(W0-m.l-m.r),Y=v=>m.t+(1-(Math.log10(Math.max(v,10**y0))-y0)/((y1-y0)||1))*(H0-m.t-m.b);
+ let h='';for(let e=Math.ceil(y0);e<=y1;e+=Math.max(1,Math.ceil((y1-y0)/6)))h+=`<line x1="${m.l}" x2="${W0-m.r}" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(10**e)+4}" text-anchor="end">1e${e}</text>`;
+ for(let e=Math.floor(x0);e<=Math.ceil(x1);e++)for(const mlt of[1,2,5]){const v=mlt*10**e;if(Math.log10(v)<x0-1e-9||Math.log10(v)>x1+1e-9)continue;h+=`<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H0-m.b}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${X(v)}" y="${H0-m.b+18}" text-anchor="middle">${+v.toPrecision(2)}</text>`}
+ h+=`<line x1="${m.l}" x2="${W0-m.r}" y1="${H0-m.b}" y2="${H0-m.b}" stroke="var(--ink)"/><text x="${W0-m.r}" y="${H0-4}" text-anchor="end">f (cycles/mm)</text><text x="${m.l}" y="${m.t-2}" text-anchor="start">nm²·mm²</text>`;
+ h+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="var(--acc)" stroke-width="2.2"/>`;
+ const sel=S.sel.filter(j=>S.amp[j]&&j>1);for(const j of sel){const fa=Math.max(1,M_[j].n)/2/Dmm;if(Math.log10(fa)<x0||Math.log10(fa)>x1)continue;h+=`<line x1="${X(fa)}" x2="${X(fa)}" y1="${m.t}" y2="${H0-m.b}" stroke="var(--blue)" stroke-width="1" stroke-dasharray="3 3"/><text class="lb" x="${X(fa)+4}" y="${m.t+14}">Z${j}</text>`}
+ s.innerHTML=h;$('z-psdc').textContent=`D = ${Dmm} mm: ${fv(df/Dmm)} to ${fv(nb*df/Dmm)} cycles/mm (${fv(df)} to ${nb*df} cycles per aperture). ∫ 2πf·PSD df gives σ = ${fv(Math.sqrt(v2))} nm, against RMS ${fv(G2.rms)} nm on the grid. Dashed lines: n/2 cycles per aperture for each selected mode.`}
 function drawInt(){const c=$('z-int');if(!c.clientWidth)return;const{w,h}=fit(c),x=c.getContext('2d'),R=256,W=comp(R),mk=mask(R),lt=(S.lt>0?S.lt:0.6328)*1000,al=S.td*Math.PI/180,ca=Math.cos(al),sa=Math.sin(al);
  let s=0,n=0,lo=Infinity,hi=-Infinity;for(let q=0;q<R*R;q++)if(mk[q]){s+=W[q];n++;lo=Math.min(lo,W[q]);hi=Math.max(hi,W[q])}const me=n?s/n:0;
  const o=document.createElement('canvas');o.width=o.height=R;const ox=o.getContext('2d'),img=ox.createImageData(R,R);
@@ -1094,7 +1316,7 @@ function step(t){if(!t0)t0=t;const u=Math.min(1,(t-t0)/3500);S.amp[S.f]=amax*u;r
 $('z-play').addEventListener('click',()=>{if(playing){stop();save();return}if(!S.sel.includes(S.f))S.sel.push(S.f);rows();t0=0;$('z-play').textContent='Stop';playing=requestAnimationFrame(step)});
 // boot
 colors();setAmax();rows();render();
-const ro=new ResizeObserver(()=>{drawMap();draw3();drawPsf();drawInt();drawCurve()});for(const id of['z-map','z-3d','z-psf','z-int','z-cur'])ro.observe($(id));
+const ro=new ResizeObserver(()=>{drawMap();draw3();drawPsf();drawInt();drawPsd();drawCurve()});for(const id of['z-map','z-3d','z-psf','z-int','z-psd','z-cur'])ro.observe($(id));
 const mo=new MutationObserver(()=>{colors();drawMap();draw3()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{colors();drawMap();draw3()});
 }

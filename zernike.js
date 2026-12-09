@@ -21,7 +21,7 @@ const ZC={},zg=(j,res)=>{const key=res+'_'+j;if(ZC[key])return ZC[key];const o=M
 const MKC={},mask=res=>{const key=res+'_'+S.eps;if(MKC[key])return MKC[key];const m=new Uint8Array(res*res),e2=S.eps*S.eps;for(let i=0;i<res;i++){const y=1-(2*i+1)/res;for(let k=0;k<res;k++){const x=(2*k+1)/res-1,r2=x*x+y*y;m[i*res+k]=r2<=1&&r2>=e2?1:0}}return MKC[key]=m};
 // state
 const EX={sel:[2,3,56],amp:{2:30,3:-20,56:40},f:56};
-let S={lam:1.65,unit:'nm',eps:0,log:true,lt:0.6328,tf:0,td:0,...EX,amp:{...EX.amp}};
+let S={lam:1.65,unit:'nm',eps:0,log:true,lt:0.6328,tf:0,td:0,Dmm:100,...EX,amp:{...EX.amp}};
 try{const s=JSON.parse(localStorage.getItem('optZer1')||'null');if(s&&Array.isArray(s.sel))S={...S,...s}}catch(e){}
 const save=()=>{try{localStorage.setItem('optZer1',JSON.stringify(S))}catch(e){}};
 const sel=()=>new Set(S.sel);
@@ -70,6 +70,7 @@ $('z-ex').addEventListener('click',()=>{stop();S.sel=[...EX.sel];S.amp={...EX.am
 $('z-clr').addEventListener('click',()=>{stop();S.sel=[];rows();render()});
 $('z-solo').addEventListener('click',()=>{stop();S.sel=[S.f];if(!S.amp[S.f])S.amp[S.f]=+(0.05*lnm()).toFixed(1);rows();render()});
 $('z-sl').addEventListener('input',e=>{const v=num(e.target.value);S.amp[S.f]=fromU(S.f,v);if(!S.sel.includes(S.f))S.sel.push(S.f);rows(S.f);render()});
+$('z-Dmm').value=S.Dmm;$('z-Dmm').addEventListener('input',e=>{const v=num(e.target.value);if(v>0){S.Dmm=v;drawPsd();save()}});
 $('z-lt').value=S.lt;$('z-tf').value=S.tf;$('z-td').value=String(S.td);
 $('z-lt').addEventListener('input',e=>{const v=num(e.target.value);if(v>0){S.lt=v;drawInt();save()}});
 $('z-tf').addEventListener('input',e=>{S.tf=+e.target.value;drawInt();save()});
@@ -94,18 +95,19 @@ function psf(){const W=comp(NP),mk=mask(NP),k=TAU/lnm();RE.fill(0);IM.fill(0);le
  let mx=0;for(let i=0;i<N*N;i++){const v=RE[i]*RE[i]+IM[i]*IM[i];RE[i]=v;if(v>mx)mx=v}PS={np,S:np?mx/(np*np):0}}
 function render(){
  stats();psf();polar3();
- drawMap();draw3();drawPsf();drawInt();
+ drawMap();draw3();drawPsf();drawInt();drawPsd();
  const l=lnm(),mar=Math.exp(-((TAU*G2.rtt/l)**2));
  const kf=[['PV',nmS(G2.pv),`${fv(G2.pv/l)} λ`],['RMS',nmS(G2.rms),`${fv(G2.rms/l)} λ · ${fv(TAU*G2.rms/l)} rad`],['RMS without tip-tilt',nmS(G2.rtt),`${fv(G2.rtt/l)} λ`],['Peak Strehl (PSF)',pc(PS.S),`at λ = ${S.lam} µm`],['Maréchal Strehl',pc(mar),'σ without tip-tilt'],['Modes included',String(S.sel.length),S.sel.length?S.sel.slice().sort((a,b)=>a-b).slice(0,6).map(j=>'Z'+j).join(' ')+(S.sel.length>6?' …':''):'none']];
  $('z-kf').innerHTML=kf.map((x,i)=>`<div class="${i===3?'hot':''}"><span>${x[0]}</span><b class="num">${x[1]}</b><span>${x[2]}</span></div>`).join('');
  focusCard();
+ $('z-mini').innerHTML=[['Peak Strehl',pc(PS.S),`at λ = ${S.lam} µm`],['RMS',nmS(G2.rms),`PV ${nmS(G2.pv)}`]].map((x,i)=>`<div class="${i===0?'hot':''}"><span>${x[0]}</span><b class="num">${x[1]}</b><span>${x[2]}</span></div>`).join('');
  const key=JSON.stringify([S.f,S.lam,S.eps,amax,S.sel.filter(j=>j!==S.f).map(j=>[j,S.amp[j]])]);if(key!==ckey){ckey=key;curve()}drawCurve();
  if(!playing)save()}
 function focusCard(){const o=M[S.f],a=S.amp[S.f]||0,l=lnm();
  $('z-ft').textContent=`Z${o.j} · ${o.name}`;if($('z-frm').dataset.j!=String(o.j)){$('z-frm').innerHTML=K(texOf(o,true),false);$('z-frm').dataset.j=o.j}
  $('z-fc').innerHTML=[['n, m',`${o.n}, ${o.m}${o.m?(o.c>0?' (cos)':' (sin)'):''}`],['Normalisation',`√${o.k} = ${o.N.toFixed(4)}`],['PV / RMS, full disc',o.j===1?'—':o.pv.toFixed(4)],['Coefficient',`${fv(a)} nm RMS · ${fv(a*o.pv)} nm PV`],['Phase',`${fv(a*TAU/l)} rad RMS · ${fv(a/l)} λ RMS`],['Surface in reflection',`${fv(a/2)} nm RMS · ${fv(a*o.pv/2)} nm PV`],['Included in the sum',S.sel.includes(o.j)?'yes':'no']].map(r=>`<tr><td>${r[0]}</td><td class="r num" style="white-space:normal">${r[1]}</td></tr>`).join('');
  const sl=$('z-sl'),A=toU(S.f,amax)||1;sl.min=-A;sl.max=A;sl.step=A/500;if(document.activeElement!==sl)sl.value=toU(S.f,a);
- $('z-sll').textContent=`Amplitude of Z${o.j} (${UL[S.unit]})`;$('z-slv').textContent=`${fv(toU(S.f,a))} ${UL[S.unit]}`}
+ $('z-sll').textContent=`Amplitude of Z${o.j} (${UL[S.unit]})`;$('z-cm').textContent=`Z${o.j} · ${o.name}`;$('z-slv').textContent=`${fv(toU(S.f,a))} ${UL[S.unit]}`}
 function curve(){const j=S.f,R=NP,mk=mask(R),B=comp(R,j,true),Z=zg(j,R),k=TAU/lnm(),tt=j===2||j===3,idx=[];for(let i=0;i<mk.length;i++)if(mk[i])idx.push(i);
  const pts=[],mar=[],K=61;for(let s=0;s<K;s++){const a=-amax+2*amax*s/(K-1);let cr=0,ci=0,sm=0,sq=0;for(const i of idx){const w=B[i]+(tt?0:a*Z[i]),ph=k*w;cr+=Math.cos(ph);ci+=Math.sin(ph);sm+=w;sq+=w*w}
   const n=idx.length||1,me=sm/n;pts.push([a,(cr*cr+ci*ci)/(n*n)]);mar.push([a,Math.exp(-(k*k)*Math.max(0,sq/n-me*me))])}CD={pts,mar}}
@@ -138,6 +140,22 @@ function drawPsf(){const c=$('z-psf');if(!c.clientWidth||!PS)return;const{w,h,dp
  for(let v=0;v<CR;v++)for(let u=0;u<CR;u++){const kx=(u-CR/2+N)%N,ky=(v-CR/2+N)%N,I=RE[ky*N+kx]/n2,t=S.log?(Math.log10(Math.max(I,1e-6))+4)/4:I,cl=hot(t),q=4*(v*CR+u);img.data[q]=cl[0];img.data[q+1]=cl[1];img.data[q+2]=cl[2];img.data[q+3]=255}
  ox.putImageData(img,0,0);const sz=Math.min(w,h);x.imageSmoothingEnabled=true;x.drawImage(o,(w-sz)/2,(h-sz)/2,sz,sz);
  x.fillStyle='#fff';x.font=`${13*dpr}px UIsym,KaTeX_Main,serif`;x.fillText(`S = ${pc(PS.S)}`,(w-sz)/2+10*dpr,(h-sz)/2+22*dpr)}
+const M_=M;const N2=256,R2E=new Float32Array(N2*N2),I2E=new Float32Array(N2*N2);
+function drawPsd(){const s=$('z-psd');if(!s.clientWidth||!G2)return;const N=128,M=N2,o=(M-N)/2,{W,mk,mean}=G2;R2E.fill(0);I2E.fill(0);let np=0;
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=j*N+i;if(!mk[q])continue;np++;R2E[(j+o)*M+i+o]=W[q]-mean}
+ const f=fft1;for(let r=o;r<o+N;r++)f(R2E,I2E,r*M,1);for(let c=0;c<M;c++)f(R2E,I2E,c,M);
+ const df=N/M,nb=M/2,sum=new Float64Array(nb+1),cnt=new Float64Array(nb+1);
+ for(let l=0;l<M;l++){const ky=l<=M/2?l:l-M;for(let k=0;k<M;k++){const kx=k<=M/2?k:k-M,b=Math.round(Math.hypot(kx,ky));if(b>nb)continue;sum[b]+=(R2E[l*M+k]**2+I2E[l*M+k]**2)/(Math.max(1,np)*M*M*df*df);cnt[b]++}}
+ const Dmm=S.Dmm>0?S.Dmm:100,pts=[];let v2=0;for(let b=1;b<=nb;b++){const P=cnt[b]?sum[b]/cnt[b]:0,fa=b*df;v2+=P*2*Math.PI*fa*df;if(P>0)pts.push([fa/Dmm,P*Dmm*Dmm])}
+ const W0=s.clientWidth,H0=s.clientHeight,m={l:62,r:14,t:14,b:38};if(!pts.length){s.innerHTML='';$('z-psdc').textContent='No aberration selected.';return}
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.log10(Math.min(...xs)),x1=Math.log10(Math.max(...xs)),ymx=Math.log10(Math.max(...ys)),y0=Math.max(ymx-10,Math.log10(Math.min(...ys))),y1=Math.ceil(ymx);
+ const X=v=>m.l+(Math.log10(v)-x0)/((x1-x0)||1)*(W0-m.l-m.r),Y=v=>m.t+(1-(Math.log10(Math.max(v,10**y0))-y0)/((y1-y0)||1))*(H0-m.t-m.b);
+ let h='';for(let e=Math.ceil(y0);e<=y1;e+=Math.max(1,Math.ceil((y1-y0)/6)))h+=`<line x1="${m.l}" x2="${W0-m.r}" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(10**e)+4}" text-anchor="end">1e${e}</text>`;
+ for(let e=Math.floor(x0);e<=Math.ceil(x1);e++)for(const mlt of[1,2,5]){const v=mlt*10**e;if(Math.log10(v)<x0-1e-9||Math.log10(v)>x1+1e-9)continue;h+=`<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H0-m.b}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${X(v)}" y="${H0-m.b+18}" text-anchor="middle">${+v.toPrecision(2)}</text>`}
+ h+=`<line x1="${m.l}" x2="${W0-m.r}" y1="${H0-m.b}" y2="${H0-m.b}" stroke="var(--ink)"/><text x="${W0-m.r}" y="${H0-4}" text-anchor="end">f (cycles/mm)</text><text x="${m.l}" y="${m.t-2}" text-anchor="start">nm²·mm²</text>`;
+ h+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="var(--acc)" stroke-width="2.2"/>`;
+ const sel=S.sel.filter(j=>S.amp[j]&&j>1);for(const j of sel){const fa=Math.max(1,M_[j].n)/2/Dmm;if(Math.log10(fa)<x0||Math.log10(fa)>x1)continue;h+=`<line x1="${X(fa)}" x2="${X(fa)}" y1="${m.t}" y2="${H0-m.b}" stroke="var(--blue)" stroke-width="1" stroke-dasharray="3 3"/><text class="lb" x="${X(fa)+4}" y="${m.t+14}">Z${j}</text>`}
+ s.innerHTML=h;$('z-psdc').textContent=`D = ${Dmm} mm: ${fv(df/Dmm)} to ${fv(nb*df/Dmm)} cycles/mm (${fv(df)} to ${nb*df} cycles per aperture). ∫ 2πf·PSD df gives σ = ${fv(Math.sqrt(v2))} nm, against RMS ${fv(G2.rms)} nm on the grid. Dashed lines: n/2 cycles per aperture for each selected mode.`}
 function drawInt(){const c=$('z-int');if(!c.clientWidth)return;const{w,h}=fit(c),x=c.getContext('2d'),R=256,W=comp(R),mk=mask(R),lt=(S.lt>0?S.lt:0.6328)*1000,al=S.td*Math.PI/180,ca=Math.cos(al),sa=Math.sin(al);
  let s=0,n=0,lo=Infinity,hi=-Infinity;for(let q=0;q<R*R;q++)if(mk[q]){s+=W[q];n++;lo=Math.min(lo,W[q]);hi=Math.max(hi,W[q])}const me=n?s/n:0;
  const o=document.createElement('canvas');o.width=o.height=R;const ox=o.getContext('2d'),img=ox.createImageData(R,R);
@@ -156,7 +174,7 @@ function step(t){if(!t0)t0=t;const u=Math.min(1,(t-t0)/3500);S.amp[S.f]=amax*u;r
 $('z-play').addEventListener('click',()=>{if(playing){stop();save();return}if(!S.sel.includes(S.f))S.sel.push(S.f);rows();t0=0;$('z-play').textContent='Stop';playing=requestAnimationFrame(step)});
 // boot
 colors();setAmax();rows();render();
-const ro=new ResizeObserver(()=>{drawMap();draw3();drawPsf();drawInt();drawCurve()});for(const id of['z-map','z-3d','z-psf','z-int','z-cur'])ro.observe($(id));
+const ro=new ResizeObserver(()=>{drawMap();draw3();drawPsf();drawInt();drawPsd();drawCurve()});for(const id of['z-map','z-3d','z-psf','z-int','z-psd','z-cur'])ro.observe($(id));
 const mo=new MutationObserver(()=>{colors();drawMap();draw3()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{colors();drawMap();draw3()});
 }

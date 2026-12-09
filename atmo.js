@@ -1,0 +1,112 @@
+{
+const $=id=>document.getElementById(id);
+const TAU=2*Math.PI,AS=Math.PI/648000;
+const INF=[[0,[0,0,4]],[0.13,[31,12,72]],[0.25,[85,15,109]],[0.38,[136,34,106]],[0.5,[186,54,85]],[0.63,[227,89,51]],[0.75,[249,140,10]],[0.88,[249,201,50]],[1,[252,255,164]]];
+const inf=t=>{t=Math.max(0,Math.min(1,t));for(let i=1;i<INF.length;i++)if(t<=INF[i][0]){const[a,ca]=INF[i-1],[b,cb]=INF[i],u=(t-a)/(b-a);return ca.map((v,k)=>v+(cb[k]-v)*u)}return INF[8][1]};
+const DIV=t=>{const P=[176,108,255],Y=[255,210,31],e=t<0?P:Y,q=Math.min(1,Math.abs(t));return[e[0]*q,e[1]*q,e[2]*q]};
+const fit=c=>{const dpr=Math.min(2,window.devicePixelRatio||1);c.width=Math.max(1,Math.round(c.clientWidth*dpr));c.height=Math.max(1,Math.round(c.clientHeight*dpr));return{w:c.width,h:c.height,dpr}};
+const FONT='UIsym,KaTeX_Main,serif';
+const num=s=>{const v=parseFloat(String(s).replace(',','.'));return isFinite(v)?v:NaN};
+const pc=v=>{const p=100*v;return p>=99.95?'100 %':p>=10?p.toFixed(1)+' %':p>=0.1?p.toFixed(2)+' %':p>0?'< 0.1 %':'0 %'};
+const p3=v=>v>=100?v.toFixed(0):v>=10?v.toFixed(1):v>=1?v.toFixed(2):v.toPrecision(3);
+const FC={};
+function getFFT(N){if(FC[N])return FC[N];const LG=Math.round(Math.log2(N)),rev=new Uint32Array(N),cs=new Float64Array(N/2),sn=new Float64Array(N/2);
+ for(let i=0;i<N;i++){let r=0;for(let b=0;b<LG;b++)r|=((i>>b)&1)<<(LG-1-b);rev[i]=r}for(let i=0;i<N/2;i++){cs[i]=Math.cos(-TAU*i/N);sn[i]=Math.sin(-TAU*i/N)}
+ return FC[N]=(re,im,o,st)=>{for(let i=0;i<N;i++){const j=rev[i];if(j>i){const a=o+i*st,b=o+j*st;let t=re[a];re[a]=re[b];re[b]=t;t=im[a];im[a]=im[b];im[b]=t}}
+  for(let sz=2;sz<=N;sz<<=1){const h=sz>>1,stp=N/sz;for(let i=0;i<N;i+=sz)for(let k=0;k<h;k++){const a=o+(i+k)*st,b=a+h*st,wr=cs[k*stp],wi=sn[k*stp],xr=re[b]*wr-im[b]*wi,xi=re[b]*wi+im[b]*wr;re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi}}}}
+// ================= Live turbulence =================
+const T={l:0.37,r0:15,v:10,L0:25,D:2,ts:3,tt:false};
+try{const s=JSON.parse(localStorage.getItem('optTurb1')||'null');if(s)Object.assign(T,s)}catch(e){}
+const saveT=()=>{try{localStorage.setItem('optTurb1',JSON.stringify(T))}catch(e){}};
+const TS=[1,0.5,0.25,0.1,0.05,0.02];
+const lam=()=>0.4*Math.pow(12.5,T.l);
+const r0l=()=>T.r0/100*Math.pow(lam()/0.5,1.2);
+const NP=64,SN=512,NF=256;
+let SCR=null,sx=0,playing=true;
+function seeded(s){return()=>(s=s*16807%2147483647)/2147483647}
+function gauss(r){let u=0,v=0;while(u===0)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v)}
+function makeScreen(){const dx=T.D/NP,df=1/(SN*dx),re=new Float64Array(SN*SN),im=new Float64Array(SN*SN),r=seeded(424242),f=getFFT(SN);
+ for(let l=0;l<SN;l++){const fy=(l<=SN/2?l:l-SN)*df;for(let k=0;k<SN;k++){const fx=(k<=SN/2?k:k-SN)*df,f2=fx*fx+fy*fy,a=(k===0&&l===0)?0:Math.sqrt(0.023*Math.pow(f2+1/(T.L0*T.L0),-11/6))*df;re[l*SN+k]=a*gauss(r);im[l*SN+k]=a*gauss(r)}}
+ for(let q=0;q<SN;q++)f(re,im,q*SN,1);for(let c=0;c<SN;c++)f(re,im,c,SN);
+ SCR=new Float32Array(SN*NP);for(let j=0;j<NP;j++)for(let i=0;i<SN;i++)SCR[j*SN+i]=re[j*SN+i];resetLE()}
+const RE=new Float64Array(NF*NF),IM=new Float64Array(NF*NF),LE=new Float64Array(NF*NF);let leN=0,hist=[];
+const PH=new Float32Array(NP*NP),MK=new Uint8Array(NP*NP);let npix=0;
+for(let j=0;j<NP;j++)for(let i=0;i<NP;i++){const x=(2*i+1)/NP-1,y=(2*j+1)/NP-1;if(x*x+y*y<=1){MK[j*NP+i]=1;npix++}}
+function resetLE(){LE.fill(0);leN=0;hist=[]}
+let SE=0,SL=0;
+function frame(dt){if(!SCR)return;const dx=T.D/NP;if(playing)sx=(sx+T.v*dt*TS[T.ts]/dx)%SN;
+ const amp=Math.pow(T.r0/100,-5/6)*(0.5/lam()),x0=Math.floor(sx),a=sx-x0;let sm=0,sxx=0,syy=0,sxv=0,syv=0;
+ for(let j=0;j<NP;j++)for(let i=0;i<NP;i++){const q=j*NP+i;if(!MK[q]){PH[q]=0;continue}const k0=(x0+i)%SN,k1=(k0+1)%SN,v=amp*((1-a)*SCR[j*SN+k0]+a*SCR[j*SN+k1]);PH[q]=v;sm+=v}
+ const me=sm/npix;for(let j=0;j<NP;j++)for(let i=0;i<NP;i++){const q=j*NP+i;if(!MK[q])continue;PH[q]-=me;const x=i-NP/2+0.5,y=j-NP/2+0.5;sxx+=x*x;syy+=y*y;sxv+=x*PH[q];syv+=y*PH[q]}
+ if(T.tt){const bx=sxv/sxx,by=syv/syy;for(let j=0;j<NP;j++)for(let i=0;i<NP;i++){const q=j*NP+i;if(MK[q])PH[q]-=bx*(i-NP/2+0.5)+by*(j-NP/2+0.5)}}
+ RE.fill(0);IM.fill(0);const o=(NF-NP)/2,f=getFFT(NF);for(let j=0;j<NP;j++)for(let i=0;i<NP;i++){const q=j*NP+i;if(!MK[q])continue;const d=(j+o)*NF+i+o;RE[d]=Math.cos(PH[q]);IM[d]=Math.sin(PH[q])}
+ for(let r=o;r<o+NP;r++)f(RE,IM,r*NF,1);for(let c=0;c<NF;c++)f(RE,IM,c,NF);
+ let mx=0;for(let k=0;k<NF*NF;k++){const v=RE[k]*RE[k]+IM[k]*IM[k];RE[k]=v;if(v>mx)mx=v}SE=mx/(npix*npix);
+ if(playing){for(let k=0;k<NF*NF;k++)LE[k]+=RE[k];leN++;hist.push(SE);if(hist.length>300)hist.shift()}
+ let ml=0;if(leN)for(let k=0;k<NF*NF;k++)if(LE[k]>ml)ml=LE[k];SL=leN?ml/leN/(npix*npix):0}
+function drawPsf(id,arr,norm){const c=$(id);if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),Dr=T.D/r0l(),half=Math.max(24,Math.min(128,Math.round(4*(1.6*Dr+3)))),C=2*half,o=document.createElement('canvas');o.width=o.height=C;const ox=o.getContext('2d'),img=ox.createImageData(C,C);
+ for(let v=0;v<C;v++)for(let u=0;u<C;u++){const kx=(u-half+NF)%NF,ky=(v-half+NF)%NF,I=arr[ky*NF+kx]/norm,t=(Math.log10(Math.max(I,1e-7))+5)/5,cl=inf(t),q=4*(v*C+u);img.data[q]=cl[0];img.data[q+1]=cl[1];img.data[q+2]=cl[2];img.data[q+3]=255}
+ ox.putImageData(img,0,0);x.imageSmoothingEnabled=true;x.drawImage(o,0,0,w,h);x.fillStyle='#fff';x.font=`${13*dpr}px ${FONT}`;x.fillText(`±${half/4} λ/D · log, 5 decades`,10*dpr,h-12*dpr)}
+function drawPhase(){const c=$('t-ph');if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),o=document.createElement('canvas');o.width=o.height=NP;const ox=o.getContext('2d'),img=ox.createImageData(NP,NP),Dr=T.D/r0l(),sg=Math.sqrt((T.tt?0.134:1.03)*Math.pow(Dr,5/3))||1;
+ for(let q=0;q<NP*NP;q++){if(!MK[q])continue;const cl=DIV(PH[q]/(2.5*sg));img.data[4*q]=cl[0];img.data[4*q+1]=cl[1];img.data[4*q+2]=cl[2];img.data[4*q+3]=255}
+ ox.putImageData(img,0,0);x.clearRect(0,0,w,h);x.imageSmoothingEnabled=true;x.drawImage(o,0,0,w,h);x.fillStyle='#fff';x.font=`${13*dpr}px ${FONT}`;x.fillText(`colour range ±${(2.5*sg).toFixed(1)} rad`,10*dpr,h-12*dpr)}
+const thLE=()=>{const Dr=T.D/r0l(),s2=(T.tt?0.134:1.03)*Math.pow(Dr,5/3),e=Math.exp(-s2);return e+(1-e)/(1+Dr*Dr)};
+function drawHist(){const s=$('t-hist'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:44,r:10,t:12,b:30},Y=v=>m.t+(1-(Math.log10(Math.max(v,1e-3))+3)/3)*(H-m.t-m.b),X=i=>m.l+i/299*(W-m.l-m.r);
+ let h='';for(const e of[0,-1,-2,-3])h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(10**e)+4}" text-anchor="end">${e===0?'100 %':e===-1?'10 %':e===-2?'1 %':'0.1 %'}</text>`;
+ h+=`<text x="${W-m.r}" y="${H-8}" text-anchor="end">last ${hist.length} frames</text>`;
+ if(hist.length>1)h+=`<path d="${hist.map((v,i)=>(i?'L':'M')+X(i+300-hist.length).toFixed(1)+','+Y(v).toFixed(1)).join('')}" fill="none" stroke="var(--acc)" stroke-width="1.6"/>`;
+ h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(SL)}" y2="${Y(SL)}" stroke="var(--ink)" stroke-width="2"/><line x1="${m.l}" x2="${W-m.r}" y1="${Y(thLE())}" y2="${Y(thLE())}" stroke="var(--blue)" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+ s.innerHTML=h}
+// side view
+let ED=null,sideW=0;
+function makeEddies(W,H){const r=seeded(97),n=42,rmin=0.018*W,rmax=W*(0.06+0.2*T.L0/100);ED=[];for(let k=0;k<n;k++){const u=r(),rad=rmin*Math.pow(rmax/rmin,Math.pow(u,1.7));ED.push({x:r()*W*1.3-0.15*W,y:H*(0.15+0.6*r()),r:rad,s:(r()<0.5?-1:1)*(0.5+0.5*r())*Math.pow(rad/rmax,1/3),sp:0.6+0.8*r()})}sideW=W}
+function drawSide(dt){const c=$('t-side');if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d');if(!ED||Math.abs(sideW-w)>2)makeEddies(w,h);
+ const pxm=w/20;if(playing)for(const e of ED){e.x+=T.v*e.sp*dt*TS[T.ts]*pxm;if(e.x-e.r>w*1.15)e.x=-0.15*w-e.r}
+ x.fillStyle='#0b0b0b';x.fillRect(0,0,w,h);
+ for(const e of ED){x.beginPath();x.arc(e.x,e.y,e.r,0,7);x.fillStyle='rgba(176,108,255,.10)';x.fill();x.lineWidth=1.6*dpr;x.strokeStyle='rgba(176,108,255,.85)';x.stroke()}
+ const g=0.14*Math.pow(15/T.r0,5/6),K=24,y0=0.035*h,y1=0.95*h,step=Math.max(2,Math.round(3*dpr));
+ for(let L=0;L<K;L++){const yl=y0+(y1-y0)*L/(K-1);x.beginPath();for(let px=0;px<=w;px+=step){let opd=0;for(const e of ED){const d=px-e.x;if(Math.abs(d)>=e.r)continue;const hc=Math.sqrt(e.r*e.r-d*d),top=e.y-hc,len=Math.min(Math.max(yl-top,0),2*hc);opd+=e.s*len}const yy=yl+g*opd;if(px===0)x.moveTo(px,yy);else x.lineTo(px,yy)}
+  const ends=L===0||L===K-1;x.lineWidth=(ends?2.4:1.1)*dpr;x.strokeStyle=ends?'#ffd21f':'rgba(220,220,214,.55)';x.stroke()}
+ x.fillStyle='#ffd21f';x.font=`${13*dpr}px ${FONT}`;x.fillText('incoming plane wave',10*dpr,y0-6*dpr>12*dpr?y0-6*dpr:y0+16*dpr);x.fillText('wavefront at the pupil',10*dpr,h-8*dpr)}
+function kf(){const l=lam(),r=r0l(),Dr=T.D/r,see=0.98*l*1e-6/r/AS,t0=T.v>0?0.314*r/T.v*1e3:Infinity;
+ $('t-kf').innerHTML=[['r₀ at λ',`${p3(r*100)} cm`,`λ = ${l.toFixed(2)} µm`],['D/r₀',p3(Dr),`≈ ${Math.round(Dr*Dr)} speckles`],['Seeing FWHM',`${p3(see)}″`,`${p3(0.98*Dr)} λ/D`],['τ₀ at λ',isFinite(t0)?`${p3(t0)} ms`:'∞','0.314 r₀ / v'],['Short-exposure Strehl',pc(SE),'this frame'],['Long-exposure Strehl',pc(SL),`${leN} frames · Kolmogorov ≈ ${pc(thLE())}`]]
+  .map((k,i)=>`<div class="${i===5?'hot':''}"><span>${k[0]}</span><b class="num">${k[1]}</b><span>${k[2]}</span></div>`).join('');
+ $('t-warn').textContent=(NP/Dr<3?`The pupil has ${(NP/Dr).toFixed(1)} pixels per r₀ (fewer than 3): phase under-sampled, results approximate. `:'')+`Screen 8D long, repeats every ${T.v>0?p3(8*T.D/T.v/TS[T.ts]):'∞'} s at this playback speed. Yellow: short exposure · white: long exposure · dashed purple: Kolmogorov estimate (L₀ = ∞, infinite average). A finite L₀ and the finite screen reduce the image motion, so the measured long-exposure Strehl is higher, especially without tip-tilt correction.`}
+let rgT=0;
+const lab=()=>{$('t-lv').textContent=`${lam().toFixed(2)} µm`;$('t-r0v').textContent=`${T.r0} cm`;$('t-vv').textContent=`${T.v} m/s`;$('t-L0v').textContent=`${T.L0} m`;$('t-Dv').textContent=`${T.D} m`;$('t-tsv').textContent=TS[T.ts]===1?'real time':`×${TS[T.ts]}`};
+for(const[id,k,regen,reset]of[['t-l','l',0,1],['t-r0','r0',0,1],['t-v','v',0,0],['t-L0','L0',1,1],['t-D','D',1,1],['t-ts','ts',0,0]]){$(id).value=T[k];$(id).addEventListener('input',e=>{T[k]=+e.target.value;lab();if(k==='L0'){ED=null}if(regen){clearTimeout(rgT);rgT=setTimeout(makeScreen,150)}else if(reset)resetLE();saveT()})}
+$('t-tt').checked=T.tt;$('t-tt').addEventListener('change',e=>{T.tt=e.target.checked;resetLE();saveT()});
+$('t-play').addEventListener('click',()=>{playing=!playing;$('t-play').textContent=playing?'Pause':'Play'});
+$('t-rst').addEventListener('click',resetLE);
+let vis=false,last=0;const io=new IntersectionObserver(es=>{vis=es.some(e=>e.isIntersecting)});io.observe($('t-side'));
+function loop(t){requestAnimationFrame(loop);const dt=last?Math.min(0.1,(t-last)/1000):0;last=t;if(!vis||$('v-strehl').hidden)return;frame(dt);drawSide(dt);drawPhase();drawPsf('t-se',RE,npix*npix);if(leN)drawPsf('t-le',LE,leN*npix*npix);drawHist();kf()}
+lab();makeScreen();requestAnimationFrame(loop);
+// ================= Error budget =================
+const EX=[{n:'Fitting',v:80,e:'fit'},{n:'Aliasing',v:45,e:'alias'},{n:'Servo lag (temporal)',v:60,e:'servo'},{n:'WFS noise',v:40},{n:'Anisoplanatism',v:50,e:'aniso'},{n:'NCPA',v:40},{n:'Telescope and calibration',v:50},{n:'Chromatic and differential refraction',v:20},{n:'Scintillation',v:10}];
+let BD={rows:EX.map(r=>({...r})),d:0.5,k:0.28,tau:2,th:1,j:2,l:2.2};
+try{const s=JSON.parse(localStorage.getItem('optBud2')||'null');if(s&&Array.isArray(s.rows))BD={...BD,...s}}catch(e){}
+const saveB=()=>{try{localStorage.setItem('optBud2',JSON.stringify(BD))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const atm=()=>{const g=id=>num($(id)?.value);const r0=(g('s-r0')||12.6)/100,z=(g('s-z')||0)*Math.PI/180,v=g('s-v')||10,hb=(g('s-h')||5)*1000,D=g('s-D')||39.3,rz=r0*Math.pow(Math.cos(z),0.6);return{rz,t0:0.314*rz/v,th0:0.314*Math.cos(z)*rz/hb,D}};
+const toNm=rad2=>Math.sqrt(Math.max(0,rad2))*500/TAU;
+function estimates(){const a=atm(),fitv=BD.k*Math.pow(BD.d/a.rz,5/3);return{fit:toNm(fitv),alias:toNm(fitv/3),servo:toNm(Math.pow(BD.tau*1e-3/a.t0,5/3)),aniso:toNm(Math.pow(BD.th*AS/a.th0,5/3))}}
+function rowsHTML(){const E=estimates();$('b-rows').innerHTML=BD.rows.map((r,i)=>`<tr><td><input class="n" data-i="${i}" value="${esc(r.n)}" aria-label="Term name"></td><td class="r"><input class="v" data-i="${i}" inputmode="decimal" value="${esc(r.v)}" aria-label="Value in nm RMS"></td><td class="r num">${r.e?p3(E[r.e])+' nm':'—'}</td><td class="r num" id="b-s${i}"></td><td><button type="button" class="x" data-i="${i}" aria-label="Remove term">×</button></td></tr>`).join('');calc()}
+function calc(){const E=estimates();BD.rows.forEach((r,i)=>{const c=$('b-rows').rows[i]?.cells[2];if(c)c.textContent=r.e?p3(E[r.e])+' nm':'—'});
+ const v2=BD.rows.reduce((s,r)=>s+(num(r.v)>0?num(r.v)**2:0),0),sig=Math.sqrt(v2),a=atm(),l=BD.l>0?BD.l:2.2,ld=l*1e-6/a.D/AS*1e3,jf=1/(1+Math.PI**2/2*(BD.j/ld)**2),sm=Math.exp(-((TAU*sig/(l*1000))**2));
+ BD.rows.forEach((r,i)=>{const e=$('b-s'+i);if(e)e.textContent=v2?(100*(num(r.v)>0?num(r.v)**2:0)/v2).toFixed(1)+' %':'—'});
+ $('b-sig').textContent=`${p3(sig)} nm RMS`;$('b-sig2').textContent=`${(sig/(l*1000)).toPrecision(3)} λ · ${(TAU*sig/(l*1000)).toPrecision(3)} rad at ${l} µm`;
+ $('b-kf').innerHTML=[['Maréchal Strehl',pc(sm),`at λ = ${l} µm`],['Jitter factor',pc(jf),`${BD.j} mas vs λ/D = ${p3(ld)} mas`],['Strehl incl. jitter',pc(sm*jf),'Maréchal × jitter'],['Largest term',BD.rows.length?esc(BD.rows.reduce((b,r)=>(num(r.v)||0)>(num(b.v)||0)?r:b).n):'—',v2?'share shown below':'']].map((k,i)=>`<div class="${i===2?'hot':''}"><span>${k[0]}</span><b class="num" style="${i===3?'font-size:18px;white-space:normal':''}">${k[1]}</b><span>${k[2]}</span></div>`).join('');
+ const srt=BD.rows.map(r=>({n:r.n,v:num(r.v)>0?num(r.v)**2:0})).sort((p,q)=>q.v-p.v);
+ $('b-sh').innerHTML=srt.map(r=>`<div class="shr"><span>${esc(r.n)}</span><span class="tr"><i style="width:${v2?100*r.v/v2:0}%"></i></span><span class="num" style="text-align:right">${v2?(100*r.v/v2).toFixed(0):0} %</span></div>`).join('');
+ const B=[['V',0.55],['R',0.64],['I',0.8],['J',1.25],['H',1.65],['K',2.2],['L',3.5],['M',4.8]];
+ $('b-tab').innerHTML=B.map(([b,x])=>{const s=Math.exp(-((TAU*sig/(x*1000))**2)),ldx=x*1e-6/a.D/AS*1e3,j=1/(1+Math.PI**2/2*(BD.j/ldx)**2);return `<tr><td>${b}</td><td class="r num">${x}</td><td class="r num">${pc(s)}</td><td class="r num">${pc(s*j)}</td></tr>`}).join('');saveB()}
+$('b-rows').addEventListener('input',e=>{const i=+e.target.dataset.i;if(!(i>=0))return;if(e.target.classList.contains('n'))BD.rows[i].n=e.target.value;else BD.rows[i].v=e.target.value;calc()});
+$('b-rows').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;BD.rows.splice(+b.dataset.i,1);rowsHTML()});
+$('b-add').addEventListener('click',()=>{BD.rows.push({n:'New term',v:0});rowsHTML()});
+$('b-est').addEventListener('click',()=>{const E=estimates();for(const r of BD.rows)if(r.e)r.v=+E[r.e].toFixed(1);rowsHTML()});
+$('b-rst').addEventListener('click',()=>{BD.rows=EX.map(r=>({...r}));rowsHTML()});
+for(const[id,k]of[['b-d','d'],['b-k','k'],['b-tau','tau'],['b-th','th'],['b-j','j'],['b-l','l']]){$(id).value=BD[k];$(id).addEventListener('input',e=>{const v=num(e.target.value);if(v>=0){BD[k]=v;calc()}})}
+for(const id of['s-r0','s-see','s-z','s-v','s-h','s-D'])$(id)?.addEventListener('input',()=>setTimeout(calc,0));
+rowsHTML();
+const ro=new ResizeObserver(()=>{ED=null});ro.observe($('t-side'));
+}
