@@ -461,7 +461,7 @@ td.r,th.r{text-align:right}
    <div><h3>Pupil phase (rad)</h3><div class="fig"><canvas id="t-ph" role="img" aria-label="Turbulent phase over the pupil"></canvas></div></div>
    <div><h3>Short-exposure PSF</h3><div class="fig"><canvas id="t-se" role="img" aria-label="Instantaneous speckle PSF"></canvas></div></div>
    <div><h3>Long-exposure PSF</h3><div class="fig"><canvas id="t-le" role="img" aria-label="Accumulated long-exposure PSF"></canvas></div></div>
-   <div><h3>Strehl over time</h3><div class="fig"><svg id="t-hist" class="sv" role="img" aria-label="Strehl ratio history"></svg></div></div>
+   <div><h3 style="display:flex;justify-content:space-between;align-items:center;gap:10px">Strehl over time<label class="chk" style="font-size:13px;font-weight:400"><input type="checkbox" id="t-hlog"> Log scale</label></h3><div class="fig"><svg id="t-hist" class="sv" role="img" aria-label="Strehl ratio history"></svg></div></div>
   </div>
  </div>
  <div class="kf" id="t-kf" style="margin-top:14px"></div>
@@ -1678,10 +1678,11 @@ function drawPhase(){const c=$('t-ph');if(!c.clientWidth)return;const{w,h,dpr}=f
 const thLE=()=>{const Dr=T.D/r0l(),s2=(T.tt?0.134:1.03)*Math.pow(Dr,5/3),e=Math.exp(-s2);return e+(1-e)/(1+Dr*Dr)};
 function drawHist(){const s=$('t-hist'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:46,r:10,t:44,b:32},th=thLE(),mS=leN?seSum/leN:0;
  let mn=Math.min(th,SL||1,mS||1);for(const v of hist)mn=Math.min(mn,v);for(const v of histC)mn=Math.min(mn,v);const lo=Math.max(-4,Math.min(-1,Math.floor(Math.log10(Math.max(mn,1e-4)))));
- const Y=v=>m.t+(1-(Math.log10(Math.max(v,10**lo))-lo)/(-lo))*(H-m.t-m.b),X=i=>m.l+i/299*(W-m.l-m.r);
- let h='';for(let e=0;e>=lo;e--){h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(10**e)+4}" text-anchor="end">${['100','10','1','0.1','0.01'][-e]} %</text>`;
+ const lg=T.hlog!==false,Y=v=>lg?m.t+(1-(Math.log10(Math.max(v,10**lo))-lo)/(-lo))*(H-m.t-m.b):m.t+(1-Math.max(0,Math.min(1,v)))*(H-m.t-m.b),X=i=>m.l+i/299*(W-m.l-m.r);
+ let h='';if(!lg)for(let k=0;k<=5;k++){const v=k/5;h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${k*20} %</text>`}
+ if(lg)for(let e=0;e>=lo;e--){h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(10**e)+4}" text-anchor="end">${['100','10','1','0.1','0.01'][-e]} %</text>`;
   if(e>lo)for(const f of[2,3,5])h+=`<line x1="${m.l-3}" x2="${m.l}" y1="${Y(f*10**(e-1))}" y2="${Y(f*10**(e-1))}" stroke="var(--mut)"/>`}
- h+=`<text x="${(m.l+W-m.r)/2}" y="${H-8}" text-anchor="middle">last ${hist.length} frames · Strehl on a log scale</text>`;
+ h+=`<text x="${(m.l+W-m.r)/2}" y="${H-8}" text-anchor="middle">last ${hist.length} frames · Strehl on a ${lg?'log':'linear'} scale</text>`;
  const path=(a,col,wd,dash,op)=>a.length>1?`<path d="${a.map((v,i)=>(i?'L':'M')+X(i+300-a.length).toFixed(1)+','+Y(v).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="${wd}" ${dash?`stroke-dasharray="${dash}"`:''} opacity="${op||1}"/>`:'';
  h+=path(histC,'#ff9e57',1.2,'',0.75)+path(hist,'var(--acc)',1.6);
  const hl=(v,col,wd,dash)=>v>0?`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${col}" stroke-width="${wd}" ${dash?`stroke-dasharray="${dash}"`:''}/>`:'';
@@ -1708,6 +1709,7 @@ let rgT=0;
 const lab=()=>{$('t-lv').textContent=`${lam().toFixed(2)} µm`;$('t-r0v').textContent=`${T.r0} cm`;$('t-vv').textContent=`${T.v} m/s`;$('t-L0v').textContent=`${T.L0} m`;$('t-Dv').textContent=`${T.D} m`;$('t-tsv').textContent=TS[T.ts]===1?'real time':`×${TS[T.ts]}`};
 for(const[id,k,regen,reset]of[['t-l','l',0,1],['t-r0','r0',0,1],['t-v','v',0,0],['t-L0','L0',1,1],['t-D','D',1,1],['t-ts','ts',0,0]]){$(id).value=T[k];$(id).addEventListener('input',e=>{T[k]=+e.target.value;lab();if(k==='L0'){ED=null}if(regen){clearTimeout(rgT);rgT=setTimeout(makeScreen,150)}else if(reset)resetLE();saveT()})}
 $('t-tt').checked=T.tt;$('t-tt').addEventListener('change',e=>{T.tt=e.target.checked;resetLE();saveT()});
+$('t-hlog').checked=T.hlog!==false;$('t-hlog').addEventListener('change',e=>{T.hlog=e.target.checked;saveT()});
 $('t-cog').checked=!!T.cog;$('t-cog').addEventListener('change',e=>{T.cog=e.target.checked;saveT()});
 $('t-play').addEventListener('click',()=>{playing=!playing;$('t-play').textContent=playing?'Pause':'Play'});
 $('t-rst').addEventListener('click',resetLE);
