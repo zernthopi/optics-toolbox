@@ -1,0 +1,104 @@
+{
+const $=id=>document.getElementById(id);
+const PI=Math.PI,TAU=2*PI;
+const DEF={N:17.75,lam:1,dz:1,c:15,norm:false,log:false};
+let P={...DEF};
+try{const s=JSON.parse(localStorage.getItem('optDef1')||'null');if(s)P={...DEF,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem('optDef1',JSON.stringify(P))}catch(e){}};
+const f3=v=>{const a=Math.abs(v);return a===0?'0':a>=100?v.toFixed(0):a>=10?v.toFixed(1):a>=1?v.toFixed(2):a>=0.01?v.toFixed(3):v.toExponential(2)};
+const len=mm=>Math.abs(mm)>=1?f3(mm)+' mm':f3(mm*1000)+' µm';
+const nm=mm=>{const v=mm*1e6;return Math.abs(v)>=1e4?f3(v/1000)+' µm':f3(v)+' nm'};
+const pc=v=>{const p=100*v;return p<0.1?'< 0.1 %':p>=99.95?'100 %':(p>=10?p.toFixed(1):p.toFixed(2))+' %'};
+const INF=[[0,[0,0,4]],[0.13,[31,12,72]],[0.25,[85,15,109]],[0.38,[136,34,106]],[0.5,[186,54,85]],[0.63,[227,89,51]],[0.75,[249,140,10]],[0.88,[249,201,50]],[1,[252,255,164]]];
+const inf=t=>{t=Math.max(0,Math.min(1,t));for(let i=1;i<INF.length;i++)if(t<=INF[i][0]){const[a,ca]=INF[i-1],[b,cb]=INF[i],u=(t-a)/(b-a);return ca.map((v,k)=>v+(cb[k]-v)*u)}return INF[8][1]};
+// Bessel J0 (Numerical Recipes rational approximations)
+const J0=x=>{const ax=Math.abs(x);if(ax<8){const y=x*x;return(57568490574+y*(-13362590354+y*(651619640.7+y*(-11214424.18+y*(77392.33017+y*-184.9052456)))))/(57568490411+y*(1029532985+y*(9494680.718+y*(59272.64853+y*(267.8532712+y)))))}
+ const z=8/ax,y=z*z,xx=ax-0.785398164,a1=1+y*(-0.1098628627e-2+y*(0.2734510407e-4+y*(-0.2073370639e-5+y*0.2093887211e-6))),a2=-0.1562499995e-1+y*(0.1430488765e-3+y*(-0.6911147651e-5+y*(0.7621095161e-6-y*0.934935152e-7)));return Math.sqrt(0.636619772/ax)*(Math.cos(xx)*a1-z*Math.sin(xx)*a2)};
+
+// ---------- optics ----------
+// pupil coordinate s = rho^2 in [0,1]; exact defocus phase k dz (1 - sqrt(1 - NA^2 s)); field U = int_0^1 J0(k NA r sqrt(s)) e^{-i phi} ds
+function geo(){const N=Math.max(0.6,P.N),NA=Math.min(0.999,1/(2*N)),lam=P.lam*1e-3,dz=Math.max(0,P.dz),c=Math.max(0,P.c)*1e-3,tu=NA/Math.sqrt(1-NA*NA);
+ let m1=0,m2=0;const K=400;for(let i=0;i<K;i++){const r=(i+0.5)/K,w=1-Math.sqrt(1-NA*NA*r*r),g=2*r/K;m1+=w*g;m2+=w*w*g}
+ const k=Math.sqrt(Math.max(0,m2-m1*m1)),kpv=1-Math.sqrt(1-NA*NA),sm=Math.sqrt(-Math.log(0.8))/TAU*lam;
+ return{N,NA,lam,dz,c,tu,k,kpv,dofR:lam/4/kpv,dofM:sm/k,dofG:c/(2*tu),sd:k*dz}}
+function onAxis(g,z,ns){let re=0,im=0;const kk=TAU/g.lam;for(let i=0;i<ns;i++){const s=(i+0.5)/ns,ph=kk*z*(1-Math.sqrt(1-g.NA*g.NA*s));re+=Math.cos(ph);im-=Math.sin(ph)}re/=ns;im/=ns;return re*re+im*im}
+function nsFor(g,zm,rm){const kk=TAU/g.lam;return Math.min(900,Math.max(48,Math.ceil(1.3*(kk*zm*g.kpv+kk*g.NA*rm))+48))}
+function profile(g,z,rs,ns){const kk=TAU/g.lam,cr=new Float64Array(ns),ci=new Float64Array(ns),sq=new Float64Array(ns);for(let i=0;i<ns;i++){const s=(i+0.5)/ns,ph=kk*z*(1-Math.sqrt(1-g.NA*g.NA*s));cr[i]=Math.cos(ph)/ns;ci[i]=-Math.sin(ph)/ns;sq[i]=Math.sqrt(s)}
+ return rs.map(r=>{const v=kk*g.NA*r;let a=0,b=0;for(let i=0;i<ns;i++){const j=J0(v*sq[i]);a+=j*cr[i];b+=j*ci[i]}return a*a+b*b})}
+
+// ---------- key figures ----------
+function figs(g){const S=Math.exp(-((TAU*g.sd/g.lam)**2)),Sx=onAxis(g,g.dz,nsFor(g,g.dz,0)),c2=2*g.lam*g.N,reg=g.c<c2;
+ const K=[['RMS WFE at Δz',nm(g.sd),`${f3(g.sd/g.lam)} λ · PV ${nm(g.kpv*g.dz)}`,1],['Strehl at Δz',pc(Sx),`Maréchal ${pc(S)}`],['Blur diameter at Δz',len(2*g.dz*g.tu),`geometric, Airy Ø ${len(2.44*g.lam*g.N)}`],
+  ['DoF, λ/4 PV',`± ${len(g.dofR)}`,`full ${len(2*g.dofR)} · paraxial ±2λN²`,reg?2:0],['DoF, Strehl 80 %',`± ${len(g.dofM)}`,`full ${len(2*g.dofM)}`],['DoF, blur c',`± ${len(g.dofG)}`,`full ${len(2*g.dofG)} · ±cN`,reg?0:2],
+  ['Blur at the λ/4 limit',len(2*g.dofR*g.tu),`c = 2λN; yours ${len(g.c)}`],['Regime',reg?'Diffraction':'Geometric',reg?'c < 2λN: the λ/4 value applies':'c > 2λN: the ±cN value applies']];
+ $('df-kf').innerHTML=K.map(x=>`<div class="${x[3]===1?'hot':x[3]===2?'go':''}"><span>${x[0]}</span><b class="num">${x[1]}</b><span>${x[2]}</span></div>`).join('')}
+
+// ---------- caustic map ----------
+let CAU=null;
+function ranges(g){let zm=Math.max(3*g.dofR,1.6*g.dofG,1e-6);if(g.dz<=4*zm)zm=Math.max(zm,1.15*g.dz);const rm=Math.max(1.1*zm*g.tu,3.2*g.lam*g.N,0.65*g.c);return{zm,rm}}
+function cauCalc(g){const{zm,rm}=ranges(g),nz=420,nr=110,ns=nsFor(g,zm,rm),kk=TAU/g.lam,sq=new Float64Array(ns),J=new Float64Array(nr*ns),Er=new Float64Array(ns),Ei=new Float64Array(ns),I=new Float32Array(nz*nr);
+ for(let i=0;i<ns;i++)sq[i]=Math.sqrt((i+0.5)/ns);
+ for(let j=0;j<nr;j++){const v=kk*g.NA*(j+0.5)/nr*rm;for(let i=0;i<ns;i++)J[j*ns+i]=J0(v*sq[i])}
+ for(let q=0;q<nz;q++){const z=-zm+(q+0.5)/nz*2*zm;for(let i=0;i<ns;i++){const ph=kk*z*(1-Math.sqrt(1-g.NA*g.NA*(i+0.5)/ns));Er[i]=Math.cos(ph);Ei[i]=-Math.sin(ph)}
+  for(let j=0;j<nr;j++){let a=0,b=0;const o=j*ns;for(let i=0;i<ns;i++){const jj=J[o+i];a+=jj*Er[i];b+=jj*Ei[i]}I[q*nr+j]=(a*a+b*b)/(ns*ns)}}
+ CAU={I,nz,nr,zm,rm}}
+const fit=c=>{const dpr=Math.min(2,window.devicePixelRatio||1);c.width=Math.max(1,Math.round(c.clientWidth*dpr));c.height=Math.max(1,Math.round(c.clientHeight*dpr));return{w:c.width,h:c.height,dpr}};
+const unit=mm=>mm>=2?['mm',1]:['µm',1000];
+function nice(span){const r=span/6,p=10**Math.floor(Math.log10(r)),m=r/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
+function cauDraw(g){const c=$('df-cau');if(!c.clientWidth||!CAU)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),{I,nz,nr,zm,rm}=CAU,m={l:58*dpr,r:14*dpr,t:14*dpr,b:34*dpr},W=w-m.l-m.r,H=h-m.t-m.b;
+ x.fillStyle='#000';x.fillRect(0,0,w,h);
+ const o=document.createElement('canvas');o.width=nz;o.height=2*nr;const ox=o.getContext('2d'),img=ox.createImageData(nz,2*nr);
+ const cm=new Float32Array(nz);for(let q=0;q<nz;q++){let mx=0;for(let j=0;j<nr;j++)mx=Math.max(mx,I[q*nr+j]);cm[q]=mx||1}
+ for(let q=0;q<nz;q++)for(let j=0;j<nr;j++){let v=I[q*nr+j];if(P.norm)v/=cm[q];const cl=inf(P.log?(Math.log10(Math.max(v,1e-4))+4)/4:Math.sqrt(v));for(const row of[nr-1-j,nr+j]){const p=4*(row*nz+q);img.data[p]=cl[0];img.data[p+1]=cl[1];img.data[p+2]=cl[2];img.data[p+3]=255}}
+ ox.putImageData(img,0,0);x.imageSmoothingEnabled=true;x.drawImage(o,m.l,m.t,W,H);
+ const X=z=>m.l+(z+zm)/(2*zm)*W,Y=r=>m.t+(1-(r+rm)/(2*rm))*H;
+ x.save();x.beginPath();x.rect(m.l,m.t,W,H);x.clip();x.lineWidth=1.5*dpr;
+ x.strokeStyle='rgba(255,255,255,.75)';x.setLineDash([6*dpr,5*dpr]);x.beginPath();x.moveTo(X(-zm),Y(zm*g.tu));x.lineTo(X(zm),Y(-zm*g.tu));x.moveTo(X(-zm),Y(-zm*g.tu));x.lineTo(X(zm),Y(zm*g.tu));x.stroke();
+ x.strokeStyle='#b06cff';x.setLineDash([]);x.lineWidth=2*dpr;x.strokeRect(X(-g.dofG),Y(g.c/2),X(g.dofG)-X(-g.dofG),Y(-g.c/2)-Y(g.c/2));
+ x.fillStyle='rgba(255,210,31,.13)';x.fillRect(X(-g.dofR),m.t,X(g.dofR)-X(-g.dofR),H);x.strokeStyle='#ffd21f';x.lineWidth=2*dpr;x.beginPath();for(const s of[-1,1]){x.moveTo(X(s*g.dofR),m.t);x.lineTo(X(s*g.dofR),m.t+H)}x.stroke();
+ if(g.dz<=zm){x.strokeStyle='#7fe0ff';x.lineWidth=2*dpr;x.beginPath();x.moveTo(X(g.dz),m.t);x.lineTo(X(g.dz),m.t+H);x.stroke()}
+ x.restore();
+ const[zu,zf]=unit(zm),[ru,rf]=unit(rm);x.fillStyle='#ccc';x.font=`${12*dpr}px UIsym,KaTeX_Main,serif`;x.textAlign='center';
+ const sz=nice(2*zm*zf);for(let t=-Math.floor(zm*zf/sz)*sz;t<=zm*zf+1e-9;t+=sz)x.fillText(`${+t.toPrecision(4)}`,X(t/zf),h-m.b+16*dpr);x.fillText(`defocus z (${zu})`,m.l+W/2,h-4*dpr);
+ x.textAlign='right';const sr=nice(2*rm*rf);for(let t=-Math.floor(rm*rf/sr)*sr;t<=rm*rf+1e-9;t+=sr)x.fillText(`${+t.toPrecision(4)}`,m.l-6*dpr,Y(t/rf)+4*dpr);
+ x.save();x.translate(14*dpr,m.t+H/2);x.rotate(-PI/2);x.textAlign='center';x.fillText(`radius (${ru})`,0,0);x.restore();
+ x.textAlign='left';x.fillStyle='#ffd21f';x.fillText(`λ/4: ±${len(g.dofR)}`,Math.min(X(g.dofR)+6*dpr,w-110*dpr),m.t+16*dpr);{const t=`c = ${len(g.c)}: ±${len(g.dofG)}`,tx=Math.min(X(g.dofG)+6*dpr,w-160*dpr),ty=Math.max(m.t+34*dpr,Y(g.c/2)-8*dpr),tw=x.measureText(t).width;x.fillStyle='rgba(0,0,0,.65)';x.fillRect(tx-3*dpr,ty-13*dpr,tw+6*dpr,17*dpr);x.fillStyle='#c79bff';x.fillText(t,tx,ty)}
+ x.fillStyle='#7fe0ff';if(g.dz<=zm)x.fillText(`Δz ${len(g.dz)}`,Math.min(X(g.dz)+6*dpr,w-90*dpr),m.t+H-8*dpr);else{x.textAlign='right';x.fillText(`Δz = ${len(g.dz)} is off the map →`,m.l+W-6*dpr,m.t+H-8*dpr)}
+ $('df-cap').textContent=`F/${P.N}, λ = ${P.lam} µm, sin u = 1/2N. Radius stretched ×${f3((2*zm)/(2*rm)*(H/W))} relative to z. ${P.norm?'Each plane normalised to its own peak.':'Intensity normalised to the in-focus peak.'}`}
+
+// ---------- Strehl vs defocus ----------
+function strDraw(g){const s=$('df-str'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const{zm}=ranges(g),m={l:46,r:14,t:30,b:36},[zu,zf]=unit(zm),X=z=>m.l+(z+zm)/(2*zm)*(W-m.l-m.r),Y=v=>m.t+(1-v)*(H-m.t-m.b),ns=nsFor(g,zm,0);
+ let h='';for(const v of[0,0.2,0.4,0.6,0.8,1])h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="${v===0.8?'0':'2 4'}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v*100}%</text>`;
+ const sz=nice(2*zm*zf);for(let t=-Math.floor(zm*zf/sz)*sz;t<=zm*zf+1e-9;t+=sz)h+=`<text x="${X(t/zf)}" y="${H-m.b+16}" text-anchor="middle">${+t.toPrecision(4)}</text>`;h+=`<text x="${(m.l+W-m.r)/2}" y="${H-4}" text-anchor="middle">defocus z (${zu})</text>`;
+ h+=`<rect x="${X(-g.dofR)}" y="${m.t}" width="${X(g.dofR)-X(-g.dofR)}" height="${H-m.t-m.b}" fill="rgba(255,210,31,.10)"/>`;
+ for(const sg of[-1,1])h+=`<line x1="${X(sg*g.dofG)}" x2="${X(sg*g.dofG)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--blue)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+ let a='',b='';for(let i=0;i<=300;i++){const z=-zm+2*zm*i/300;a+=(i?'L':'M')+X(z).toFixed(1)+','+Y(onAxis(g,z,ns)).toFixed(1);b+=(i?'L':'M')+X(z).toFixed(1)+','+Y(Math.exp(-((TAU*g.k*Math.abs(z)/g.lam)**2))).toFixed(1)}
+ h+=`<path d="${b}" fill="none" stroke="var(--mut)" stroke-width="1.8" stroke-dasharray="6 4"/><path d="${a}" fill="none" stroke="var(--acc)" stroke-width="2.6"/>`;
+ if(g.dz>zm)h+=`<text class="lb" x="${W-m.r}" y="${Y(0.5)}" text-anchor="end" style="fill:#7fe0ff">Δz ${len(g.dz)} off the plot: ${pc(onAxis(g,g.dz,nsFor(g,g.dz,0)))}</text>`;
+ if(g.dz<=zm){const v=onAxis(g,g.dz,ns);h+=`<circle cx="${X(g.dz)}" cy="${Y(v)}" r="5" fill="#7fe0ff"/><text class="lb" x="${X(g.dz)+8}" y="${Y(v)-8}" style="fill:#7fe0ff">${pc(v)}</text>`}
+ h+=`<text class="lb" x="${W-m.r}" y="14" text-anchor="end"><tspan style="fill:var(--acc)">exact</tspan> · <tspan style="fill:var(--mut)">Maréchal</tspan> · <tspan style="fill:var(--acc)">band: λ/4</tspan> · <tspan style="fill:var(--blue)">dashes: ±cN</tspan></text>`;
+ s.innerHTML=h}
+
+// ---------- radial profiles ----------
+function proDraw(g){const s=$('df-pro'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const rm=Math.max(3*1.22*g.lam*g.N,0.75*g.c,Math.min(1.15*g.dz*g.tu,2*Math.max(3*1.22*g.lam*g.N,0.75*g.c))),m={l:46,r:14,t:30,b:36},[ru,rf]=unit(rm),X=r=>m.l+r/rm*(W-m.l-m.r),Y=v=>m.t+(1-v)*(H-m.t-m.b);
+ const cases=[[0,'in focus','#fff'],[g.dofR,'λ/4 limit','var(--acc)']];if(g.dz>0&&Math.abs(g.dz-g.dofR)>0.02*g.dofR)cases.push([g.dz,'your Δz','#7fe0ff']);
+ const nr=220,rs=Array.from({length:nr},(_,i)=>i/(nr-1)*rm);
+ let h='';for(const v of[0,0.25,0.5,0.75,1])h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ const sr=nice(rm*rf);for(let t=0;t<=rm*rf+1e-9;t+=sr)h+=`<text x="${X(t/rf)}" y="${H-m.b+16}" text-anchor="middle">${+t.toPrecision(4)}</text>`;h+=`<text x="${(m.l+W-m.r)/2}" y="${H-4}" text-anchor="middle">radius (${ru})</text>`;
+ h+=`<line x1="${X(g.c/2)}" x2="${X(g.c/2)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--blue)" stroke-width="1.8"/><text class="lb" x="${X(g.c/2)+5}" y="${m.t+14}" style="fill:var(--blue)">c/2</text>`;
+ h+=`<line x1="${X(1.22*g.lam*g.N)}" x2="${X(1.22*g.lam*g.N)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--mut)" stroke-dasharray="3 4"/><text class="lb" x="${X(1.22*g.lam*g.N)+5}" y="${m.t+30}" style="fill:var(--mut)">Airy 1.22λN</text>`;
+ let lg='';for(const[z,lab,col]of cases){const I=profile(g,z,rs,nsFor(g,z,rm));h+=`<path d="${rs.map((r,i)=>(i?'L':'M')+X(r).toFixed(1)+','+Y(Math.min(1,I[i])).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="2.2"/>`;lg+=`<tspan style="fill:${col}">${lab} (${len(z)})</tspan>  `}
+ h+=`<text class="lb" x="${W-m.r}" y="14" text-anchor="end">${lg}</text>`;s.innerHTML=h}
+
+// ---------- controls ----------
+const pairs=[['N','df-FR','df-FN'],['lam','df-LR','df-LN'],['dz','df-ZR','df-ZN'],['c','df-CR','df-CN']];
+function sync(){for(const[k,r,n]of pairs){$(r).value=P[k];$(n).value=P[k]}$('df-norm').checked=P.norm;$('df-log').checked=P.log}
+let pend=0,heavy=false;
+function upd(full){save();const g=geo();figs(g);if(full)heavy=true;if(!pend)pend=requestAnimationFrame(()=>{pend=0;const g=geo();if(heavy){cauCalc(g);heavy=false}cauDraw(g);strDraw(g);proDraw(g)})}
+for(const[k,r,n]of pairs)for(const id of[r,n])$(id).addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!isFinite(v)||v<0||((k==='N'||k==='lam')&&v<=0))return;P[k]=v;$(id===r?n:r).value=v;upd(k!=='c'||true)});
+$('df-norm').addEventListener('change',e=>{P.norm=e.target.checked;upd(false)});
+$('df-log').addEventListener('change',e=>{P.log=e.target.checked;upd(false)});
+$('df-rst').addEventListener('click',()=>{P={...DEF};sync();upd(true)});
+sync();upd(true);
+const ro=new ResizeObserver(()=>upd(false));for(const id of['df-cau','df-str','df-pro'])ro.observe($(id));
+}

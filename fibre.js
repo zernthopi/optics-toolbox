@@ -33,8 +33,8 @@ function eeCurve(tin,fwhm,eps){eps=eps||0;const s=fwhm/2.3548,a=eps*tin,tmax=tin
 const atEE=(c,e)=>{const{T,E}=c;for(let i=1;i<E.length;i++)if(E[i]>=e){const u=(e-E[i-1])/((E[i]-E[i-1])||1);return T[i-1]+u*(T[i]-T[i-1])}return T[T.length-1]};
 const eeAt=(c,t)=>{const{T,E}=c;if(t>=T[T.length-1])return 1;if(t<=0)return 0;const h=T[1]-T[0],i=Math.min(T.length-1,Math.max(1,Math.ceil(t/h)));const u=(t-T[i-1])/h;return E[i-1]+u*(E[i]-E[i-1])};
 // ---------- state ----------
-let P={kern:'2d',conv:'sin',qF:3,qe:0,qw:1.48,D:39.3,Ft:17.75,lam:1,see:0.6,d:200,NA:0.22,F:3,frd:2,L:50,fc:300,eeT:95,ni:'spot',np:'elt',tilt:0,rs:0,br:4,er:false,iee:95,iF:3};
-try{let s=JSON.parse(localStorage.getItem('optFib2')||'null');if(!s){s=JSON.parse(localStorage.getItem('optFib1')||'null');if(s)delete s.kern}if(s)P={...P,...s}}catch(e){}
+let P={kern:'2d',conv:'sin',qF:3,qe:0,qw:1.48,D:38.5,Ft:17.75,lam:1,see:0.6,d:200,NA:0.22,F:3,frd:2,L:50,fc:300,eeT:95,ni:'spot',np:'elt',tilt:0,rs:0,br:4,er:false,iee:95,iF:3};
+try{let s=JSON.parse(localStorage.getItem('optFib2')||'null');if(!s){s=JSON.parse(localStorage.getItem('optFib1')||'null');if(s)delete s.kern}if(s)P={...P,...s};if(P.D===39.3)P.D=38.5}catch(e){}
 const save=()=>{try{localStorage.setItem('optFib2',JSON.stringify(P))}catch(e){}};
 const IN=[['fb-D','D'],['fb-Ft','Ft'],['fb-lam','lam'],['fb-see','see'],['fb-d','d'],['fb-NA','NA'],['fb-F','F'],['fb-frd','frd'],['fb-L','L'],['fb-fc','fc'],['fb-eeT','eeT']];
 for(const[id,k]of IN){$(id).value=P[k];$(id).addEventListener('input',e=>{const v=num(e.target.value);if(!(v>=0)||(k!=='frd'&&k!=='rs'&&v===0))return;if(k==='eeT'||k==='iee'){if(v>=100||v<=0)return}if(k==='NA'&&v>=1)return;P[k]=v;if(['F','NA','see','d','D'].includes(k)){regen()}if(k==='frd'){$('fb-frd2').value=Math.min(6,P.frd);$('fb-frd2v').textContent=`${P.frd}°`}upd();save()})}

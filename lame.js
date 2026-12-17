@@ -1,5 +1,6 @@
 {
 const GLASS={
+ s3001:{name:'Suprasil 3001',c:[0.473115591,0.631038719,0.906404498,0.012995717,0.0041280922,98.7685322],r:[0.2,3.5]},
  bk7:{name:'N-BK7',c:[1.03961212,0.231792344,1.01046945,0.00600069867,0.0200179144,103.560653],r:[0.3,2.5]},
  sio2:{name:'Fused silica',c:[0.6961663,0.4079426,0.8974794,0.0684043**2,0.1162414**2,9.896161**2],r:[0.21,3.7]},
  caf2:{name:'CaF₂',c:[0.5675888,0.4710914,3.8484723,0.050263605**2,0.1003909**2,34.649040**2],r:[0.23,9.7]},
@@ -54,27 +55,27 @@ const INF=[[0,[0,0,4]],[0.13,[31,12,72]],[0.25,[85,15,109]],[0.38,[136,34,106]],
 const inf=t=>{t=Math.max(0,Math.min(1,t));for(let i=1;i<INF.length;i++)if(t<=INF[i][0]){const[a,ca]=INF[i-1],[b,cb]=INF[i],u=(t-a)/(b-a);return ca.map((v,k)=>v+(cb[k]-v)*u)}return INF[8][1]};
 const pc=v=>{const p=100*v;return p>=99.95?'100 %':p>=10?p.toFixed(1)+' %':p>=0.1?p.toFixed(2)+' %':p>0?'< 0.1 %':'0 %'};
 const $=id=>document.getElementById(id);
-const DEF={t:10,mat:'bk7',n:1.5168,th:10,fn:17.75,lam:1,l1:0.9,l2:1.1,d:100,exag:true,dz:1,cb:15};
+const DEF={t:10,mat:'s3001',n:1.4504,th:15,fn:17.75,lam:1,l1:0.9,l2:1.1,d:100,exag:true,log:false};
 const PRE=[
- ['BK7 plate 10 mm, 10°, F/17.75',{t:10,mat:'bk7',th:10,fn:17.75,lam:1,l1:0.9,l2:1.1,d:100}],
- ['ELT silica window 30 mm, F/17.75',{t:30,mat:'sio2',th:0,fn:17.75,lam:1.65,l1:1.45,l2:1.85,d:300}],
+ ['Suprasil 3001 plate 10 mm, 15°, F/17.75',{t:10,mat:'s3001',th:15,fn:17.75,lam:1,l1:0.9,l2:1.1,d:100}],
+ ['ELT silica window 80 mm, F/17.75',{t:80,mat:'sio2',th:0,fn:17.75,lam:1.65,l1:1.45,l2:1.85,d:300}],
  ['45° dichroic, F/17.75',{t:10,mat:'sio2',th:45,fn:17.75,lam:1,l1:0.8,l2:1.2,d:150}],
  ['CaF₂ cryostat window, F/4',{t:8,mat:'caf2',th:3,fn:4,lam:2.2,l1:1.95,l2:2.45,d:40}],
  ['Fast beam N-SF11, F/2',{t:20,mat:'sf11',th:15,fn:2,lam:0.633,l1:0.55,l2:0.75,d:60}]
 ];
 let S={...DEF};
-try{const s=JSON.parse(localStorage.getItem('plateAb1')||'null');if(s)S={...DEF,...s}}catch(e){}
-const save=()=>{try{localStorage.setItem('plateAb1',JSON.stringify(S))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('plateAb2')||'null');if(s)S={...DEF,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem('plateAb2',JSON.stringify(S))}catch(e){}};
 const pairs=[['t','tR','tN'],['n','nR','nN'],['th','thR','thN'],['fn','fnR','fnN'],['lam','lamR','lamN'],['d','dR','dN']];
 $('presets').innerHTML=PRE.map((p,i)=>`<button type="button" data-p="${i}">${p[0]}</button>`).join('');
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S={...S,...PRE[+b.dataset.p][1]};sync();update()});
 const nOf=()=>S.mat==='man'?S.n:nGlass(S.mat,S.lam);
-function sync(){if(S.mat!=='man')S.n=+nOf().toFixed(5);for(const[k,r,nb]of pairs){$(r).value=S[k];$(nb).value=S[k]}$('mat').value=S.mat;$('l1').value=S.l1;$('l2').value=S.l2;$('exag').checked=S.exag;$('dzN').value=S.dz;$('cbN').value=S.cb}
+function sync(){if(S.mat!=='man')S.n=+nOf().toFixed(5);for(const[k,r,nb]of pairs){$(r).value=S[k];$(nb).value=S[k]}$('mat').value=S.mat;$('l1').value=S.l1;$('l2').value=S.l2;$('exag').checked=S.exag}
 for(const[k,r,nb]of pairs){for(const id of[r,nb])$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isFinite(v))return;S[k]=v;if(k==='n')S.mat='man';$(id===r?nb:r).value=v;if(k==='lam'&&S.mat!=='man'){S.n=+nOf().toFixed(5);$('nR').value=S.n;$('nN').value=S.n}$('mat').value=S.mat;update()})}
 $('mat').addEventListener('change',e=>{S.mat=e.target.value;sync();update()});
 for(const id of['l1','l2'])$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>0){S[id]=v;update()}});
-for(const[id,k]of[['dzN','dz'],['cbN','cb']])$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>=0){S[k]=v;update()}});
 $('exag').addEventListener('change',e=>{S.exag=e.target.checked;update()});
+$('plog').checked=!!S.log;$('plog').addEventListener('change',e=>{S.log=e.target.checked;save();drawPsfP()});
 $('reset').addEventListener('click',()=>{S={...DEF};sync();update()});
 $('ctl').addEventListener('submit',e=>e.preventDefault());
 
@@ -102,10 +103,6 @@ function update(){
  if(S.d-p.t/(2*cT)-foot/2*Math.abs(sT/cT)<=0)w.push('The focus falls inside or in front of the plate: increase d.');
  if(sig>0.25)w.push('WFE > λ/4: the Maréchal approximation is no longer reliable.');
  $('warn').textContent=w.join(' ');
- {const N=p.N,NA=Math.min(0.999,1/(2*N)),dz=Math.max(0,+S.dz||0),cb=Math.max(0,+S.cb||0)*1e-3;let m1=0,m2=0;const K=400;for(let i=0;i<K;i++){const r=(i+0.5)/K,w=1-Math.sqrt(1-NA*NA*r*r),g=2*r/K;m1+=w*g;m2+=w*w*g}
-  const k=Math.sqrt(Math.max(0,m2-m1*m1)),kpv=1-Math.sqrt(1-NA*NA),sd=k*dz,sl=sd/lam,sd0=dz/(16*Math.sqrt(3)*N*N),sm=Math.sqrt(-Math.log(0.8))/(2*Math.PI)*lam;
-  const dofR=lam/4/kpv,dofM=sm/k,dofG=cb*N,pm=v=>'± '+lenS(v);
-  $('dkf').innerHTML=[['RMS WFE at Δz',nmS(sd),`${f3(sl)} λ`+(Math.abs(sd0/sd-1)>0.005?` · paraxial ${nmS(sd0)}`:''),1],['Strehl at Δz',pc(Math.exp(-((2*Math.PI*sl)**2))),`PV ${nmS(kpv*dz)}`],['DoF, λ/4 PV',pm(dofR),`full ${lenS(2*dofR)}`],['DoF, Strehl 80 %',pm(dofM),`full ${lenS(2*dofM)}`],['DoF, geometric',pm(dofG),`full ${lenS(2*dofG)}`]].map(x=>`<div class="${x[3]?'hot':''}"><span>${x[0]}</span><b class="num">${x[1]}</b><span>${x[2]}</span></div>`).join('')}
  // Zernike bars
  const z=R.z.map(v=>v*1e6),mx=Math.max(1e-12,...z.slice(4,22).map(Math.abs));
  const grp=(f)=>Math.sqrt(z.reduce((s,v,i)=>{const q=noll(i+1);return s+(i>=4&&f(q.n,q.m)?v*v:0)},0));
@@ -133,7 +130,7 @@ function update(){
  Tgt={t:p.t,th:p.th,d:S.d,n:p.n,Nd:S.exag?Math.min(p.N,4):p.N};
  if(!Disp||matchMedia('(prefers-reduced-motion: reduce)').matches)Disp={...Tgt};
  if(!anim)anim=requestAnimationFrame(tick);
- drawMap();drawSpot();
+ drawMap();drawSpot();drawPsfP();
 }
 function tick(){anim=0;let moving=false;for(const k in Tgt){const d=Tgt[k]-Disp[k];if(Math.abs(d)>1e-4*Math.max(1,Math.abs(Tgt[k]))){Disp[k]+=d*0.2;moving=true}else Disp[k]=Tgt[k]}drawLay();if(moving)anim=requestAnimationFrame(tick)}
 
@@ -184,6 +181,32 @@ function drawMap(){
  $('cbar').style.background='linear-gradient(90deg,#000004,#1f0c48,#550f6d,#88226a,#ba3655,#e35933,#f98c0a,#f9c932,#fcffa4)';
  $('cbl').innerHTML=`<span>${nmS(isFinite(lo)?lo:0)}</span><span>PV ${nmS(isFinite(hi)?hi-lo:0)} · RMS ${nmS(R.rms)}</span><span>${nmS(isFinite(hi)?hi:0)}</span>`;
 }
+// ---- PSF by FFT of the pupil field at best focus ----
+function fft1(re,im,o,st,n){for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){const a=o+i*st,c=o+j*st;let t=re[a];re[a]=re[c];re[c]=t;t=im[a];im[a]=im[c];im[c]=t}}
+ for(let L=2;L<=n;L<<=1){const h=L>>1,ang=-2*Math.PI/L,wr=Math.cos(ang),wi=Math.sin(ang);for(let s=0;s<n;s+=L){let cr=1,ci=0;for(let k=0;k<h;k++){const a=o+(s+k)*st,b=o+(s+k+h)*st,xr=re[b]*cr-im[b]*ci,xi=re[b]*ci+im[b]*cr;re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+let PSFc=null;
+function psfCalc(){const{t,n,th,N}=R.p,NA=R.NA,rr=th*Math.PI/180,sT=Math.sin(rr),cT=Math.cos(rr),a=R.a,lam=S.lam*1e-3;
+ // pupil samples M across, FFT size Nf; PSF pixel = (M/Nf) lambda F
+ const sl=R.spotRms*1e3/(S.lam*N),M=sl>6?256:sl>3?128:64,Nf=M*4,re=new Float64Array(Nf*Nf),im=new Float64Array(Nf*Nf),o=(Nf-M)/2;let np=0;
+ for(let j=0;j<M;j++)for(let i=0;i<M;i++){const px=(i+0.5)/M*2-1,py=1-(j+0.5)/M*2;if(px*px+py*py>1)continue;const kx=NA*px,ky=NA*py,kz=Math.sqrt(1-kx*kx-ky*ky),u=(1-kz)/(NA*NA/2),w=plateW(t,n,sT,cT,kx,ky,kz)-R.W0-a[0]-a[1]*px-a[2]*py-a[3]*u,ph=2*Math.PI*w/lam,q=(j+o)*Nf+i+o;re[q]=Math.cos(ph);im[q]=Math.sin(ph);np++}
+ for(let j=0;j<Nf;j++)fft1(re,im,j*Nf,1,Nf);for(let i=0;i<Nf;i++)fft1(re,im,i,Nf,Nf);
+ const I=new Float64Array(Nf*Nf);let mx=0,sx=0,sy=0,st=0;for(let j=0;j<Nf;j++)for(let i=0;i<Nf;i++){const q=((j+Nf/2)%Nf)*Nf+(i+Nf/2)%Nf,v=re[q]*re[q]+im[q]*im[q];I[j*Nf+i]=v;if(v>mx)mx=v;sx+=v*i;sy+=v*j;st+=v}
+ PSFc={I,Nf,M,px:M/Nf*S.lam*N,S:mx/(np*np),cx:sx/st,cy:sy/st}}
+function drawPsfP(){const c=$('ppsf');if(!R||!c.clientWidth)return;const lfx=S.lam*R.p.N,slx=R.spotRms*1e3/lfx;
+ if(slx>12){const{w,h,dpr}=fitCanvas(c),x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#ccc';x.font=`${14*dpr}px ${getComputedStyle(document.body).fontFamily}`;x.textAlign='center';
+  for(const[k,t]of['Geometric regime','RMS spot = '+f3(slx)+' λF: the PSF is the spot diagram,','far wider than the diffraction pattern.','Strehl ≈ 0.'].entries())x.fillText(t,w/2,h/2+(k-1.5)*22*dpr);
+  $('pCap').textContent=`At best focus, λ = ${S.lam} µm. Aberrations are many waves, so diffraction no longer shapes the image.`;PSFX.draw(c,{off:true});return}
+ psfCalc();const{w,h,dpr}=fitCanvas(c),x=c.getContext('2d'),{I,Nf,px}=PSFc,lf=S.lam*R.p.N;
+ const half=Math.min(Nf/2*px*0.98,Math.max(4*lf,3*R.spotRms*1e3)),nd=200,o=document.createElement('canvas');o.width=o.height=nd;const ox=o.getContext('2d'),img=ox.createImageData(nd,nd);let mx=0;for(let k=0;k<I.length;k++)if(I[k]>mx)mx=I[k];
+ const smp=(xm,ym)=>{const fi=PSFc.cx+xm/px,fj=PSFc.cy+ym/px,i0=Math.floor(fi),j0=Math.floor(fj);if(i0<0||j0<0||i0>=Nf-1||j0>=Nf-1)return 0;const u=fi-i0,t=fj-j0;return((I[j0*Nf+i0]*(1-u)+I[j0*Nf+i0+1]*u)*(1-t)+(I[(j0+1)*Nf+i0]*(1-u)+I[(j0+1)*Nf+i0+1]*u)*t)/mx};
+ const lg=S.log;for(let j=0;j<nd;j++)for(let i=0;i<nd;i++){const xm=-half+(i+0.5)/nd*2*half,ym=-half+(j+0.5)/nd*2*half;let v=smp(xm,ym);const cl=inf(lg?(Math.log10(Math.max(v,1e-4))+4)/4:Math.sqrt(v)),q=4*(j*nd+i);img.data[q]=cl[0];img.data[q+1]=cl[1];img.data[q+2]=cl[2];img.data[q+3]=255}
+ ox.putImageData(img,0,0);x.imageSmoothingEnabled=true;const S0=Math.min(w,h);x.fillStyle='#000';x.fillRect(0,0,w,h);x.drawImage(o,(w-S0)/2,(h-S0)/2,S0,S0);
+ let pk=0,pi=0;for(let k=0;k<I.length;k++)if(I[k]>pk){pk=I[k];pi=k}const pkx=((pi%Nf)-PSFc.cx)*px,pky=-(Math.floor(pi/Nf)-PSFc.cy)*px;
+ PSFX.draw(c,{f:(u,v)=>smp(u,-v),half,unit:'µm',through:'through the peak',log:lg,dec:4,cx:Math.abs(pkx)<half?pkx:0,cy:Math.abs(pky)<half?pky:0,rect:[(w-S0)/2,(h-S0)/2,S0,S0],dpr,ctx:x});
+ const sc=S0/(2*half),cx=w/2,cy=h/2;x.strokeStyle='rgba(255,255,255,.55)';x.setLineDash([4*dpr,4*dpr]);x.lineWidth=1*dpr;x.beginPath();x.arc(cx,cy,1.22*lf*sc,0,7);x.stroke();x.setLineDash([]);
+ const bar=[1,2,5,10,20,50,100,200,500,1000].find(b=>b*sc>S0/6)||1000;x.fillStyle='#fff';x.fillRect(12*dpr,h-18*dpr,bar*sc,3*dpr);x.font=`${12*dpr}px UIsym,KaTeX_Main,serif`;x.fillText(`${bar} µm`,12*dpr,h-24*dpr);
+ x.fillStyle='#ffd21f';x.fillText(`Strehl ${pc(PSFc.S)} (FFT)`,10*dpr,18*dpr);
+ const lam=S.lam*1e-3,mar=Math.exp(-((2*Math.PI*R.rms/lam)**2));$('pCap').textContent=`At best focus, λ = ${S.lam} µm. Dashed circle: Airy radius ${f3(1.22*lf)} µm. Peak ratio Strehl ${pc(PSFc.S)}, Maréchal ${pc(mar)}. Centred on the PSF centroid.`}
 function drawSpot(){
  const c=$('spot');if(!R||!c.clientWidth)return;const{w,h,dpr}=fitCanvas(c),x=c.getContext('2d');x.clearRect(0,0,w,h);
  const airy=1.22*S.lam*R.p.N*1e-3,mr=Math.max(airy,...R.spot.map(v=>Math.hypot(v[0],v[1]))),sc=(Math.min(w,h)/2-28*dpr)/mr,cx=w/2,cy=h/2-8*dpr;
@@ -198,7 +221,7 @@ function drawSpot(){
 $('copy').addEventListener('click',async()=>{if(!R)return;const p=R.p,lam=S.lam*1e-3,txt=[`Plate t=${p.t} mm, n=${p.n.toFixed(5)} (${S.mat==='man'?'manual':GLASS[S.mat].name}), θ=${p.th}°, F/${p.N}, λ=${S.lam} µm`,`RMS WFE at best focus: ${nmS(R.rms)} (${f3(R.rms/lam)} λ), Strehl ${pc(Math.exp(-((2*Math.PI*R.rms/lam)**2)))}`,`Δz = ${lenS(R.dz)}, Δy = ${lenS(R.dy)}, WFE without refocusing ${nmS(R.rmsNoFoc)}`,`Z6 astig ${nmS(R.z[5])}, Z7 coma ${nmS(R.z[6])}, Z11 spherical ${nmS(R.z[10])}`].join('\n');
  const b=$('copy');try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch(e){b.textContent='Copy refused'}setTimeout(()=>b.textContent='Copy results',1600)});
 const redraw=()=>{colors();drawLay();drawMap();drawSpot()};
-const ro=new ResizeObserver(()=>{drawLay();drawMap();drawSpot()});ro.observe(svg);ro.observe($('wmap'));ro.observe($('spot'));
+const ro=new ResizeObserver(()=>{drawLay();drawMap();drawSpot();drawPsfP()});ro.observe(svg);ro.observe($('wmap'));ro.observe($('spot'));ro.observe($('ppsf'));
 const mo=new MutationObserver(redraw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
 colors();sync();update();

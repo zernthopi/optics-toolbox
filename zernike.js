@@ -66,6 +66,7 @@ $('z-lam').addEventListener('input',e=>{const v=num(e.target.value);if(v>0){S.la
 $('z-unit').addEventListener('change',e=>{S.unit=e.target.value;rows();render()});
 $('z-eps').addEventListener('input',e=>{const v=num(e.target.value);if(v>=0&&v<0.95){S.eps=v;render()}});
 $('z-log').addEventListener('change',e=>{S.log=e.target.checked;drawPsf()});
+$('z-cog').checked=!!S.cog;$('z-cog').addEventListener('change',e=>{S.cog=e.target.checked;save();drawPsf()});
 $('z-ex').addEventListener('click',()=>{stop();S.sel=[...EX.sel];S.amp={...EX.amp};focusJ(EX.f);rows();render()});
 $('z-clr').addEventListener('click',()=>{stop();S.sel=[];rows();render()});
 $('z-solo').addEventListener('click',()=>{stop();S.sel=[S.f];if(!S.amp[S.f])S.amp[S.f]=+(0.05*lnm()).toFixed(1);rows();render()});
@@ -139,7 +140,19 @@ function draw3(){const c=$('z-3d');if(!c.clientWidth||!G3)return;const{w,h}=fit(
 function drawPsf(){const c=$('z-psf');if(!c.clientWidth||!PS)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),CR=96,o=document.createElement('canvas');o.width=o.height=CR;const ox=o.getContext('2d'),img=ox.createImageData(CR,CR),n2=PS.np*PS.np||1;
  for(let v=0;v<CR;v++)for(let u=0;u<CR;u++){const kx=(u-CR/2+N)%N,ky=(v-CR/2+N)%N,I=RE[ky*N+kx]/n2,t=S.log?(Math.log10(Math.max(I,1e-6))+4)/4:I,cl=hot(t),q=4*(v*CR+u);img.data[q]=cl[0];img.data[q+1]=cl[1];img.data[q+2]=cl[2];img.data[q+3]=255}
  ox.putImageData(img,0,0);const sz=Math.min(w,h);x.imageSmoothingEnabled=true;x.drawImage(o,(w-sz)/2,(h-sz)/2,sz,sz);
- x.fillStyle='#fff';x.font=`${13*dpr}px UIsym,KaTeX_Main,serif`;x.fillText(`S = ${pc(PS.S)}`,(w-sz)/2+10*dpr,(h-sz)/2+22*dpr)}
+ {const at=(a,b)=>RE[((b%N)+N)%N*N+((a%N)+N)%N]/n2,smp=(u,v)=>{const fx=u*4,fy=-v*4,i0=Math.floor(fx),j0=Math.floor(fy),a=fx-i0,b=fy-j0;return(at(i0,j0)*(1-a)+at(i0+1,j0)*a)*(1-b)+(at(i0,j0+1)*(1-a)+at(i0+1,j0+1)*a)*b};
+  let pk=-1,pu=0,pv=0;for(let v=-CR/2;v<CR/2;v++)for(let u=-CR/2;u<CR/2;u++){const t=at(u,v);if(t>pk){pk=t;pu=u/4;pv=-v/4}}
+  PSFX.draw(c,{f:smp,half:CR/8,unit:'λ/D',through:'through the peak',log:S.log,dec:4,cx:pu,cy:pv,rect:[(w-sz)/2,(h-sz)/2,sz,sz],dpr,ctx:x,note:'1 = unaberrated peak'})}
+ x.fillStyle='#fff';x.font=`${13*dpr}px UIsym,KaTeX_Main,serif`;x.fillText(`S = ${pc(PS.S)}`,(w-sz)/2+10*dpr,(h-sz)/2+22*dpr);
+ const cap=$('z-psfc'),base='Field ±12 λ/D, sampled at λ/4D, normalised to the unaberrated peak.';
+ if(!S.cog){cap.textContent=base;return}
+ let st=0,sx=0,sy=0,pk=-1,px=0,py=0;for(let ky=0;ky<N;ky++){const yy=ky<N/2?ky:ky-N;for(let kx=0;kx<N;kx++){const v=RE[ky*N+kx],xx=kx<N/2?kx:kx-N;st+=v;sx+=v*xx;sy+=v*yy;if(v>pk){pk=v;px=xx;py=yy}}}
+ const cx=sx/st/4,cy=sy/st/4,pxd=px/4,pyd=py/4,sc=sz/(CR/4),X0=(w-sz)/2+sz/2,Y0=(h-sz)/2+sz/2,P2=(a,b)=>[X0+a*sc,Y0+b*sc];
+ x.lineWidth=1.2*dpr;x.strokeStyle='rgba(255,255,255,.45)';x.setLineDash([4*dpr,4*dpr]);x.beginPath();x.moveTo(X0-sz/2,Y0);x.lineTo(X0+sz/2,Y0);x.moveTo(X0,Y0-sz/2);x.lineTo(X0,Y0+sz/2);x.stroke();x.setLineDash([]);
+ const[gx,gy]=P2(cx,cy),r=9*dpr;x.strokeStyle='#7fe0ff';x.lineWidth=2*dpr;x.beginPath();x.arc(gx,gy,r,0,7);x.moveTo(gx-1.8*r,gy);x.lineTo(gx+1.8*r,gy);x.moveTo(gx,gy-1.8*r);x.lineTo(gx,gy+1.8*r);x.stroke();
+ const[qx,qy]=P2(pxd,pyd);x.strokeStyle='#ffd21f';x.beginPath();x.rect(qx-5*dpr,qy-5*dpr,10*dpr,10*dpr);x.stroke();
+ x.fillStyle='#7fe0ff';x.fillText(`COG (${cx.toFixed(2)}, ${(-cy).toFixed(2)}) λ/D`,(w-sz)/2+10*dpr,(h+sz)/2-30*dpr);x.fillStyle='#ffd21f';x.fillText(`peak (${pxd.toFixed(2)}, ${(-pyd).toFixed(2)}) λ/D`,(w-sz)/2+10*dpr,(h+sz)/2-12*dpr);
+ cap.textContent=`${base} Cyan cross: centre of gravity, ${Math.hypot(cx,cy).toFixed(3)} λ/D from the axis (set by the mean wavefront slope, i.e. G-tilt). Yellow square: brightest sample. x right, y up.`}
 const M_=M;const N2=256,R2E=new Float32Array(N2*N2),I2E=new Float32Array(N2*N2);
 function drawPsd(){const s=$('z-psd');if(!s.clientWidth||!G2)return;const N=128,M=N2,o=(M-N)/2,{W,mk,mean}=G2;R2E.fill(0);I2E.fill(0);let np=0;
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=j*N+i;if(!mk[q])continue;np++;R2E[(j+o)*M+i+o]=W[q]-mean}

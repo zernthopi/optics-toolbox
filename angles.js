@@ -1,8 +1,8 @@
 {
 const $=id=>document.getElementById(id);
 const PI=Math.PI,AS=PI/648000;
-let A=AS,last='as',T={D:39.3,F:17.75,L:1.65,P:15},Om=(PI/10800)**2,lastS='am2',G={pos:'c',log:false};
-try{const s=JSON.parse(localStorage.getItem('optAng1')||'null');if(s){if(isFinite(s.A))A=s.A;if(s.T)T={...T,...s.T};if(isFinite(s.Om))Om=s.Om;if(s.G)G={...G,...s.G}}}catch(e){}
+let A=AS,last='as',T={D:38.5,F:17.75,L:1.65,P:15},Om=(PI/10800)**2,lastS='am2',G={pos:'c',log:false};
+try{const s=JSON.parse(localStorage.getItem('optAng1')||'null');if(s){if(isFinite(s.A))A=s.A;if(s.T)T={...T,...s.T};if(T.D===39.3)T.D=38.5;if(isFinite(s.Om))Om=s.Om;if(s.G)G={...G,...s.G}}}catch(e){}
 const save=()=>{try{localStorage.setItem('optAng1',JSON.stringify({A,T,Om,G}))}catch(e){}};
 const fl=()=>T.F*T.D;
 const num=s=>{const v=parseFloat(String(s).replace(',','.').replace(/\s/g,''));return isFinite(v)?v:NaN};
@@ -40,7 +40,7 @@ for(const u of U)$('a-u-'+u[0]).addEventListener('input',e=>{const s=e.target.va
 for(const u of U)$('a-u-'+u[0]).addEventListener('blur',()=>rows());
 function big(){$('a-big').textContent=sexa(A*180/PI,'°','′','″',3);$('a-big2').textContent=`${fmt(A)} rad · ${fmt(A/AS)}″ · ${fmt(T.F*T.D*Math.tan(A)*1e3)} mm in the focal plane`}
 const TP=[['D','a-D'],['F','a-F'],['L','a-L'],['P','a-P']];
-for(const[k,id]of TP){$(id).value=T[k];$(id).addEventListener('input',e=>{const v=num(e.target.value);if(v>0){T[k]=v;tel();rows();big();samp();save()}})}
+for(const[k,id]of TP){$(id).value=T[k];$(id).addEventListener('input',e=>{const v=num(e.target.value);if(v>0){T[k]=v;tel();rows();big();stale();save()}});$(id).addEventListener('keydown',e=>{if(e.key==='Enter')runS()})}
 function tel(){const f=fl(),ps=1/(f*1e3)/AS,ld=T.L*1e-6/T.D/AS*1e3,Q=T.L*T.F/T.P;
  const k=[['Focal length f = F/# · D',`${p4(f)} m`,''],['Plate scale',`${p4(1/ps)} mm/″`,`${p4(ps)} ″/mm`],['Pixel scale',`${p4(ps*T.P)} mas/px`,`${T.P} µm pixel`],['λ/D',`${p4(ld)} mas`,`at λ = ${T.L} µm`],['Diffraction FWHM',`${p4(1.029*ld)} mas`,`1.029 λ/D · ${p4(1.029*T.L*T.F)} µm`],['Sampling',`${p4(Q)} px per λ/D`,`Nyquist: p ≤ λF/2 = ${p4(T.L*T.F/2)} µm`]];
  $('a-kf').innerHTML=k.map(x=>`<div><span>${x[0]}</span><b class="num">${x[1]}</b><span>${x[2]}</span></div>`).join('')}
@@ -66,8 +66,11 @@ $('a-pos').value=G.pos;$('a-log').checked=G.log;
 $('a-pos').addEventListener('change',e=>{G.pos=e.target.value;samp();save()});
 $('a-log').addEventListener('change',e=>{G.log=e.target.checked;samp();save()});
 const stretch=I=>G.log?(Math.log10(Math.max(I,1e-4))+3)/3:Math.sqrt(I);
-function geom(){const lf=T.L*T.F,p=T.P,k=Math.max(2,Math.ceil(Math.max(2.8*lf,3*p)/p)),Hd=(k+0.5)*p,ox=G.pos==='c'?0:p/2,oy=G.pos==='k'?p/2:0;return{lf,p,k,Hd,ox,oy}}
-function samp(){drawPsf();drawDet();drawProf();drawMtf()}
+function geom(){const lf=T.L*T.F,p=T.P,k=Math.min(60,Math.max(2,Math.ceil(Math.max(2.8*lf,3*p)/p))),Hd=(k+0.5)*p,ox=G.pos==='c'?0:p/2,oy=G.pos==='k'?p/2:0;return{lf,p,k,Hd,ox,oy}}
+let TS={...T};
+function stale(){const d=TS.D!==T.D||TS.F!==T.F||TS.L!==T.L||TS.P!==T.P,b=$('a-run');b.classList.toggle('go',d);b.textContent=d?'Recompute sampling':'Sampling up to date';$('a-stale').hidden=!d}
+function runS(){TS={...T};samp();stale()}
+function samp(){const keep=T;T=TS;try{drawPsf();drawDet();drawProf();drawMtf()}finally{T=keep}}
 function drawPsf(){const c=$('a-psf');if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),{lf,p,k,Hd,ox,oy}=geom(),R=300,o=document.createElement('canvas');o.width=o.height=R;const ox2=o.getContext('2d'),img=ox2.createImageData(R,R);
  for(let j=0;j<R;j++){const v=Hd-(j+0.5)/R*2*Hd;for(let i=0;i<R;i++){const u=-Hd+(i+0.5)/R*2*Hd,I=airy(PI*Math.hypot(u-ox,v-oy)/lf),cl=hot(stretch(I)),q=4*(j*R+i);img.data[q]=cl[0];img.data[q+1]=cl[1];img.data[q+2]=cl[2];img.data[q+3]=255}}
  ox2.putImageData(img,0,0);x.imageSmoothingEnabled=true;x.drawImage(o,0,0,w,h);
@@ -75,18 +78,22 @@ function drawPsf(){const c=$('a-psf');if(!c.clientWidth)return;const{w,h,dpr}=fi
  for(let i=-k;i<=k+1;i++){const e=(i-0.5)*p;x.moveTo(X(e),0);x.lineTo(X(e),h);x.moveTo(0,Y(e));x.lineTo(w,Y(e))}x.stroke();
  x.setLineDash([6*dpr,5*dpr]);x.lineWidth=2*dpr;x.strokeStyle='#ffd21f';x.beginPath();x.arc(X(ox),Y(oy),0.5145*lf*sx,0,7);x.stroke();
  x.strokeStyle='#ffffff';x.beginPath();x.arc(X(ox),Y(oy),1.2197*lf*sx,0,7);x.stroke();x.setLineDash([]);
- x.fillStyle='#fff';x.font=`${13*dpr}px UIsym,KaTeX_Main,serif`;x.fillText(`pixel ${p4(p)} µm · λF = ${p4(lf)} µm`,10*dpr,h-12*dpr)}
+ PSFX.draw(c,{f:(u,v)=>airy(PI*Math.hypot(u*lf-ox,v*lf-oy)/lf),half:Hd/lf,unit:'λ/D',through:'through the PSF centre',log:G.log,dec:3,cx:ox/lf,cy:oy/lf,rect:[0,0,w,h],dpr,ctx:x,note:'1 = peak'});
+ const lds=T.L*1e-6/T.D/AS;x.fillStyle='#fff';x.font=`${13*dpr}px UIsym,KaTeX_Main,serif`;x.fillText(`pixel ${p4(p)} µm = ${p4(p/lf)} λ/D = ${p4(lds*p/lf)}″`,10*dpr,h-30*dpr);x.fillText(`λ/D = ${p4(lds)}″ = ${p4(lf)} µm`,10*dpr,h-12*dpr);
+ x.fillStyle='#ffd21f';x.fillText(`FWHM ${p4(1.029*lds)}″`,10*dpr,20*dpr);x.fillStyle='#fff';x.fillText(`1st dark ring ${p4(1.2197*lds)}″`,10*dpr,38*dpr)}
 let DET=null;
-function drawDet(){const{lf,p,k,Hd,ox,oy}=geom(),n=2*k+1,S=12,vals=new Float64Array(n*n);let mx=0,mi=0;
+function drawDet(){const{lf,p,k,Hd,ox,oy}=geom(),n=2*k+1,S=Math.max(2,Math.min(12,Math.floor(Math.sqrt(3e5)/n))),vals=new Float64Array(n*n);let mx=0,mi=0;
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const cx=(i-k)*p,cy=(k-j)*p;let s=0;for(let b=0;b<S;b++)for(let a=0;a<S;a++){const u=cx+((a+0.5)/S-0.5)*p,v=cy+((b+0.5)/S-0.5)*p;s+=airy(PI*Math.hypot(u-ox,v-oy)/lf)}s*=(p/S)**2;vals[j*n+i]=s;if(s>mx){mx=s;mi=j*n+i}}
  const tot=4*lf*lf/PI,centre=vals[k*n+k];DET={peak:mx/tot,ctr:centre/tot};
  const c=$('a-det');if(c.clientWidth){const{w,h,dpr}=fit(c),x=c.getContext('2d'),sx=w/(2*Hd);x.fillStyle='#000';x.fillRect(0,0,w,h);
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const cl=hot(stretch(vals[j*n+i]/mx));x.fillStyle=`rgb(${cl[0]|0},${cl[1]|0},${cl[2]|0})`;const x0=((i-k-0.5)*p+Hd)*sx,y0=(Hd-(k-j+0.5)*p)*sx;x.fillRect(x0,y0,p*sx+0.5,p*sx+0.5)}
   x.strokeStyle='rgba(0,0,0,.9)';x.lineWidth=1*dpr;x.beginPath();for(let i=-k;i<=k+1;i++){const e=((i-0.5)*p+Hd)*sx;x.moveTo(e,0);x.lineTo(e,h);x.moveTo(0,e);x.lineTo(w,e)}x.stroke();
+  const bi=mi%n,bj=Math.floor(mi/n),pv=(u,v)=>{const i=Math.round(u*lf/p)+k,j=k-Math.round(v*lf/p);return i<0||j<0||i>=n||j>=n?0:vals[j*n+i]/mx};
+  PSFX.draw(c,{f:pv,half:Hd/lf,unit:'λ/D',through:'through the brightest pixel',log:G.log,dec:3,cx:(bi-k)*p/lf,cy:(k-bj)*p/lf,rect:[0,0,w,h],dpr,ctx:x,note:'1 = brightest pixel'});
   x.fillStyle='#fff';x.font=`${13*dpr}px UIsym,KaTeX_Main,serif`;x.fillText(`brightest pixel: ${(100*DET.peak).toFixed(1)} % of the energy`,10*dpr,h-12*dpr)}
  const Q=lf/p;$('a-scap').textContent=`λ = ${T.L} µm, F/${T.F}, p = ${T.P} µm, taken from the telescope card. λF = ${p4(lf)} µm.`;
  const ok=Q>=2-1e-9;
- $('a-skf').innerHTML=[['Sampling Q = λF/p',p4(Q),'2 = Nyquist'],['FWHM',`${p4(1.029*Q)} px`,`${p4(1.029*lf)} µm`],['First dark ring radius',`${p4(1.2197*Q)} px`,`${p4(1.2197*lf)} µm`],['Energy in brightest pixel',`${(100*DET.peak).toFixed(1)} %`,G.pos==='c'?'PSF centred':'PSF off-centre'],['Verdict',ok?'Nyquist sampled':`Under-sampled ×${p4(2/Q)}`,ok?`p ≤ λF/2 = ${p4(lf/2)} µm`:`needs p ≤ ${p4(lf/2)} µm`]]
+ const lds=T.L*1e-6/T.D/AS;$('a-skf').innerHTML=[['Sampling Q = λF/p',p4(Q),'2 = Nyquist'],['Pixel on the sky',`${p4(lds/Q)}″`,`${p4(1/Q)} λ/D · ${p4(p)} µm`],['λ/D on the sky',`${p4(lds)}″`,`${p4(Q)} px · ${p4(lf)} µm`],['FWHM',`${p4(1.029*lds)}″`,`1.029 λ/D · ${p4(1.029*Q)} px · ${p4(1.029*lf)} µm`],['First dark ring radius',`${p4(1.2197*lds)}″`,`1.22 λ/D · ${p4(1.2197*Q)} px · ${p4(1.2197*lf)} µm`],['Field shown',`± ${p4(lds*Hd/lf)}″`,`± ${p4(Hd/lf)} λ/D · ± ${k+0.5} px`],['Energy in brightest pixel',`${(100*DET.peak).toFixed(1)} %`,G.pos==='c'?'PSF centred':'PSF off-centre'],['Verdict',ok?'Nyquist':`Under ×${p4(2/Q)}`,ok?`sampled, p ≤ λF/2 = ${p4(lf/2)} µm`:`under-sampled, needs p ≤ ${p4(lf/2)} µm`]]
   .map((x,i)=>`<div class="${i===4&&!ok?'hot':''}"><span>${x[0]}</span><b class="num"${i===4?' style="font-size:clamp(18px,1.8vw,24px);white-space:normal"':''}>${x[1]}</b><span>${x[2]}</span></div>`).join('')}
 function axesSvg(W,H,m,X,Y,xt,xl,yt,xlab){let s='';for(const t of yt)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${t}</text>`;
  xt.forEach((t,i)=>{if(W<520&&i%2)return;s+=`<text x="${X(t)}" y="${H-m.b+18}" text-anchor="middle">${xl(t)}</text>`});
@@ -107,6 +114,6 @@ function drawMtf(){const s=$('a-mtf'),W=s.clientWidth,H=s.clientHeight;if(!W)ret
  let a='',b='',c='';for(let i=0;i<=300;i++){const v=nm*i/300;a+=(i?'L':'M')+X(v).toFixed(1)+','+Y(Mo(v)).toFixed(1);b+=(i?'L':'M')+X(v).toFixed(1)+','+Y(Mp(v)).toFixed(1);c+=(i?'L':'M')+X(v).toFixed(1)+','+Y(Mo(v)*Mp(v)).toFixed(1)}
  h+=`<path d="${b}" fill="none" stroke="var(--blue)" stroke-width="1.8" stroke-dasharray="7 5"/><path d="${a}" fill="none" stroke="var(--ink)" stroke-width="1.8"/><path d="${c}" fill="none" stroke="var(--acc)" stroke-width="2.6"/>`;
  const ms=Mo(nn)*Mp(nn);h+=`<circle cx="${X(nn)}" cy="${Y(ms)}" r="5" fill="var(--acc)"/><text class="lb" x="${X(nn)+8}" y="${Y(ms)-8}">system ${ms.toFixed(2)} at Nyquist</text>`;s.innerHTML=h}
-tel();rows();big();sol();samp();
+tel();rows();big();sol();samp();stale();$('a-run').addEventListener('click',runS);
 const ro=new ResizeObserver(()=>samp());for(const id of['a-psf','a-det','a-prof','a-mtf'])ro.observe($(id));
 }

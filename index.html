@@ -25,8 +25,8 @@ h1,h2,h3,.brand{font-family:var(--ft);font-weight:600;letter-spacing:-.01em;line
 input,select,textarea{font-family:var(--fs)!important;font-variant-numeric:tabular-nums}
 h2{font-size:20px;margin:0 0 6px}
 h3{font-size:15px!important}
-.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(18px,3vw,36px) max(2.4vw,14px)}
+.wrap{max-width:1720px;margin:0 auto}
 .pan{background:var(--pan);border:0;border-radius:8px}
 .fig{position:relative;min-height:300px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -55,21 +55,31 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .katex{font-size:1.04em}
 .texd{display:block;overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:6px 0;position:relative}
 .tex{position:relative}
+.psfx{display:grid;grid-template-columns:minmax(0,1fr) 82px;grid-template-rows:auto 70px;gap:4px;margin-top:8px}
+.psfx>.fig{grid-column:1;grid-row:1;margin:0!important}
+.psfx-y{grid-column:2;grid-row:1;width:100%;height:100%;background:#0b0b0b;border-radius:4px}
+.psfx-x{grid-column:1;grid-row:2;width:100%;height:100%;background:#0b0b0b;border-radius:4px}
+.psfx-c{grid-column:2;grid-row:2;font-size:11px;color:var(--mut);display:flex;flex-direction:column;justify-content:center;gap:1px;line-height:1.25;overflow:hidden}
+.psfx svg text{font:11px UIsym,KaTeX_Main,serif;fill:var(--mut)}
+.psfx-o{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none;z-index:1}
+.psfx-t{display:flex;flex-direction:column}
+.psfx .psfx-r{font-size:11px;padding:2px 6px;min-height:0;margin-top:3px;align-self:flex-start;border-color:var(--acc);color:var(--acc)}
 </style></head><body>
-<nav class="nav"><div class="navi"><span class="brand">Optics Toolbox</span><div class="tabs"><a href="#plate">Plane-parallel plate</a><a href="#angles">Angles and sampling</a><a href="#strehl">Strehl and r₀</a><a href="#zernike">Zernike</a><a href="#fourier">2D Fourier</a><a href="#fibre">Fibre</a></div><a class="dl" id="dl" href="optics-toolbox-offline.html" download hidden>Download offline version</a></div></nav>
+<nav class="nav"><div class="navi"><span class="brand">Optics Toolbox</span><div class="tabs"><a href="#plate">Plane-parallel plate</a><a href="#defocus">Defocus</a><a href="#angles">Angles and sampling</a><a href="#strehl">Strehl and r₀</a><a href="#zernike">Zernike</a><a href="#fourier">2D Fourier</a><a href="#fibre">Fibre</a></div><a class="dl" id="dl" href="optics-toolbox-offline.html" download hidden>Download offline version</a></div></nav>
 <section id="v-plate" class="view">
 
 <style>
-.hd{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
-.hd h1{font-size:clamp(28px,3.6vw,42px);margin:0;max-width:18em;text-wrap:balance}
-.hd p{margin:10px 0 0;color:var(--mut);max-width:62ch}
-.pre{display:flex;flex-wrap:wrap;gap:8px;max-width:560px}
-.pre button{font-size:13px;min-height:40px}
+.pth{font-size:clamp(28px,3.6vw,42px);margin:0}
+.hdl{display:grid;grid-template-columns:minmax(16em,1.3fr) minmax(0,2.6fr);gap:12px 28px;align-items:center;margin-top:10px}
+.hdl p{margin:0;color:var(--mut)}
+.pre{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pre button{font-size:13px;min-height:44px;line-height:1.25;padding:6px 10px}
+@media(max-width:1100px){.hdl{grid-template-columns:minmax(0,1fr)}.pre{grid-template-columns:repeat(auto-fit,minmax(11em,1fr))}}
 </style>
-<header class="band" style="padding-bottom:12px"><div class="wrap hd">
- <div><h1>Aberrations of a plane-parallel plate</h1>
- <p>Exact wavefront added by a plane-parallel plate in a converging beam, to all orders, decomposed into Zernike modes and compared with third-order Seidel theory.</p></div>
- <div class="pre" id="presets" aria-label="Example configurations"></div>
+<header class="band" style="padding-bottom:12px"><div class="wrap">
+ <h1 class="pth">Aberrations of a plane-parallel plate</h1>
+ <div class="hdl"><p>Exact wavefront added by a plane-parallel plate in a converging beam, to all orders, decomposed into Zernike modes and compared with third-order Seidel theory.</p>
+ <div class="pre" id="presets" aria-label="Example configurations"></div></div>
 </div></header>
 
 <style>
@@ -86,16 +96,13 @@ select{width:100%}
 .chk input{width:20px;height:20px;accent-color:var(--acc);margin:0}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .draw{height:clamp(300px,44vw,520px)}
+@media(min-width:861px){.app{align-items:stretch}.vis{display:flex;flex-direction:column;min-width:0}.vis>.pan:first-child{flex:1;display:flex;flex-direction:column}.vis .draw{flex:1;height:auto;min-height:clamp(300px,34vw,520px)}}
 .cap{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
 .lg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
 .kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:2px;background:#000;border:0;border-radius:8px;overflow:hidden;margin-top:14px}
 .kf div{background:var(--pan);padding:12px 14px}
 .kf b{display:block;font-size:clamp(22px,2.3vw,30px);white-space:nowrap}
 .kf span{font-size:13px;color:var(--mut)}
-.dof{margin-top:16px;padding:16px 18px}.dof h3{margin:0 0 10px}
-.dofin{display:flex;gap:16px;flex-wrap:wrap}.dofin .row{flex:1;min-width:12em;margin:0}.dofin input{width:100%}
-.dof .kf{margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr))}.dof .kf div{background:#1b1b1b}.dof .kf b{font-size:clamp(19px,1.9vw,25px)}
-.dofeq{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:12px;color:var(--ink)}
 .kf .hot b{color:var(--acc)}
 .warn{color:var(--acc);font-size:14px;font-weight:600;margin:10px 0 0}
 .warn:empty{display:none}
@@ -106,7 +113,7 @@ select{width:100%}
 <div class="band" style="padding-top:8px"><div class="wrap app">
  <form class="pan ctl" id="ctl" autocomplete="off">
   <div class="row"><label for="tN">Thickness t (mm)</label><div class="in"><input type="range" id="tR" min="0" max="50" step="0.1"><input type="number" id="tN" min="0" max="200" step="0.1"></div></div>
-  <div class="row"><label for="mat">Material</label><select id="mat"><option value="bk7">N-BK7</option><option value="sio2">Fused silica</option><option value="caf2">CaF₂</option><option value="sf11">N-SF11</option><option value="man">Manual index</option></select></div>
+  <div class="row"><label for="mat">Material</label><select id="mat"><option value="s3001">Suprasil 3001</option><option value="bk7">N-BK7</option><option value="sio2">Fused silica</option><option value="caf2">CaF₂</option><option value="sf11">N-SF11</option><option value="man">Manual index</option></select></div>
   <div class="row"><label for="nN">Index n</label><div class="in"><input type="range" id="nR" min="1.3" max="4" step="0.001"><input type="number" id="nN" min="1.01" max="4.5" step="0.001"></div><p class="hint" id="nHint"></p></div>
   <div class="row"><label for="thN">Tilt θ (°)</label><div class="in"><input type="range" id="thR" min="0" max="60" step="0.1"><input type="number" id="thN" min="0" max="75" step="0.1"></div></div>
   <div class="row"><label for="fnN">Focal ratio F/#</label><div class="in"><input type="range" id="fnR" min="1" max="60" step="0.05"><input type="number" id="fnN" min="0.6" max="200" step="0.05"></div></div>
@@ -122,17 +129,12 @@ select{width:100%}
    <div class="cap"><span>Meridional section, exact ray trace. Without the plate the beam converges at F₀.</span><span class="lg"><i style="background:var(--ink)"></i>rays <i style="background:var(--acc);margin-left:10px"></i>shifted focus F′</span></div></div>
   <div class="kf" id="kf"></div>
   <p class="warn" id="warn"></p>
-  <div class="pan dof"><h3>Defocus and depth of focus (DoF) at this F/#, without the plate</h3>
-   <div class="dofin"><div class="row"><label for="dzN">Longitudinal defocus Δz (mm)</label><input type="number" id="dzN" min="0" max="1000" step="0.1"></div><div class="row"><label for="cbN">Accepted blur diameter c (µm)</label><input type="number" id="cbN" min="0" max="10000" step="1"></div></div>
-   <div class="kf" id="dkf"></div>
-   <p class="hint dofeq"><span class="tex">\sigma=\dfrac{\Delta z}{16\sqrt{3}\,N^2}</span><span class="tex">\delta z_{\lambda/4\,\mathrm{PV}}=\pm 2\lambda N^2</span><span class="tex">\delta z_{S=80\%}=\pm 16\sqrt{3}\,N^2\,\dfrac{\sqrt{-\ln 0.8}}{2\pi}\,\lambda\approx\pm1.97\lambda N^2</span><span class="tex">\delta z_{\mathrm{geo}}=\pm cN</span></p>
-   <p class="hint">Pure defocus, no plate: the beam at F/# with sin u = 1/(2N) is focused Δz away from the detector. Values are exact (OPD Δz(1 − cos u) over the pupil, piston removed); the formulas are the paraxial limits. Depths of focus are half-ranges around best focus; the full range is twice.</p>
-  </div>
  </div>
 </div></div>
 
 <style>
 .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+@media(min-width:1300px){.g3{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .card{padding:16px 18px}
 .sq{aspect-ratio:1;min-height:0;margin-top:10px;max-height:340px}
 .cbar{height:10px;border-radius:5px;margin-top:10px}
@@ -149,11 +151,15 @@ select{width:100%}
   <div class="fig sq"><canvas id="wmap"></canvas></div><div class="cbar" id="cbar"></div><div class="cl num" id="cbl"></div></div>
  <div class="pan card"><h2>Spot diagram</h2><p class="hint" id="sCap"></p>
   <div class="fig sq"><canvas id="spot"></canvas></div></div>
+ <div class="pan card"><h2>System PSF</h2><p class="hint" id="pCap"></p>
+  <div class="fig sq"><canvas id="ppsf" role="img" aria-label="Point spread function at best focus with the plate"></canvas></div>
+  <label class="chk"><input type="checkbox" id="plog"> Log scale</label></div>
  <div class="pan card"><h2>Zernike decomposition</h2><p class="hint">Noll coefficients in nm RMS at best focus</p><div id="zb" style="margin-top:10px"></div></div>
 </div></section>
 
 <style>
-.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:900px){.g2{grid-template-columns:minmax(0,1fr)}}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-weight:600;font-size:13px;color:var(--mut)}
@@ -182,6 +188,56 @@ td.r,th.r{text-align:right}
 </div></section>
 
 </section>
+<section id="v-defocus" class="view" hidden>
+<style>
+.dfa{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:20px;align-items:start}
+.dfc{padding:18px;display:grid;gap:14px}
+.dfc .in input[type=number]{width:6.4em}
+.dfk{margin-top:0;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+@media(max-width:700px){.dfk{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.dfk div.go b{color:var(--acc)}
+.dcau{height:clamp(300px,34vw,470px);background:#000;border-radius:6px;overflow:hidden}
+.dcau canvas{width:100%;height:100%;display:block}
+.dlg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);padding:10px 2px 0}
+.dlg i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.dfb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.dfb .fig{height:clamp(280px,26vw,360px);min-height:0}
+.dth{font-size:15px;line-height:1.65}
+.dth p{margin:8px 0}
+.dth .texd{margin:6px 0}
+@media(max-width:860px){.dfa{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band" style="padding-bottom:12px"><div class="wrap"><h1>Defocus and depth of focus</h1><p class="hint" style="margin-top:10px;max-width:none">A beam at F/# focused a distance Δz away from the detector: wavefront error, Strehl ratio, and the depth of focus given by the λ/4 criterion and by an accepted blur diameter. The map shows the real diffracted beam around focus, so you can see where each criterion sits.</p></div></header>
+<div class="band" style="padding-top:8px"><div class="wrap dfa">
+ <form class="pan dfc" id="df-ctl" autocomplete="off">
+  <div class="row"><label for="df-FN">Focal ratio F/#</label><div class="in"><input type="range" id="df-FR" min="1" max="60" step="0.05"><input type="number" id="df-FN" min="0.6" max="300" step="0.05"></div></div>
+  <div class="row"><label for="df-LN">Wavelength λ (µm)</label><div class="in"><input type="range" id="df-LR" min="0.3" max="2.5" step="0.001"><input type="number" id="df-LN" min="0.1" max="20" step="0.001"></div></div>
+  <div class="row"><label for="df-ZN">Longitudinal defocus Δz (mm)</label><div class="in"><input type="range" id="df-ZR" min="0" max="3" step="0.005"><input type="number" id="df-ZN" min="0" max="1000" step="0.01"></div></div>
+  <div class="row"><label for="df-CN">Accepted blur diameter c (µm)</label><div class="in"><input type="range" id="df-CR" min="1" max="200" step="0.5"><input type="number" id="df-CN" min="0.1" max="10000" step="0.5"></div><p class="hint">The largest geometric blur the next element tolerates: a pixel or two, a fibre core, a slit width.</p></div>
+  <label class="chk"><input type="checkbox" id="df-norm"> Normalise each plane on the map</label>
+  <label class="chk"><input type="checkbox" id="df-log"> Log scale</label>
+  <div class="btns"><button type="button" id="df-rst">Reset</button></div>
+ </form>
+ <div style="display:grid;gap:16px;min-width:0">
+  <div class="kf dfk" id="df-kf"></div>
+  <div class="pan card"><h2>The beam around focus</h2><p class="hint" id="df-cap"></p>
+   <div class="dcau" style="margin-top:10px"><canvas id="df-cau" role="img" aria-label="Intensity of the converging beam versus defocus and radius, with depth-of-focus limits"></canvas></div>
+   <div class="dlg"><span><i style="border-color:#fff;border-top-style:dashed"></i>geometric cone, blur 2Δz·tan u</span><span><i style="border-color:var(--acc)"></i>λ/4 PV depth of focus</span><span><i style="border-color:var(--blue)"></i>accepted blur c and its depth of focus</span><span><i style="border-color:#7fe0ff"></i>your Δz</span></div></div>
+ </div>
+</div></div>
+<div class="band" style="padding-top:0"><div class="wrap dfb">
+ <div class="pan card"><h2>Strehl ratio versus defocus</h2><p class="hint">On-axis intensity of the defocused beam (exact for pure defocus) and the Maréchal estimate.</p><div class="fig" style="margin-top:8px"><svg id="df-str" class="sv" role="img" aria-label="Strehl ratio versus defocus"></svg></div></div>
+ <div class="pan card"><h2>Profiles across the beam</h2><p class="hint">Intensity versus radius, normalised to the in-focus peak, so the peak height is the Strehl ratio.</p><div class="fig" style="margin-top:8px"><svg id="df-pro" class="sv" role="img" aria-label="Radial intensity profiles in focus, at the lambda over four limit and at the chosen defocus"></svg></div></div>
+ <div class="pan card dth"><h2>Two criteria, one picture</h2>
+  <p><b>Geometric.</b> A cone of half-angle u (sin u = 1/2N) cut a distance Δz from its apex makes a blur disc of diameter</p>
+  <div class="tex texd">c = 2\,\Delta z\tan u \simeq \frac{\Delta z}{N} \quad\Rightarrow\quad \delta z_{\rm geo} = \pm\,c\,N</div>
+  <p>This is the purple box on the map. It only means something if c is larger than the diffraction spot.</p>
+  <p><b>Diffraction, λ/4.</b> Defocus adds the wavefront <span class="tex">W_{020}\rho^2</span> with <span class="tex">W_{020} = \Delta z/(8N^2)</span>. Rayleigh's limit W₀₂₀ = λ/4 PV gives</p>
+  <div class="tex texd">\delta z_{\lambda/4} = \pm\,2\lambda N^2,\qquad S = \mathrm{sinc}^2(\pi/4) \approx 0.81</div>
+  <p><b>Link between them.</b> At that λ/4 limit, the geometric blur is <span class="tex">c = 2\lambda N</span>, about 0.82 of the Airy diameter 2.44 λN. So an accepted blur smaller than 2λN cannot be met: diffraction sets the depth of focus, and the λ/4 value applies. For c well above 2λN, the geometric value ±cN applies. The map shows this as the yellow band against the purple box.</p>
+ </div>
+</div></div>
+</section>
 <section id="v-angles" class="view" hidden>
 <style>
 .ang{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -207,6 +263,12 @@ td.r,th.r{text-align:right}
 @media(max-width:860px){.ang{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.smp{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.ur{grid-template-columns:minmax(0,1fr) 8.5em}}
+.runw{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.runw .hint{max-width:17em;font-size:12px}
+#a-run.go{background:var(--acc);color:#000;border-color:var(--acc);font-weight:600}
+.smpw{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}
+.smpw .smp{margin-top:0;gap:10px}
+#a-skf{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:30px}
+@media(max-width:1000px){.smpw{grid-template-columns:minmax(0,1fr)}#a-skf{margin-top:0}}
 </style>
 <header class="band hd2" style="padding-bottom:12px"><div class="wrap"><h1>Angles, plate scale and sampling</h1><p>Type a value on any row and every other row follows. The focal-plane, pixel and λ/D rows use the telescope described on the right, which also drives the sampling view below. Dot or comma decimals are both accepted.</p></div></header>
 <div class="band" style="padding-top:8px"><div class="wrap ang">
@@ -228,14 +290,15 @@ td.r,th.r{text-align:right}
 <div class="band" style="padding-top:0"><div class="wrap"><div class="pan card">
  <div class="sbar2"><div style="flex:1 1 320px"><h2>Sampling: the PSF on the pixel grid</h2><p class="hint" id="a-scap"></p></div>
   <label for="a-pos">PSF position<select id="a-pos"><option value="c">Centred on a pixel</option><option value="e">On a pixel edge</option><option value="k">On a pixel corner</option></select></label>
-  <label class="chk"><input type="checkbox" id="a-log"> Log scale</label></div>
- <div class="smp">
+  <label class="chk"><input type="checkbox" id="a-log"> Log scale</label>
+  <div class="runw"><button type="button" id="a-run">Sampling up to date</button><span class="hint" id="a-stale" hidden>Telescope or pixel values changed. Click, or press Enter in a field.</span></div></div>
+ <div class="smpw"><div class="smp">
   <div><h3>Diffraction-limited Airy PSF and pixel grid</h3><div class="fig"><canvas id="a-psf" role="img" aria-label="Airy pattern with the pixel grid on top"></canvas></div>
    <div class="lgd"><span><i style="border-color:#ffd21f"></i>FWHM = 1.03 λF</span><span><i style="border-color:#ffffff"></i>first dark ring, r = 1.22 λF</span></div></div>
   <div><h3>Image recorded by the detector</h3><div class="fig"><canvas id="a-det" role="img" aria-label="Pixel-integrated image of the PSF"></canvas></div>
    <div class="lgd"><span>Each pixel integrates the PSF over its area, normalised to the brightest pixel.</span></div></div>
  </div>
- <div class="kf" id="a-skf"></div>
+ <div class="kf" id="a-skf"></div></div>
 </div></div></div>
 
 <div class="band" style="padding-top:0"><div class="wrap g2">
@@ -269,7 +332,11 @@ td.r,th.r{text-align:right}
 .st .row input{width:100%;font:inherit;font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .res{background:var(--ink);color:var(--bg);border-radius:8px;padding:12px 14px}
 .res .hint{color:inherit;opacity:.8}
-.chart{height:clamp(300px,34vw,400px)}
+.chart{height:clamp(320px,34vw,440px)}
+.sl .in2{display:flex;gap:10px;align-items:center}.sl .in2 input[type=range]{flex:1;accent-color:var(--acc);height:30px;margin:0;padding:0;border:0;width:auto}.sl .in2 input[type=text]{width:6.2em!important;flex:none}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+#s-lock{width:100%;font:inherit;font-size:14px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+#s-ch1 .hdl{cursor:grab}#s-ch1.drag .hdl{cursor:grabbing}
 .sv text{font:14px UIsym,KaTeX_Main,serif;fill:var(--mut);paint-order:stroke;stroke:var(--pan);stroke-width:4px}
 .sv .lb{fill:var(--ink)}
 #s-tab td,#s-tab th{text-align:right;white-space:nowrap}
@@ -303,9 +370,11 @@ td.r,th.r{text-align:right}
 <div class="band" style="padding-top:8px"><div class="wrap st">
  <form class="pan ctl" id="s-ctl" autocomplete="off">
   <h2>Wavefront</h2>
-  <div class="row"><label for="s-lr">Reference λ (µm)</label><input type="text" inputmode="decimal" id="s-lr"></div>
-  <div class="two"><div class="row" style="flex:1"><label for="s-S">Strehl at ref. λ (%)</label><input type="text" inputmode="decimal" id="s-S"></div><div class="row" style="flex:1"><label for="s-sig">σ (nm RMS)</label><input type="text" inputmode="decimal" id="s-sig"></div></div>
-  <div class="row"><label for="s-lt">Target λ (µm)</label><input type="text" inputmode="decimal" id="s-lt"></div>
+  <div class="row sl"><label for="s-lr"><i class="dot" style="background:var(--acc)"></i>Reference λ (µm)</label><div class="in2"><input type="range" id="s-lrR" min="-0.5" max="0.7" step="0.001" aria-label="Reference wavelength slider"><input type="text" inputmode="decimal" id="s-lr"></div></div>
+  <div class="row sl"><label for="s-S">Strehl at reference λ (%)</label><div class="in2"><input type="range" id="s-SR" min="0.1" max="100" step="0.1" aria-label="Reference Strehl slider"><input type="text" inputmode="decimal" id="s-S"></div></div>
+  <div class="row sl"><label for="s-sig">WFE σ (nm RMS)</label><div class="in2"><input type="range" id="s-sigR" min="0" max="1000" step="0.5" aria-label="Wavefront error slider"><input type="text" inputmode="decimal" id="s-sig"></div></div>
+  <div class="row sl"><label for="s-lt"><i class="dot" style="background:var(--blue)"></i>Target λ (µm)</label><div class="in2"><input type="range" id="s-ltR" min="-0.5" max="0.7" step="0.001" aria-label="Target wavelength slider"><input type="text" inputmode="decimal" id="s-lt"></div></div>
+  <div class="row"><label for="s-lock">Locked while dragging on the graph</label><select id="s-lock"><option value="lam">Wavelengths: the points slide along their curves (σ changes)</option><option value="sig">σ: the points jump between curves (λ changes)</option><option value="S">Strehl of the dragged point: σ and its λ scale together</option></select></div>
   <div class="res"><span class="hint">Strehl at target λ</span><div class="big num" id="s-St"></div><span class="hint num" id="s-St2"></span></div>
   <h2 style="margin-top:8px">Turbulence</h2>
   <div class="two"><div class="row" style="flex:1"><label for="s-see">Seeing at 500 nm (″)</label><input type="text" inputmode="decimal" id="s-see"></div><div class="row" style="flex:1"><label for="s-r0">r₀ at 500 nm (cm)</label><input type="text" inputmode="decimal" id="s-r0"></div></div>
@@ -315,7 +384,7 @@ td.r,th.r{text-align:right}
   <div class="row"><label for="s-J">Corrected modes J (Noll)</label><input type="text" inputmode="numeric" id="s-J"><p class="hint">J = 1: no correction (piston only). J = 3: tip-tilt corrected. "AO J" assumes an ideal AO that removes the first J Zernike modes exactly: residual σ² = Δ<sub>J</sub>(D/r₀)<sup>5/3</sup> (Noll), so fitting error only, with no lag, noise or aliasing.</p></div>
  </form>
  <div class="stackc">
-  <div class="pan"><div class="card" style="padding-bottom:0"><h2>Strehl ratio versus λ</h2><p class="hint">Solid yellow: fixed σ (instrument). Dashed: turbulent residual after J corrected modes.</p></div><div class="fig chart"><svg id="s-ch1" class="sv" role="img" aria-label="Strehl ratio versus wavelength"></svg></div></div>
+  <div class="pan"><div class="card" style="padding-bottom:0"><h2>Maréchal converter</h2><p class="hint"><span class="tex">S = \exp\!\left[-(2\pi\sigma/\lambda)^2\right]</span> for each photometric band. Drag the yellow (reference) or purple (target) point; the locked quantity stays fixed.</p></div><div class="fig chart"><svg id="s-ch1" class="sv" role="img" aria-label="Strehl ratio versus wavefront error for several wavelengths" style="touch-action:none"></svg></div></div>
   <div class="kf" id="s-kf" style="margin-top:0"></div>
   <div class="pan"><div class="card" style="padding-bottom:0"><h2>r₀ and seeing</h2><p class="hint"><span class="tex">r_0\propto\lambda^{6/5}</span> (solid, left axis); <span class="tex">\mathrm{FWHM}\propto\lambda^{-1/5}</span> (dashed, right axis)</p></div><div class="fig chart"><svg id="s-ch2" class="sv" role="img" aria-label="r0 and seeing versus wavelength"></svg></div></div>
  </div>
@@ -436,6 +505,7 @@ td.r,th.r{text-align:right}
  <label for="z-unit">Amplitude unit<select id="z-unit"><option value="nm">nm RMS</option><option value="nmpv">nm PV</option><option value="rad">rad RMS</option><option value="wv">λ RMS</option></select></label>
  <label for="z-eps">Central obstruction ε<input type="text" inputmode="decimal" id="z-eps"></label>
  <label class="chk"><input type="checkbox" id="z-log"> Log-scale PSF</label>
+ <label class="chk"><input type="checkbox" id="z-cog"> PSF centre of gravity (COG)</label>
  <div class="btns"><button type="button" id="z-ex">Example Z2 + Z3 + Z56</button><button type="button" id="z-clr">Untick all</button></div>
 </div></div></div>
 <div class="band" style="padding-top:0"><div class="wrap zt">
@@ -768,14 +838,16 @@ td.r,th.r{text-align:right}
 
 <span id="cProbe" style="display:none"></span>
 <script>
-{const V=['plate','angles','strehl','zernike','fourier','fibre'];const go=()=>{let h=location.hash.slice(1);if(h==='lame')h='plate';const v=V.includes(h)?h:'plate';for(const x of V)document.getElementById('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false')};addEventListener('hashchange',()=>{go();try{scrollTo(0,0)}catch(e){}});go();
+{const V=['plate','defocus','angles','strehl','zernike','fourier','fibre'];const go=()=>{let h=location.hash.slice(1);if(h==='lame')h='plate';const v=V.includes(h)?h:'plate';for(const x of V)document.getElementById('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false')};addEventListener('hashchange',()=>{go();try{scrollTo(0,0)}catch(e){}});go();
 try{if(window.top===window.self&&!window.OFFLINE)document.getElementById('dl').hidden=false}catch(e){}}
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script>
 {try{if(window.katex)for(const el of document.querySelectorAll('.tex'))katex.render(el.textContent,el,{throwOnError:false,displayMode:el.classList.contains('texd')})}catch(e){}}
 </script>
+<script src="psfx.js"></script>
 <script src="lame.js"></script>
+<script src="defocus.js"></script>
 <script src="angles.js"></script>
 <script src="strehl.js"></script>
 <script src="atmo.js"></script>

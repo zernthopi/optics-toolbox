@@ -51,6 +51,10 @@ function drawOut(){const c=$('f-out');if(!c.clientWidth)return;const{w,h,dpr}=fi
   else{const t=Math.max(0,(Math.log10(Math.max(I,1e-12))+F.dyn)/F.dyn);cl=hue((b.P[q]+Math.PI)/TAU,Math.min(1,t*1.2))}
   img.data[p]=cl[0];img.data[p+1]=cl[1];img.data[p+2]=cl[2];img.data[p+3]=255}
  ox.putImageData(img,0,0);x.imageSmoothingEnabled=false;x.drawImage(o,0,0,w,h);
+ if(F.view==='ph')PSFX.draw(c,{off:true,note:'cuts shown for intensity views'});
+ else{const hc=Math.floor(C/2),at=(u,v)=>{const k=((Math.round(u*M)%M)+M)%M,l=((Math.round(-v*M)%M)+M)%M,I=b.I[l*M+k]/FTmax;return F.view==='amp'?Math.sqrt(I):I};
+  const ofx=((hc+0.5)/C-0.5)*w,ofy=((hc+0.5)/C-0.5)*h;
+  PSFX.draw(c,{f:at,half:C/2/M,unit:'cycles/pixel',through:'through 0',log:F.view==='log',dec:F.dyn,rect:[ofx,ofy,w,h],dpr,ctx:x,note:F.view==='amp'?'|F|':'|F|²'})}
  x.fillStyle='#fff';x.font=`${13*dpr}px ${FONT}`;x.fillText(`±${(0.5/F.zoom).toFixed(3)} cycles/pixel`,10*dpr,h-12*dpr);
  const area=A.reduce((s,v)=>s+v,0);$('f-outt').textContent=F.view==='ph'?'Fourier transform, phase arg F':F.view==='amp'?'Fourier transform, amplitude |F|':`Fourier transform, intensity |F|²${F.view==='log'?' (log)':''}`;
  $('f-info').textContent=`Grid ${F.N} × ${F.N}, padding ×${F.pad} with the background level ${FTbg.toFixed(2)}: FFT on ${M} × ${M}.${FTbg>1e-6?' The uniform background only adds a spike at zero frequency (Babinet): the rest is the transform of the drawing minus the background.':''} Frequency step 1/${M} cycles/pixel. Open area ${area.toFixed(0)} pixels, peak |F|² = ${FTmax.toExponential(3)}${FTbg>1e-6?'':' (= area²)'}. Display ${F.view==='log'?`${F.dyn} decades below the peak`:F.view==='ph'?'phase as hue, brightness from log intensity':'linear, normalised to the peak'}.`}

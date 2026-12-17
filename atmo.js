@@ -46,7 +46,11 @@ function frame(dt){if(!SCR)return;const dx=T.D/NP;if(playing)sx=(sx+T.v*dt*TS[T.
  let ml=0;if(leN)for(let k=0;k<NF*NF;k++)if(LE[k]>ml)ml=LE[k];SL=leN?ml/leN/(npix*npix):0}
 function drawPsf(id,arr,norm){const c=$(id);if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),Dr=T.D/r0l(),half=Math.max(24,Math.min(128,Math.round(4*(1.6*Dr+3)))),C=2*half,o=document.createElement('canvas');o.width=o.height=C;const ox=o.getContext('2d'),img=ox.createImageData(C,C);
  for(let v=0;v<C;v++)for(let u=0;u<C;u++){const kx=(u-half+NF)%NF,ky=(v-half+NF)%NF,I=arr[ky*NF+kx]/norm,t=(Math.log10(Math.max(I,1e-7))+5)/5,cl=inf(t),q=4*(v*C+u);img.data[q]=cl[0];img.data[q+1]=cl[1];img.data[q+2]=cl[2];img.data[q+3]=255}
- ox.putImageData(img,0,0);x.imageSmoothingEnabled=true;x.drawImage(o,0,0,w,h);x.fillStyle='#fff';x.font=`${13*dpr}px ${FONT}`;x.fillText(`±${half/4} λ/D · log, 5 decades`,10*dpr,h-12*dpr)}
+  ox.putImageData(img,0,0);x.imageSmoothingEnabled=true;x.drawImage(o,0,0,w,h);
+ {const at=(a,b)=>arr[((b%NF)+NF)%NF*NF+((a%NF)+NF)%NF]/norm,smp=(u,v)=>{const fx=u*4,fy=-v*4,i0=Math.floor(fx),j0=Math.floor(fy),a=fx-i0,b=fy-j0;return(at(i0,j0)*(1-a)+at(i0+1,j0)*a)*(1-b)+(at(i0,j0+1)*(1-a)+at(i0+1,j0+1)*a)*b};
+  let pk=-1,pu=0,pv=0;for(let v=-half;v<half;v++)for(let u=-half;u<half;u++){const t=at(u,v);if(t>pk){pk=t;pu=u/4;pv=-v/4}}
+  PSFX.draw(c,{f:smp,half:half/4,unit:'λ/D',through:'through the peak',log:true,dec:5,cx:pu,cy:pv,rect:[0,0,w,h],dpr,ctx:x})}
+ x.fillStyle='#fff';x.font=`${13*dpr}px ${FONT}`;x.fillText(`±${half/4} λ/D · log, 5 decades`,10*dpr,h-12*dpr)}
 function drawPhase(){const c=$('t-ph');if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),o=document.createElement('canvas');o.width=o.height=NP;const ox=o.getContext('2d'),img=ox.createImageData(NP,NP),Dr=T.D/r0l(),sg=Math.sqrt((T.tt?0.134:1.03)*Math.pow(Dr,5/3))||1;
  for(let q=0;q<NP*NP;q++){if(!MK[q])continue;const cl=DIV(PH[q]/(2.5*sg));img.data[4*q]=cl[0];img.data[4*q+1]=cl[1];img.data[4*q+2]=cl[2];img.data[4*q+3]=255}
  ox.putImageData(img,0,0);x.clearRect(0,0,w,h);x.imageSmoothingEnabled=true;x.drawImage(o,0,0,w,h);x.fillStyle='#fff';x.font=`${13*dpr}px ${FONT}`;x.fillText(`colour range ±${(2.5*sg).toFixed(1)} rad`,10*dpr,h-12*dpr)}
@@ -87,7 +91,7 @@ let BD={rows:EX.map(r=>({...r})),d:0.5,k:0.28,tau:2,th:1,j:2,l:2.2};
 try{const s=JSON.parse(localStorage.getItem('optBud2')||'null');if(s&&Array.isArray(s.rows))BD={...BD,...s}}catch(e){}
 const saveB=()=>{try{localStorage.setItem('optBud2',JSON.stringify(BD))}catch(e){}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const atm=()=>{const g=id=>num($(id)?.value);const r0=(g('s-r0')||12.6)/100,z=(g('s-z')||0)*Math.PI/180,v=g('s-v')||10,hb=(g('s-h')||5)*1000,D=g('s-D')||39.3,rz=r0*Math.pow(Math.cos(z),0.6);return{rz,t0:0.314*rz/v,th0:0.314*Math.cos(z)*rz/hb,D}};
+const atm=()=>{const g=id=>num($(id)?.value);const r0=(g('s-r0')||12.6)/100,z=(g('s-z')||0)*Math.PI/180,v=g('s-v')||10,hb=(g('s-h')||5)*1000,D=g('s-D')||38.5,rz=r0*Math.pow(Math.cos(z),0.6);return{rz,t0:0.314*rz/v,th0:0.314*Math.cos(z)*rz/hb,D}};
 const toNm=rad2=>Math.sqrt(Math.max(0,rad2))*500/TAU;
 function estimates(){const a=atm(),fitv=BD.k*Math.pow(BD.d/a.rz,5/3);return{fit:toNm(fitv),alias:toNm(fitv/3),servo:toNm(Math.pow(BD.tau*1e-3/a.t0,5/3)),aniso:toNm(Math.pow(BD.th*AS/a.th0,5/3))}}
 function rowsHTML(){const E=estimates();$('b-rows').innerHTML=BD.rows.map((r,i)=>`<tr><td><input class="n" data-i="${i}" value="${esc(r.n)}" aria-label="Term name"></td><td class="r"><input class="v" data-i="${i}" inputmode="decimal" value="${esc(r.v)}" aria-label="Value in nm RMS"></td><td class="r num">${r.e?p3(E[r.e])+' nm':'—'}</td><td class="r num" id="b-s${i}"></td><td><button type="button" class="x" data-i="${i}" aria-label="Remove term">×</button></td></tr>`).join('');calc()}
