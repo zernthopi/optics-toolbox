@@ -72,7 +72,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .psfx-hh{grid-column:1;grid-row:2;cursor:row-resize}.psfx-hh::after{top:4px;height:2px;left:30%;width:40%}
 .psfx-hd{grid-column:2;grid-row:2;cursor:nwse-resize}.psfx-hd::after{left:2px;top:2px;width:6px;height:6px;border-radius:50%}
 </style></head><body>
-<nav class="nav"><div class="navi"><span class="brand">Optics Toolbox</span><div class="tabs"><a href="#plate">Plane-parallel plate</a><a href="#defocus">Defocus</a><a href="#angles">Angles and sampling</a><a href="#strehl">Strehl and r₀</a><a href="#zernike">Zernike</a><a href="#fourier">2D Fourier</a><a href="#fibre">Fibre</a></div><a class="dl" id="dl" href="optics-toolbox-offline.html" download hidden>Download offline version</a></div></nav>
+<nav class="nav"><div class="navi"><span class="brand">Optics Toolbox</span><div class="tabs"><a href="#plate">Plane-parallel plate</a><a href="#defocus">Defocus</a><a href="#angles">Angles and sampling</a><a href="#strehl">Strehl and r₀</a><a href="#zernike">Zernike</a><a href="#bases">Other bases</a><a href="#fourier">2D Fourier</a><a href="#talbot">Talbot</a><a href="#fibre">Fibre</a></div><a class="dl" id="dl" href="optics-toolbox-offline.html" download hidden>Download offline version</a></div></nav>
 <section id="v-plate" class="view">
 
 <style>
@@ -606,7 +606,73 @@ td.r,th.r{text-align:right}
  <p>The interferogram is what a Fizeau or Twyman–Green interferometer shows for this wavefront at the test wavelength. Each fringe is one wave of wavefront error, which is half a wave of surface error when the surface is tested in reflection. Added tilt turns the pattern into a carrier of straight fringes that the aberrations bend.</p>
  <span class="tex texd">I(x,y)=\tfrac12\left[1+\cos\!\left(\frac{2\pi\,W(x,y)}{\lambda_{\text{test}}}+2\pi N_t\,\frac{x\cos\alpha+y\sin\alpha+1}{2}\right)\right]</span>
 </div></div></div>
-</section><section id="v-fourier" class="view" hidden>
+</section><section id="v-bases" class="view" hidden>
+<style>
+.bsa{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.bsa .fig{aspect-ratio:1;min-height:0;background:#000;border-radius:6px;overflow:hidden}
+.bsa h3,.kla h3,.klb h3{margin:0 0 6px}
+.bc{padding:16px;display:grid;gap:12px}
+.bc .in input[type=number]{width:6.2em}
+.bk{display:flex;flex-wrap:wrap;gap:8px}.bk button{min-height:34px;padding:4px 10px;font-size:13px}
+.kplane{cursor:pointer;touch-action:none}
+.kla{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.kla .fig.sq{aspect-ratio:1;min-height:0;background:#000;border-radius:6px;overflow:hidden}
+.kla .fig.ifp{height:clamp(220px,20vw,300px);min-height:0}
+.klb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:18px}
+.klb .fig.gal{aspect-ratio:1.5;min-height:0;background:#000;border-radius:6px;overflow:hidden;cursor:pointer}
+.klb .fig.sq{aspect-ratio:1;min-height:0;background:#000;border-radius:6px;overflow:hidden}
+.klb .fig.spec{height:clamp(260px,24vw,360px);min-height:0}
+.klrun{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#kl-go.go{background:var(--acc);color:#000;border-color:var(--acc);font-weight:600}
+.pager{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px;color:var(--mut)}.pager button{min-height:30px;padding:2px 10px}
+@media(max-width:1300px){.bsa{grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,1fr)}.bsa>.kfw{grid-column:1/-1}.klb{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.klb>:first-child{grid-column:1/-1}}
+@media(max-width:900px){.bsa,.kla,.klb{grid-template-columns:minmax(0,1fr)}.bsa>.kfw{grid-column:auto}}
+</style>
+<header class="band" style="padding-bottom:12px"><div class="wrap"><h1>Other modal bases</h1><p class="hint" style="margin-top:10px;max-width:none">Fourier modes, the natural basis of a deformable mirror and of the PSF halo, and Karhunen–Loève modes, the statistically optimal basis for a given DM and turbulence.</p></div></header>
+
+<div class="band" style="padding-top:8px"><div class="wrap"><div class="pan card">
+ <h2>Fourier basis</h2><p class="hint">Each mode is a sinusoid with k = (kx, ky) cycles across the pupil diameter, normalised to 1 nm RMS over the pupil. Click a cell of the k plane to select a mode, then set its amplitude and phase. A sinusoid of k cycles sends light into two satellite spots at ±k λ/D.</p>
+ <div class="bsa" style="margin-top:12px">
+  <div class="pan bc" style="background:#1d1d1d">
+   <div class="row"><label for="fq-LN">Wavelength λ (µm)</label><div class="in"><input type="range" id="fq-LR" min="0.4" max="2.5" step="0.01"><input type="number" id="fq-LN" min="0.1" max="20" step="0.01"></div></div>
+   <div class="row"><label for="fq-KN">k range (cycles per pupil)</label><div class="in"><input type="range" id="fq-KR" min="2" max="16" step="1"><input type="number" id="fq-KN" min="2" max="16" step="1"></div></div>
+   <div class="row"><label for="fq-AN" id="fq-AL">Amplitude (nm RMS)</label><div class="in"><input type="range" id="fq-AR" min="0" max="300" step="0.5"><input type="number" id="fq-AN" min="0" max="100000" step="0.5"></div></div>
+   <div class="row"><label for="fq-PN">Phase (°)</label><div class="in"><input type="range" id="fq-PR" min="0" max="360" step="1"><input type="number" id="fq-PN" min="-360" max="720" step="1"></div></div>
+   <div class="row"><label for="fq-DN">Telescope diameter D (m)</label><input type="number" id="fq-DN" min="0.01" max="100" step="any" style="width:7em"></div>
+   <label class="chk"><input type="checkbox" id="fq-log"> Log-scale PSF</label>
+   <div class="bk"><button type="button" id="fq-one">One sinusoid</button><button type="button" id="fq-waf">Waffle</button><button type="button" id="fq-kol">Kolmogorov-like</button><button type="button" id="fq-clr">Clear</button></div>
+  </div>
+  <div><h3>k plane (click to select)</h3><div class="fig"><canvas id="fq-k" class="kplane" role="img" aria-label="Spatial-frequency plane of the Fourier modes"></canvas></div><p class="hint" id="fq-kc" style="margin-top:6px"></p></div>
+  <div><h3>Wavefront</h3><div class="fig"><canvas id="fq-w" role="img" aria-label="Wavefront built from the selected Fourier modes"></canvas></div><p class="hint" id="fq-wc" style="margin-top:6px"></p></div>
+  <div><h3>PSF</h3><div class="fig"><canvas id="fq-psf" role="img" aria-label="PSF with satellite spots"></canvas></div></div>
+  <div class="kfw" style="grid-column:2/-1"><div class="kf" id="fq-kf"></div></div>
+ </div>
+</div></div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card">
+ <h2>Deformable mirror and Karhunen–Loève modes</h2><p class="hint">Choose the DM: the actuator grid and its influence functions are drawn as you go. KL modes then diagonalise the von Kármán phase covariance inside the space the DM can reach: each mode is orthonormal over the pupil and statistically independent, ordered by decreasing turbulent variance.</p>
+ <div class="kla" style="margin-top:12px">
+  <form class="pan bc" id="kl-ctl" style="background:#1d1d1d" autocomplete="off">
+   <div class="row"><label for="kl-nN">Actuators across the pupil</label><div class="in"><input type="range" id="kl-nR" min="4" max="24" step="1"><input type="number" id="kl-nN" min="3" max="24" step="1"></div></div>
+   <div class="row"><label for="kl-cN">Coupling to the neighbour (%)</label><div class="in"><input type="range" id="kl-cR" min="2" max="60" step="1"><input type="number" id="kl-cN" min="1" max="90" step="1"></div></div>
+   <div class="row"><label for="kl-eN">Central obstruction ε</label><div class="in"><input type="range" id="kl-eR" min="0" max="0.5" step="0.01"><input type="number" id="kl-eN" min="0" max="0.9" step="0.01"></div></div>
+   <div class="row"><label for="kl-DN">Telescope diameter D (m)</label><div class="in"><input type="range" id="kl-DR" min="1" max="40" step="0.1"><input type="number" id="kl-DN" min="0.1" max="100" step="0.1"></div></div>
+   <div class="row"><label for="kl-rN">r₀ at 500 nm (cm)</label><div class="in"><input type="range" id="kl-rR" min="3" max="40" step="0.5"><input type="number" id="kl-rN" min="1" max="200" step="0.5"></div></div>
+   <div class="row"><label for="kl-LN">Outer scale L₀ (m)</label><div class="in"><input type="range" id="kl-LR" min="2" max="100" step="1"><input type="number" id="kl-LN" min="0.5" max="1000" step="1"></div></div>
+   <div class="klrun"><button type="button" id="kl-go">Compute KL modes</button><span class="hint" id="kl-st"></span></div>
+  </form>
+  <div><h3>DM over the pupil</h3><div class="fig sq"><canvas id="kl-dm" role="img" aria-label="Actuator grid over the pupil, with one influence function"></canvas></div><p class="hint" id="kl-dmc" style="margin-top:6px"></p></div>
+  <div><h3>Influence function and coupling</h3><div class="fig ifp"><svg id="kl-if" class="sv" role="img" aria-label="Cut through one influence function and its neighbours"></svg></div><p class="hint" id="kl-ifc" style="margin-top:6px"></p>
+   <div class="kf" id="kl-kf" style="margin-top:10px;grid-template-columns:repeat(2,minmax(0,1fr))"></div></div>
+ </div>
+ <div class="klb">
+  <div><h3 id="kl-gh">KL modes (compute to show them)</h3><div class="fig gal"><canvas id="kl-gal" role="img" aria-label="Gallery of KL modes; click one to enlarge it"></canvas></div><div class="pager"><button type="button" id="kl-prev">◀</button><span id="kl-pg"></span><button type="button" id="kl-next">▶</button><span>Click a mode to enlarge it.</span></div></div>
+  <div><h3 id="kl-mh">Selected mode</h3><div class="fig sq"><canvas id="kl-one" role="img" aria-label="Selected KL mode"></canvas></div><p class="hint" id="kl-mc" style="margin-top:6px"></p></div>
+  <div><h3>Variance per mode</h3><div class="fig spec"><svg id="kl-sp" class="sv" role="img" aria-label="Turbulent variance of each KL mode and residual after correcting the first n modes"></svg></div><p class="hint" id="kl-spc" style="margin-top:6px"></p></div>
+ </div>
+</div></div></div>
+</section>
+<section id="v-fourier" class="view" hidden>
 <style>
 .ftbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
 .ftbar label{font-size:14px;font-weight:600;display:grid;gap:4px}
@@ -757,6 +823,62 @@ td.r,th.r{text-align:right}
  <span class="tex texd">\mathcal{F}\{I*K\}=\mathcal{F}\{I\}\cdot\mathcal{F}\{K\},\qquad \text{image}=\text{object}*\mathrm{PSF}\ \Longleftrightarrow\ \tilde{\text{image}}=\tilde{\text{object}}\cdot\mathrm{OTF}</span>
 </div></div></div>
 </section>
+<section id="v-talbot" class="view" hidden>
+<style>
+.tla{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:start}
+.tlc{padding:16px;display:grid;gap:12px;background:#1d1d1d}
+.tlc .in input[type=number]{width:6.6em}
+.tlc select{font:inherit;font-size:15px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.tcar{height:clamp(260px,26vw,380px);background:#000;border-radius:6px;overflow:hidden}.tcar canvas{width:100%;height:100%;display:block}
+.tlb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:14px}
+.tlb .fig{height:clamp(240px,22vw,320px);min-height:0}
+.tl3{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,340px);gap:18px;align-items:start}
+.tl3 .kf{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:0}
+.tlg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);padding-top:8px}.tlg i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+@media(max-width:1250px){.tl3{grid-template-columns:minmax(0,300px) minmax(0,1fr)}.tl3>.kf{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:860px){.tla,.tl3,.tlb{grid-template-columns:minmax(0,1fr)}.tl3>.kf{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+<header class="band" style="padding-bottom:12px"><div class="wrap"><h1>Talbot effect</h1><p class="hint" style="margin-top:10px;max-width:none">A periodic field reimages itself every Talbot length z<sub>T</sub> = 2p²/λ. The same physics turns a phase ripple left in a pupil plane, such as a deformable mirror's print-through, into an intensity ripple a short distance away.</p></div></header>
+
+<div class="band" style="padding-top:8px"><div class="wrap"><div class="pan card">
+ <h2>Talbot carpet of a grating</h2><p class="hint">Intensity behind a 1D grating lit by a plane wave, versus distance z (horizontal) and position across two periods (vertical).</p>
+ <div class="tla" style="margin-top:12px">
+  <div class="pan tlc">
+   <div class="row"><label for="tc-pN">Period p (µm)</label><div class="in"><input type="range" id="tc-pR" min="2" max="200" step="0.5"><input type="number" id="tc-pN" min="0.5" max="100000" step="any"></div></div>
+   <div class="row"><label for="tc-lN">Wavelength λ (µm)</label><div class="in"><input type="range" id="tc-lR" min="0.3" max="2.5" step="0.001"><input type="number" id="tc-lN" min="0.1" max="20" step="any"></div></div>
+   <div class="row"><label for="tc-ty">Grating</label><select id="tc-ty"><option value="amp">Binary amplitude (Ronchi)</option><option value="ph">Binary phase</option><option value="sin">Sinusoidal phase</option></select></div>
+   <div class="row"><label for="tc-dN">Duty cycle (open fraction)</label><div class="in"><input type="range" id="tc-dR" min="0.05" max="0.95" step="0.01"><input type="number" id="tc-dN" min="0.01" max="0.99" step="0.01"></div></div>
+   <div class="row"><label for="tc-fN">Phase step or amplitude (× π)</label><div class="in"><input type="range" id="tc-fR" min="0" max="2" step="0.01"><input type="number" id="tc-fN" min="0" max="10" step="0.01"></div></div>
+   <div class="row"><label for="tc-zN">Distance shown (× z<sub>T</sub>)</label><div class="in"><input type="range" id="tc-zR" min="0.25" max="4" step="0.05"><input type="number" id="tc-zN" min="0.05" max="20" step="0.05"></div></div>
+   <label class="chk"><input type="checkbox" id="tc-par"> Paraxial (Fresnel) propagation</label>
+  </div>
+  <div><div class="tcar"><canvas id="tc-car" role="img" aria-label="Talbot carpet"></canvas></div><p class="hint" id="tc-cap" style="margin-top:8px"></p></div>
+ </div>
+</div></div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card">
+ <h2>A phase defect leaving the pupil plane</h2><p class="hint">A ripple of the wavefront in a pupil plane, for example a deformable mirror printing its actuator pitch, carries no intensity there. As the beam propagates, each spatial period P converts phase into intensity, with a contrast that grows as sin(πλz/P²) and peaks at z = P²/2λ, a quarter of the Talbot length. The beam is collimated; z is the distance from the defect.</p>
+ <div class="tl3" style="margin-top:12px">
+  <div class="pan tlc">
+   <div class="row"><label for="td-sh">Defect</label><select id="td-sh"><option value="sin">Sinusoid at the pitch</option><option value="poke">One actuator poked</option><option value="rand">Random actuator pattern</option></select></div>
+   <div class="row"><label for="td-PN">Pitch P (mm)</label><div class="in"><input type="range" id="td-PR" min="0.1" max="40" step="0.05"><input type="number" id="td-PN" min="0.01" max="1000" step="any"></div></div>
+   <div class="row"><label for="td-aN">Surface amplitude (nm)</label><div class="in"><input type="range" id="td-aR" min="0" max="200" step="0.5"><input type="number" id="td-aN" min="0" max="100000" step="any"></div><p class="hint" id="td-ah" style="font-size:12px"></p></div>
+   <div class="row"><label for="td-lN">Wavelength λ (µm)</label><div class="in"><input type="range" id="td-lR" min="0.3" max="2.5" step="0.001"><input type="number" id="td-lN" min="0.1" max="20" step="any"></div></div>
+   <div class="row"><label for="td-cN">Coupling (poke and random)</label><div class="in"><input type="range" id="td-cR" min="2" max="60" step="1"><input type="number" id="td-cN" min="1" max="90" step="1"></div></div>
+   <div class="row"><label for="td-tN">Detection threshold (% contrast)</label><div class="in"><input type="range" id="td-tR" min="0.1" max="10" step="0.1"><input type="number" id="td-tN" min="0.01" max="100" step="any"></div></div>
+   <div class="row"><label for="td-zN">Distance shown (m)</label><div class="in"><input type="range" id="td-zR" min="0.01" max="1" step="0.001"><input type="number" id="td-zN" min="0.0001" max="100000" step="any"></div></div>
+   <label class="chk"><input type="checkbox" id="td-ref"> Reflection (wavefront = 2 × surface)</label>
+  </div>
+  <div><div class="tcar"><canvas id="td-car" role="img" aria-label="Intensity versus distance behind the phase defect"></canvas></div>
+   <div class="tlg"><span><i style="border-color:#fff"></i>where the contrast first reaches the threshold</span><span><i style="border-color:var(--acc);border-top-style:dashed"></i>P²/2λ (maximum for a sinusoid)</span><span><i style="border-color:#7fe0ff"></i>selected plane (click or drag)</span></div></div>
+  <div class="kf" id="td-kf"></div>
+ </div>
+ <div class="tlb">
+  <div><h3>Intensity contrast versus distance</h3><div class="fig"><svg id="td-con" class="sv" role="img" aria-label="Intensity contrast versus distance with the threshold"></svg></div></div>
+  <div><h3 id="td-ph">Intensity across the beam</h3><div class="fig"><svg id="td-pro" class="sv" role="img" aria-label="Intensity profile in the selected plane"></svg></div></div>
+ </div>
+</div></div></div>
+</section>
 <section id="v-fibre" class="view" hidden>
 <style>
 .fbg{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
@@ -890,7 +1012,7 @@ td.r,th.r{text-align:right}
 
 <span id="cProbe" style="display:none"></span>
 <script>
-{const V=['plate','defocus','angles','strehl','zernike','fourier','fibre'];const go=()=>{let h=location.hash.slice(1);if(h==='lame')h='plate';const v=V.includes(h)?h:'plate';for(const x of V)document.getElementById('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false')};addEventListener('hashchange',()=>{go();try{scrollTo(0,0)}catch(e){}});go();
+{const V=['plate','defocus','angles','strehl','zernike','bases','fourier','talbot','fibre'];const go=()=>{let h=location.hash.slice(1);if(h==='lame')h='plate';const v=V.includes(h)?h:'plate';for(const x of V)document.getElementById('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false')};addEventListener('hashchange',()=>{go();try{scrollTo(0,0)}catch(e){}});go();
 try{if(window.top===window.self&&!window.OFFLINE)document.getElementById('dl').hidden=false}catch(e){}}
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -904,6 +1026,8 @@ try{if(window.top===window.self&&!window.OFFLINE)document.getElementById('dl').h
 <script src="strehl.js"></script>
 <script src="atmo.js"></script>
 <script src="zernike.js"></script>
+<script src="bases.js"></script>
 <script src="fourier.js"></script>
+<script src="talbot.js"></script>
 <script src="fibre.js"></script>
 </body></html>
