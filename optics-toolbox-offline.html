@@ -1646,11 +1646,11 @@ function makeScreen(){const dx=T.D/NP,df=1/(SN*dx),re=new Float64Array(SN*SN),im
  for(let l=0;l<SN;l++){const fy=(l<=SN/2?l:l-SN)*df;for(let k=0;k<SN;k++){const fx=(k<=SN/2?k:k-SN)*df,f2=fx*fx+fy*fy,a=(k===0&&l===0)?0:Math.sqrt(0.023*Math.pow(f2+1/(T.L0*T.L0),-11/6))*df;re[l*SN+k]=a*gauss(r);im[l*SN+k]=a*gauss(r)}}
  for(let q=0;q<SN;q++)f(re,im,q*SN,1);for(let c=0;c<SN;c++)f(re,im,c,SN);
  SCR=new Float32Array(SN*NP);for(let j=0;j<NP;j++)for(let i=0;i<SN;i++)SCR[j*SN+i]=re[j*SN+i];resetLE()}
-const RE=new Float64Array(NF*NF),IM=new Float64Array(NF*NF),LE=new Float64Array(NF*NF);let leN=0,hist=[];
+const RE=new Float64Array(NF*NF),IM=new Float64Array(NF*NF),LE=new Float64Array(NF*NF);let leN=0,hist=[],histC=[],seSum=0,scSum=0;
 const PH=new Float32Array(NP*NP),MK=new Uint8Array(NP*NP);let npix=0;
 for(let j=0;j<NP;j++)for(let i=0;i<NP;i++){const x=(2*i+1)/NP-1,y=(2*j+1)/NP-1;if(x*x+y*y<=1){MK[j*NP+i]=1;npix++}}
-function resetLE(){LE.fill(0);leN=0;hist=[]}
-let SE=0,SL=0;
+function resetLE(){LE.fill(0);leN=0;hist=[];histC=[];seSum=0;scSum=0}
+let SE=0,SL=0,SC=0;
 function frame(dt){if(!SCR)return;const dx=T.D/NP;if(playing)sx=(sx+T.v*dt*TS[T.ts]/dx)%SN;
  const amp=Math.pow(T.r0/100,-5/6)*(0.5/lam()),x0=Math.floor(sx),a=sx-x0;let sm=0,sxx=0,syy=0,sxv=0,syv=0;
  for(let j=0;j<NP;j++)for(let i=0;i<NP;i++){const q=j*NP+i;if(!MK[q]){PH[q]=0;continue}const k0=(x0+i)%SN,k1=(k0+1)%SN,v=amp*((1-a)*SCR[j*SN+k0]+a*SCR[j*SN+k1]);PH[q]=v;sm+=v}
@@ -1658,8 +1658,8 @@ function frame(dt){if(!SCR)return;const dx=T.D/NP;if(playing)sx=(sx+T.v*dt*TS[T.
  if(T.tt){const bx=sxv/sxx,by=syv/syy;for(let j=0;j<NP;j++)for(let i=0;i<NP;i++){const q=j*NP+i;if(MK[q])PH[q]-=bx*(i-NP/2+0.5)+by*(j-NP/2+0.5)}}
  RE.fill(0);IM.fill(0);const o=(NF-NP)/2,f=getFFT(NF);for(let j=0;j<NP;j++)for(let i=0;i<NP;i++){const q=j*NP+i;if(!MK[q])continue;const d=(j+o)*NF+i+o;RE[d]=Math.cos(PH[q]);IM[d]=Math.sin(PH[q])}
  for(let r=o;r<o+NP;r++)f(RE,IM,r*NF,1);for(let c=0;c<NF;c++)f(RE,IM,c,NF);
- let mx=0;for(let k=0;k<NF*NF;k++){const v=RE[k]*RE[k]+IM[k]*IM[k];RE[k]=v;if(v>mx)mx=v}SE=mx/(npix*npix);
- if(playing){for(let k=0;k<NF*NF;k++)LE[k]+=RE[k];leN++;hist.push(SE);if(hist.length>300)hist.shift()}
+ let mx=0;for(let k=0;k<NF*NF;k++){const v=RE[k]*RE[k]+IM[k]*IM[k];RE[k]=v;if(v>mx)mx=v}SE=mx/(npix*npix);SC=RE[0]/(npix*npix);
+ if(playing){for(let k=0;k<NF*NF;k++)LE[k]+=RE[k];leN++;seSum+=SE;scSum+=SC;hist.push(SE);histC.push(SC);if(hist.length>300){hist.shift();histC.shift()}}
  let ml=0;if(leN)for(let k=0;k<NF*NF;k++)if(LE[k]>ml)ml=LE[k];SL=leN?ml/leN/(npix*npix):0}
 function drawPsf(id,arr,norm){const c=$(id);if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),Dr=T.D/r0l(),half=Math.max(24,Math.min(128,Math.round(4*(1.6*Dr+3)))),C=2*half,o=document.createElement('canvas');o.width=o.height=C;const ox=o.getContext('2d'),img=ox.createImageData(C,C);
  for(let v=0;v<C;v++)for(let u=0;u<C;u++){const kx=(u-half+NF)%NF,ky=(v-half+NF)%NF,I=arr[ky*NF+kx]/norm,t=(Math.log10(Math.max(I,1e-7))+5)/5,cl=inf(t),q=4*(v*C+u);img.data[q]=cl[0];img.data[q+1]=cl[1];img.data[q+2]=cl[2];img.data[q+3]=255}
@@ -1676,11 +1676,18 @@ function drawPhase(){const c=$('t-ph');if(!c.clientWidth)return;const{w,h,dpr}=f
  for(let q=0;q<NP*NP;q++){if(!MK[q])continue;const cl=DIV(PH[q]/(2.5*sg));img.data[4*q]=cl[0];img.data[4*q+1]=cl[1];img.data[4*q+2]=cl[2];img.data[4*q+3]=255}
  ox.putImageData(img,0,0);x.clearRect(0,0,w,h);x.imageSmoothingEnabled=true;x.drawImage(o,0,0,w,h);x.fillStyle='#fff';x.font=`${13*dpr}px ${FONT}`;x.fillText(`colour range ±${(2.5*sg).toFixed(1)} rad`,10*dpr,h-12*dpr)}
 const thLE=()=>{const Dr=T.D/r0l(),s2=(T.tt?0.134:1.03)*Math.pow(Dr,5/3),e=Math.exp(-s2);return e+(1-e)/(1+Dr*Dr)};
-function drawHist(){const s=$('t-hist'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:44,r:10,t:12,b:30},Y=v=>m.t+(1-(Math.log10(Math.max(v,1e-3))+3)/3)*(H-m.t-m.b),X=i=>m.l+i/299*(W-m.l-m.r);
- let h='';for(const e of[0,-1,-2,-3])h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(10**e)+4}" text-anchor="end">${e===0?'100 %':e===-1?'10 %':e===-2?'1 %':'0.1 %'}</text>`;
- h+=`<text x="${W-m.r}" y="${H-8}" text-anchor="end">last ${hist.length} frames</text>`;
- if(hist.length>1)h+=`<path d="${hist.map((v,i)=>(i?'L':'M')+X(i+300-hist.length).toFixed(1)+','+Y(v).toFixed(1)).join('')}" fill="none" stroke="var(--acc)" stroke-width="1.6"/>`;
- h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(SL)}" y2="${Y(SL)}" stroke="var(--ink)" stroke-width="2"/><line x1="${m.l}" x2="${W-m.r}" y1="${Y(thLE())}" y2="${Y(thLE())}" stroke="var(--blue)" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+function drawHist(){const s=$('t-hist'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:46,r:10,t:44,b:32},th=thLE(),mS=leN?seSum/leN:0;
+ let mn=Math.min(th,SL||1,mS||1);for(const v of hist)mn=Math.min(mn,v);for(const v of histC)mn=Math.min(mn,v);const lo=Math.max(-4,Math.min(-1,Math.floor(Math.log10(Math.max(mn,1e-4)))));
+ const Y=v=>m.t+(1-(Math.log10(Math.max(v,10**lo))-lo)/(-lo))*(H-m.t-m.b),X=i=>m.l+i/299*(W-m.l-m.r);
+ let h='';for(let e=0;e>=lo;e--){h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(10**e)+4}" text-anchor="end">${['100','10','1','0.1','0.01'][-e]} %</text>`;
+  if(e>lo)for(const f of[2,3,5])h+=`<line x1="${m.l-3}" x2="${m.l}" y1="${Y(f*10**(e-1))}" y2="${Y(f*10**(e-1))}" stroke="var(--mut)"/>`}
+ h+=`<text x="${(m.l+W-m.r)/2}" y="${H-8}" text-anchor="middle">last ${hist.length} frames · Strehl on a log scale</text>`;
+ const path=(a,col,wd,dash,op)=>a.length>1?`<path d="${a.map((v,i)=>(i?'L':'M')+X(i+300-a.length).toFixed(1)+','+Y(v).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="${wd}" ${dash?`stroke-dasharray="${dash}"`:''} opacity="${op||1}"/>`:'';
+ h+=path(histC,'#ff9e57',1.2,'',0.75)+path(hist,'var(--acc)',1.6);
+ const hl=(v,col,wd,dash)=>v>0?`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${col}" stroke-width="${wd}" ${dash?`stroke-dasharray="${dash}"`:''}/>`:'';
+ h+=hl(mS,'var(--acc)',1.4,'2 3')+hl(SL,'var(--ink)',2)+hl(th,'var(--blue)',1.6,'6 4');
+ const L=[['var(--acc)','','short exp., brightest speckle'],['var(--acc)','2 3','its time average'],['#ff9e57','','short exp., on axis'],['var(--ink)','','long exposure'],['var(--blue)','6 4','Kolmogorov']];
+ const cw=(W-m.l)/2;L.forEach(([c,d,t],k)=>{const x0=m.l+(k%2)*cw,y0=12+Math.floor(k/2)*14;h+=`<line x1="${x0}" x2="${x0+16}" y1="${y0-4}" y2="${y0-4}" stroke="${c}" stroke-width="2" ${d?`stroke-dasharray="${d}"`:''}/><text x="${x0+21}" y="${y0}" style="font-size:10.5px">${t}</text>`});
  s.innerHTML=h}
 // side view
 let ED=null,sideW=0;
@@ -1694,9 +1701,9 @@ function drawSide(dt){const c=$('t-side');if(!c.clientWidth)return;const{w,h,dpr
   const ends=L===0||L===K-1;x.lineWidth=(ends?2.4:1.1)*dpr;x.strokeStyle=ends?'#ffd21f':'rgba(220,220,214,.55)';x.stroke()}
  x.fillStyle='#ffd21f';x.font=`${13*dpr}px ${FONT}`;x.fillText('incoming plane wave',10*dpr,y0-6*dpr>12*dpr?y0-6*dpr:y0+16*dpr);x.fillText('wavefront at the pupil',10*dpr,h-8*dpr)}
 function kf(){const l=lam(),r=r0l(),Dr=T.D/r,see=0.98*l*1e-6/r/AS,t0=T.v>0?0.314*r/T.v*1e3:Infinity;
- $('t-kf').innerHTML=[['r₀ at λ',`${p3(r*100)} cm`,`λ = ${l.toFixed(2)} µm`],['D/r₀',p3(Dr),`≈ ${Math.round(Dr*Dr)} speckles`],['Seeing FWHM',`${p3(see)}″`,`${p3(0.98*Dr)} λ/D`],['τ₀ at λ',isFinite(t0)?`${p3(t0)} ms`:'∞','0.314 r₀ / v'],['Short-exposure Strehl',pc(SE),'this frame'],['Long-exposure Strehl',pc(SL),`${leN} frames · Kolmogorov ≈ ${pc(thLE())}`]]
+ $('t-kf').innerHTML=[['r₀ at λ',`${p3(r*100)} cm`,`λ = ${l.toFixed(2)} µm`],['D/r₀',p3(Dr),`≈ ${Math.round(Dr*Dr)} speckles`],['Seeing FWHM',`${p3(see)}″`,`${p3(0.98*Dr)} λ/D`],['τ₀ at λ',isFinite(t0)?`${p3(t0)} ms`:'∞','0.314 r₀ / v'],['Short-exposure Strehl',pc(SE),`brightest speckle · mean ${pc(leN?seSum/leN:0)}`],['Long-exposure Strehl',pc(SL),`${leN} frames · Kolmogorov ≈ ${pc(thLE())} · mean on-axis ${pc(leN?scSum/leN:0)}`]]
   .map((k,i)=>`<div class="${i===5?'hot':''}"><span>${k[0]}</span><b class="num">${k[1]}</b><span>${k[2]}</span></div>`).join('');
- $('t-warn').textContent=(NP/Dr<3?`The pupil has ${(NP/Dr).toFixed(1)} pixels per r₀ (fewer than 3): phase under-sampled, results approximate. `:'')+`Screen 8D long, repeats every ${T.v>0?p3(8*T.D/T.v/TS[T.ts]):'∞'} s at this playback speed. Yellow: short exposure · white: long exposure · dashed purple: Kolmogorov estimate (L₀ = ∞, infinite average). A finite L₀ and the finite screen reduce the image motion, so the measured long-exposure Strehl is higher, especially without tip-tilt correction.`}
+ $('t-warn').textContent=(NP/Dr<3?`The pupil has ${(NP/Dr).toFixed(1)} pixels per r₀ (fewer than 3): phase under-sampled, results approximate. `:'')+`Screen 8D long, repeats every ${T.v>0?p3(8*T.D/T.v/TS[T.ts]):'∞'} s at this playback speed. The short-exposure Strehl is the brightest speckle of each frame, wherever it lands; the long exposure is the peak of the summed image. The brightest speckle wanders and changes, so the mean of the frame peaks is always above the peak of the mean: short > long, even with tip-tilt corrected. The on-axis short-exposure value (orange) averages to the long-exposure intensity on axis. Dashed purple: Kolmogorov estimate (L₀ = ∞, infinite average). A finite L₀ and the finite screen reduce the image motion, so the measured long-exposure Strehl is higher, especially without tip-tilt correction.`}
 let rgT=0;
 const lab=()=>{$('t-lv').textContent=`${lam().toFixed(2)} µm`;$('t-r0v').textContent=`${T.r0} cm`;$('t-vv').textContent=`${T.v} m/s`;$('t-L0v').textContent=`${T.L0} m`;$('t-Dv').textContent=`${T.D} m`;$('t-tsv').textContent=TS[T.ts]===1?'real time':`×${TS[T.ts]}`};
 for(const[id,k,regen,reset]of[['t-l','l',0,1],['t-r0','r0',0,1],['t-v','v',0,0],['t-L0','L0',1,1],['t-D','D',1,1],['t-ts','ts',0,0]]){$(id).value=T[k];$(id).addEventListener('input',e=>{T[k]=+e.target.value;lab();if(k==='L0'){ED=null}if(regen){clearTimeout(rgT);rgT=setTimeout(makeScreen,150)}else if(reset)resetLE();saveT()})}
