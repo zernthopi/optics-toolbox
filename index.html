@@ -55,15 +55,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .katex{font-size:1.04em}
 .texd{display:block;overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:6px 0;position:relative}
 .tex{position:relative}
-.psfx{display:grid;grid-template-columns:minmax(0,1fr) 82px;grid-template-rows:auto 70px;gap:4px;margin-top:8px}
+.psfx{display:grid;grid-template-columns:minmax(0,1fr) 10px var(--cw,90px);grid-template-rows:auto 10px var(--ch,84px);margin-top:8px}
 .psfx>.fig{grid-column:1;grid-row:1;margin:0!important}
-.psfx-y{grid-column:2;grid-row:1;width:100%;height:100%;background:#0b0b0b;border-radius:4px}
-.psfx-x{grid-column:1;grid-row:2;width:100%;height:100%;background:#0b0b0b;border-radius:4px}
-.psfx-c{grid-column:2;grid-row:2;font-size:11px;color:var(--mut);display:flex;flex-direction:column;justify-content:center;gap:1px;line-height:1.25;overflow:hidden}
-.psfx svg text{font:11px UIsym,KaTeX_Main,serif;fill:var(--mut)}
+.psfx-y{grid-column:3;grid-row:1;width:100%;height:100%;background:#0b0b0b;border-radius:4px;touch-action:none}
+.psfx-x{grid-column:1;grid-row:3;width:100%;height:100%;background:#0b0b0b;border-radius:4px;touch-action:none}
+.psfx-c{grid-column:3;grid-row:3;font-size:11px;color:var(--mut);display:flex;flex-direction:column;justify-content:center;gap:1px;line-height:1.25;overflow:hidden;padding-left:4px}
+.psfx svg text{font:10.5px UIsym,KaTeX_Main,serif;fill:var(--mut)}
+.psfx svg text.hl{fill:#fff;paint-order:stroke;stroke:#0b0b0b;stroke-width:3px}
 .psfx-o{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none;z-index:1}
 .psfx-t{display:flex;flex-direction:column}
 .psfx .psfx-r{font-size:11px;padding:2px 6px;min-height:0;margin-top:3px;align-self:flex-start;border-color:var(--acc);color:var(--acc)}
+.psfx-h{position:relative;touch-action:none;z-index:2}
+.psfx-h::after{content:"";position:absolute;background:var(--line);border-radius:2px;transition:background .15s}
+.psfx-h:hover::after,.psfx-h.on::after{background:var(--acc)}
+.psfx-hv{grid-column:2;grid-row:1;cursor:col-resize}.psfx-hv::after{left:4px;width:2px;top:30%;height:40%}
+.psfx-hh{grid-column:1;grid-row:2;cursor:row-resize}.psfx-hh::after{top:4px;height:2px;left:30%;width:40%}
+.psfx-hd{grid-column:2;grid-row:2;cursor:nwse-resize}.psfx-hd::after{left:2px;top:2px;width:6px;height:6px;border-radius:50%}
 </style></head><body>
 <nav class="nav"><div class="navi"><span class="brand">Optics Toolbox</span><div class="tabs"><a href="#plate">Plane-parallel plate</a><a href="#defocus">Defocus</a><a href="#angles">Angles and sampling</a><a href="#strehl">Strehl and r₀</a><a href="#zernike">Zernike</a><a href="#fourier">2D Fourier</a><a href="#fibre">Fibre</a></div><a class="dl" id="dl" href="optics-toolbox-offline.html" download hidden>Download offline version</a></div></nav>
 <section id="v-plate" class="view">
