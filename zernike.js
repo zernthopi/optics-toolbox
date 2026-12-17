@@ -169,13 +169,23 @@ function drawPsd(){const s=$('z-psd');if(!s.clientWidth||!G2)return;const N=128,
  h+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="var(--acc)" stroke-width="2.2"/>`;
  const sel=S.sel.filter(j=>S.amp[j]&&j>1);for(const j of sel){const fa=Math.max(1,M_[j].n)/2/Dmm;if(Math.log10(fa)<x0||Math.log10(fa)>x1)continue;h+=`<line x1="${X(fa)}" x2="${X(fa)}" y1="${m.t}" y2="${H0-m.b}" stroke="var(--blue)" stroke-width="1" stroke-dasharray="3 3"/><text class="lb" x="${X(fa)+4}" y="${m.t+14}">Z${j}</text>`}
  s.innerHTML=h;$('z-psdc').textContent=`D = ${Dmm} mm: ${fv(df/Dmm)} to ${fv(nb*df/Dmm)} cycles/mm (${fv(df)} to ${nb*df} cycles per aperture). ∫ 2πf·PSD df gives σ = ${fv(Math.sqrt(v2))} nm, against RMS ${fv(G2.rms)} nm on the grid. Dashed lines: n/2 cycles per aperture for each selected mode.`}
-function drawInt(){const c=$('z-int');if(!c.clientWidth)return;const{w,h}=fit(c),x=c.getContext('2d'),R=256,W=comp(R),mk=mask(R),lt=(S.lt>0?S.lt:0.6328)*1000,al=S.td*Math.PI/180,ca=Math.cos(al),sa=Math.sin(al);
- let s=0,n=0,lo=Infinity,hi=-Infinity;for(let q=0;q<R*R;q++)if(mk[q]){s+=W[q];n++;lo=Math.min(lo,W[q]);hi=Math.max(hi,W[q])}const me=n?s/n:0;
- const o=document.createElement('canvas');o.width=o.height=R;const ox=o.getContext('2d'),img=ox.createImageData(R,R);
- for(let i=0;i<R;i++){const y=1-(2*i+1)/R;for(let k=0;k<R;k++){const q=i*R+k,p=4*q;if(!mk[q]){img.data[p+3]=0;continue}const xx=(2*k+1)/R-1,ph=TAU*(W[q]-me)/lt+TAU*S.tf*(xx*ca+y*sa+1)/2,v=Math.round(255*0.5*(1+Math.cos(ph)));img.data[p]=v;img.data[p+1]=v;img.data[p+2]=v;img.data[p+3]=255}}
+function drawInt(){const c=$('z-int');if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),lt=(S.lt>0?S.lt:0.6328)*1000,al=S.td*Math.PI/180,ca=Math.cos(al),sa=Math.sin(al);
+ // first pass at 128 to estimate the fringe count, then pick the grid
+ const sz0=Math.min(w,h);let R=256;{const r0=128,W0=comp(r0),m0=mask(r0);let fm=0;for(let i=0;i<r0;i++){const y=1-(2*i+1)/r0;for(let k=0;k+1<r0;k++){const q=i*r0+k;if(!m0[q]||!m0[q+1])continue;const xx=(2*k+1)/r0-1,t=2/r0*S.tf/2*TAU;const gx=TAU*(W0[q+1]-W0[q])/lt+TAU*S.tf*ca/r0,gy=i+1<r0&&m0[q+r0]?TAU*(W0[q+r0]-W0[q])/lt-TAU*S.tf*sa/r0:0;fm=Math.max(fm,Math.hypot(gx,gy)/TAU)}}
+  R=Math.round(Math.min(Math.max(256,sz0),800,Math.max(256,128*fm/0.3)))}
+ const W=comp(R),mk=mask(R);let s=0,n=0,lo=Infinity,hi=-Infinity;for(let q=0;q<R*R;q++)if(mk[q]){s+=W[q];n++;lo=Math.min(lo,W[q]);hi=Math.max(hi,W[q])}const me=n?s/n:0;
+ const PH=new Float32Array(R*R);for(let i=0;i<R;i++){const y=1-(2*i+1)/R;for(let k=0;k<R;k++){const q=i*R+k;if(!mk[q])continue;const xx=(2*k+1)/R-1;PH[q]=TAU*(W[q]-me)/lt+TAU*S.tf*(xx*ca+y*sa+1)/2}}
+ // local fringe frequency (fringes per pixel); fringes above ~0.5 per pixel would alias, so their contrast is faded to grey (what a detector would record)
+ const o=document.createElement('canvas');o.width=o.height=R;const ox=o.getContext('2d'),img=ox.createImageData(R,R);let nb=0;
+ for(let i=0;i<R;i++)for(let k=0;k<R;k++){const q=i*R+k,p=4*q;if(!mk[q]){img.data[p+3]=0;continue}
+  const gx=k+1<R&&mk[q+1]?PH[q+1]-PH[q]:k>0&&mk[q-1]?PH[q]-PH[q-1]:0,gy=i+1<R&&mk[q+R]?PH[q+R]-PH[q]:i>0&&mk[q-R]?PH[q]-PH[q-R]:0,f=Math.hypot(gx,gy)/TAU,g=Math.max(0,Math.min(1,(0.45-f)/0.2));if(f>0.45)nb++;
+  const v=Math.round(255*0.5*(1+g*Math.cos(PH[q])));img.data[p]=v;img.data[p+1]=v;img.data[p+2]=v;img.data[p+3]=255}
  ox.putImageData(img,0,0);x.clearRect(0,0,w,h);const sz=Math.min(w,h);x.imageSmoothingEnabled=true;x.drawImage(o,(w-sz)/2,(h-sz)/2,sz,sz);
- const pvw=n?(hi-lo)/lt:0,dens=pvw+S.tf;$('z-tfv').textContent=`${S.tf}`;
- $('z-intc').textContent=`PV = ${fv(pvw)} waves at ${fv(lt)} nm, so about ${fv(pvw)} fringes before tilt. One fringe = ${fv(lt)} nm of wavefront = ${fv(lt/2)} nm of surface in reflection.${dens>90?' Fringes are too dense to resolve here.':''}`}
+ const pvw=n?(hi-lo)/lt:0,dens=pvw+S.tf,fb=n?nb/n:0;$('z-tfv').textContent=`${S.tf}`;
+ // screen resolution check: the drawn image has sz device pixels across
+ const scr=R>sz?sz/R:1,warn=fb>0.02;
+ if(warn){const t=fb>0.002?`⚠ ${(100*fb).toFixed(fb<0.1?1:0)} % of the pupil: fringes too dense, shown grey`:'⚠ fringes close to the screen resolution';x.font=`${12*dpr}px ${getComputedStyle(document.body).fontFamily}`;const tw=x.measureText(t).width;x.fillStyle='rgba(0,0,0,.72)';x.fillRect((w-sz)/2+6*dpr,(h-sz)/2+6*dpr,tw+12*dpr,20*dpr);x.fillStyle='#ffb347';x.fillText(t,(w-sz)/2+12*dpr,(h-sz)/2+20*dpr)}
+ $('z-intc').textContent=`PV = ${fv(pvw)} waves at ${fv(lt)} nm, so about ${fv(pvw)} fringes before tilt. One fringe = ${fv(lt)} nm of wavefront = ${fv(lt/2)} nm of surface in reflection. Computed on ${R} × ${R} pixels.${fb>0.02?` Where the local fringe spacing falls below about 2 pixels the pattern would alias (false moiré fringes), so those zones fade to grey, as on a real detector. Lower the amplitude or the tilt fringes, or use a longer test wavelength, to resolve them.`:''}`}
 // 3D drag
 const c3=$('z-3d');let drag=null;
 c3.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,tilt];c3.setPointerCapture(e.pointerId);c3.style.cursor='grabbing'});

@@ -32,7 +32,7 @@ function makeScreen(){const dx=T.D/NP,df=1/(SN*dx),re=new Float64Array(SN*SN),im
 const RE=new Float64Array(NF*NF),IM=new Float64Array(NF*NF),LE=new Float64Array(NF*NF);let leN=0,hist=[],histC=[],seSum=0,scSum=0;
 const PH=new Float32Array(NP*NP),MK=new Uint8Array(NP*NP);let npix=0;
 for(let j=0;j<NP;j++)for(let i=0;i<NP;i++){const x=(2*i+1)/NP-1,y=(2*j+1)/NP-1;if(x*x+y*y<=1){MK[j*NP+i]=1;npix++}}
-function resetLE(){LE.fill(0);leN=0;hist=[];histC=[];seSum=0;scSum=0}
+function resetLE(){YM=0;LE.fill(0);leN=0;hist=[];histC=[];seSum=0;scSum=0}
 let SE=0,SL=0,SC=0;
 function frame(dt){if(!SCR)return;const dx=T.D/NP;if(playing)sx=(sx+T.v*dt*TS[T.ts]/dx)%SN;
  const amp=Math.pow(T.r0/100,-5/6)*(0.5/lam()),x0=Math.floor(sx),a=sx-x0;let sm=0,sxx=0,syy=0,sxv=0,syv=0;
@@ -44,11 +44,14 @@ function frame(dt){if(!SCR)return;const dx=T.D/NP;if(playing)sx=(sx+T.v*dt*TS[T.
  let mx=0;for(let k=0;k<NF*NF;k++){const v=RE[k]*RE[k]+IM[k]*IM[k];RE[k]=v;if(v>mx)mx=v}SE=mx/(npix*npix);SC=RE[0]/(npix*npix);
  if(playing){for(let k=0;k<NF*NF;k++)LE[k]+=RE[k];leN++;seSum+=SE;scSum+=SC;hist.push(SE);histC.push(SC);if(hist.length>300){hist.shift();histC.shift()}}
  let ml=0;if(leN)for(let k=0;k<NF*NF;k++)if(LE[k]>ml)ml=LE[k];SL=leN?ml/leN/(npix*npix):0}
+const RAD={};let YM=0;
 function drawPsf(id,arr,norm){const c=$(id);if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),Dr=T.D/r0l(),half=Math.max(24,Math.min(128,Math.round(4*(1.6*Dr+3)))),C=2*half,o=document.createElement('canvas');o.width=o.height=C;const ox=o.getContext('2d'),img=ox.createImageData(C,C);
  for(let v=0;v<C;v++)for(let u=0;u<C;u++){const kx=(u-half+NF)%NF,ky=(v-half+NF)%NF,I=arr[ky*NF+kx]/norm,t=(Math.log10(Math.max(I,1e-7))+5)/5,cl=inf(t),q=4*(v*C+u);img.data[q]=cl[0];img.data[q+1]=cl[1];img.data[q+2]=cl[2];img.data[q+3]=255}
   ox.putImageData(img,0,0);x.imageSmoothingEnabled=true;x.drawImage(o,0,0,w,h);
  {const at=(a,b)=>arr[((b%NF)+NF)%NF*NF+((a%NF)+NF)%NF]/norm,smp=(u,v)=>{const fx=u*4,fy=-v*4,i0=Math.floor(fx),j0=Math.floor(fy),a=fx-i0,b=fy-j0;return(at(i0,j0)*(1-a)+at(i0+1,j0)*a)*(1-b)+(at(i0,j0+1)*(1-a)+at(i0+1,j0+1)*a)*b};
   let pk=-1,pu=0,pv=0,st=0,sx=0,sy=0;for(let v=-half;v<half;v++)for(let u=-half;u<half;u++){const t=at(u,v);st+=t;sx+=t*u;sy+=t*v;if(t>pk){pk=t;pu=u/4;pv=-v/4}}
+  {const gu=st>0?sx/st:0,gv=st>0?sy/st:0,nb=half,A=new Float64Array(nb),Nn=new Float64Array(nb);for(let v=-half;v<half;v++)for(let u=-half;u<half;u++){const r=Math.hypot(u-gu,v-gv),b=Math.floor(r);if(b<nb){A[b]+=at(u,v);Nn[b]++}}
+   for(let b=0;b<nb;b++)A[b]=Nn[b]?A[b]/Nn[b]:0;RAD[id]=A}
   PSFX.draw(c,{f:smp,half:half/4,unit:'λ/D',through:'through the peak',log:true,dec:5,cx:pu,cy:pv,rect:[0,0,w,h],dpr,ctx:x});
   if(T.cog&&st>0){const gu=sx/st,gv=sy/st,X=u=>(u+half+0.5)/C*w,Y=v=>(v+half+0.5)/C*h,gx=X(gu),gy=Y(gv),r=8*dpr;
    x.strokeStyle='#7fe0ff';x.lineWidth=2*dpr;x.beginPath();x.arc(gx,gy,r,0,7);x.moveTo(gx-1.8*r,gy);x.lineTo(gx+1.8*r,gy);x.moveTo(gx,gy-1.8*r);x.lineTo(gx,gy+1.8*r);x.stroke();
@@ -73,6 +76,23 @@ function drawHist(){const s=$('t-hist'),W=s.clientWidth,H=s.clientHeight;if(!W)r
  const L=[['var(--acc)','','short exp., brightest speckle'],['var(--acc)','2 3','its time average'],['#ff9e57','','short exp., on axis'],['var(--ink)','','long exposure'],['var(--blue)','6 4','Kolmogorov']];
  const cw=(W-m.l)/2;L.forEach(([c,d,t],k)=>{const x0=m.l+(k%2)*cw,y0=12+Math.floor(k/2)*14;h+=`<line x1="${x0}" x2="${x0+16}" y1="${y0-4}" y2="${y0-4}" stroke="${c}" stroke-width="2" ${d?`stroke-dasharray="${d}"`:''}/><text x="${x0+21}" y="${y0}" style="font-size:10.5px">${t}</text>`});
  s.innerHTML=h}
+function J1(x){const ax=Math.abs(x);if(ax<8){const y=x*x;return x*(72362614232+y*(-7895059235+y*(242396853.1+y*(-2972611.439+y*(15704.4826+y*-30.16036606)))))/(144725228442+y*(2300535178+y*(18583304.74+y*(99447.43394+y*(376.9991397+y)))))}
+ const z=8/ax,y=z*z,xx=ax-2.356194491,a1=1+y*(0.183105e-2+y*(-0.3516396496e-4+y*(0.2457520174e-5-y*0.240337019e-6))),a2=0.04687499995+y*(-0.2002690873e-3+y*(0.8449199096e-5+y*(-0.88228987e-6+y*0.105787412e-6)));return Math.sqrt(0.636619772/ax)*(Math.cos(xx)*a1-z*Math.sin(xx)*a2)*(x<0?-1:1)}
+const airy=r=>{if(r<1e-9)return 1;const v=Math.PI*r;return(2*J1(v)/v)**2};
+function fwhmOf(A,dr){let p=0,ip=0;for(let b=0;b<A.length;b++)if(A[b]>p){p=A[b];ip=b}if(!(p>0))return NaN;for(let b=ip+1;b<A.length;b++)if(A[b]<p/2){const t=(A[b-1]-p/2)/(A[b-1]-A[b]);return 2*(b-0.5+t)*dr}return NaN}
+const amax=A=>{let p=0;for(const v of A)if(v>p)p=v;return p};
+function drawRad(){const s=$('t-rad'),W=s.clientWidth,H=s.clientHeight;if(!W||!RAD['t-se'])return;const lg=!!T.rlog,m={l:52,r:14,t:14,b:34},dr=0.25,se=RAD['t-se'],le=RAD['t-le'],nb=se.length,rmax=Math.min(nb*dr,Math.max(4,0.98*T.D/r0l()*2.2)),X=r=>m.l+r/rmax*(W-m.l-m.r),lo=-4,ym=lg?1:(()=>{const need=Math.max(0.02,1.15*Math.max(amax(se),le&&leN?amax(le):0));if(need>YM||need<YM/2.5){const t=Math.min(1.05,need*1.25),p=10**Math.floor(Math.log10(t)),q=t/p;YM=(q<=1.2?1.2:q<=1.5?1.5:q<=2?2:q<=2.5?2.5:q<=3?3:q<=4?4:q<=5?5:q<=6?6:q<=8?8:10)*p}return YM})(),Y=v=>lg?m.t+(1-(Math.log10(Math.max(v,1e-4))-lo)/(-lo))*(H-m.t-m.b):m.t+(1-Math.min(1,Math.max(0,v/ym)))*(H-m.t-m.b);
+ let h='';if(lg)for(let e=0;e>=lo;e--)h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(10**e)+4}" text-anchor="end">${e===0?'1':'10'+String(e).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d])}</text>`;
+ else for(let k=0;k<=4;k++)h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(k/4*ym)}" y2="${Y(k/4*ym)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(k/4*ym)+4}" text-anchor="end">${+(k/4*ym).toPrecision(2)}</text>`;
+ const st=rmax>20?5:rmax>8?2:1;for(let r=0;r<=rmax+1e-9;r+=st)h+=`<line x1="${X(r)}" x2="${X(r)}" y1="${H-m.b}" y2="${H-m.b+4}" stroke="var(--mut)"/><text x="${X(r)}" y="${H-m.b+17}" text-anchor="middle">${r}</text>`;
+ h+=`<text x="${(m.l+W-m.r)/2}" y="${H-3}" text-anchor="middle">radius from the PSF centroid (λ/D) · intensity in units of the diffraction-limited peak</text>`;
+ const curve=(A,col,wd,dash,off=0.5)=>{let p='';for(let b=0;b<A.length&&(b+off)*dr<=rmax;b++)p+=(b?'L':'M')+X((b+off)*dr).toFixed(1)+','+Y(A[b]).toFixed(1);return`<path d="${p}" fill="none" stroke="${col}" stroke-width="${wd}" ${dash?`stroke-dasharray="${dash}"`:''}/>`};
+ const AI=Array.from({length:Math.ceil(rmax/dr)+1},(_,b)=>airy(b*dr));h+=curve(AI,'var(--mut)',1.4,'5 4',0);if(le&&leN)h+=curve(le,'var(--ink)',2.2);h+=curve(se,'var(--acc)',1.8);
+ const mas=lam()*1e-6/T.D*206264806.2,fw=[['Airy',1.029,'var(--mut)'],['short exp.',fwhmOf(se,dr),'var(--acc)'],['long exp.',leN&&le?fwhmOf(le,dr):NaN,'var(--ink)']];
+ let lab=[];fw.forEach(([n,f,c],k)=>{if(!isFinite(f))return;const A=n==='Airy'?AI:n==='short exp.'?se:le,hm=amax(A)/2;if(!lg&&hm>ym)return lab.push(`<tspan style="fill:${c}">${n}: FWHM ${f.toFixed(2)} λ/D = ${(f*mas).toFixed(f*mas<10?2:1)} mas (peak 1, off scale)</tspan>`);h+=`<line x1="${X(0)}" x2="${X(f/2)}" y1="${Y(hm)}" y2="${Y(hm)}" stroke="${c}" stroke-width="1.6"/><line x1="${X(f/2)}" x2="${X(f/2)}" y1="${Y(hm)-6}" y2="${Y(hm)+6}" stroke="${c}" stroke-width="1.6"/>`;lab.push(`<tspan style="fill:${c}">${n}: FWHM ${f.toFixed(2)} λ/D = ${(f*mas).toFixed(f*mas<10?2:1)} mas</tspan>`)});
+ const see=0.98*T.D/r0l();lab.push(`<tspan style="fill:var(--blue)">seeing FWHM 0.98 λ/r₀ = ${see.toFixed(2)} λ/D (dotted line at its half-width)</tspan>`);
+ if(see<=rmax)h+=`<line x1="${X(see/2)}" x2="${X(see/2)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--blue)" stroke-dasharray="3 4"/>`;
+ {const x0=Math.max(X(Math.min(rmax*0.42,6)),m.l+150),y0=m.t+16;h+=`<rect x="${x0-10}" y="${y0-14}" width="${W-m.r-x0+6}" height="${lab.length*17+8}" rx="5" fill="rgba(0,0,0,.55)"/>`;lab.forEach((t,k)=>{h+=`<text class="lb" x="${x0}" y="${y0+k*17}">${t}</text>`})}s.innerHTML=h}
 // side view
 let ED=null,sideW=0;
 function makeEddies(W,H){const r=seeded(97),n=42,rmin=0.018*W,rmax=W*(0.06+0.2*T.L0/100);ED=[];for(let k=0;k<n;k++){const u=r(),rad=rmin*Math.pow(rmax/rmin,Math.pow(u,1.7));ED.push({x:r()*W*1.3-0.15*W,y:H*(0.15+0.6*r()),r:rad,s:(r()<0.5?-1:1)*(0.5+0.5*r())*Math.pow(rad/rmax,1/3),sp:0.6+0.8*r()})}sideW=W}
@@ -85,19 +105,20 @@ function drawSide(dt){const c=$('t-side');if(!c.clientWidth)return;const{w,h,dpr
   const ends=L===0||L===K-1;x.lineWidth=(ends?2.4:1.1)*dpr;x.strokeStyle=ends?'#ffd21f':'rgba(220,220,214,.55)';x.stroke()}
  x.fillStyle='#ffd21f';x.font=`${13*dpr}px ${FONT}`;x.fillText('incoming plane wave',10*dpr,y0-6*dpr>12*dpr?y0-6*dpr:y0+16*dpr);x.fillText('wavefront at the pupil',10*dpr,h-8*dpr)}
 function kf(){const l=lam(),r=r0l(),Dr=T.D/r,see=0.98*l*1e-6/r/AS,t0=T.v>0?0.314*r/T.v*1e3:Infinity;
- $('t-kf').innerHTML=[['r₀ at λ',`${p3(r*100)} cm`,`λ = ${l.toFixed(2)} µm`],['D/r₀',p3(Dr),`≈ ${Math.round(Dr*Dr)} speckles`],['Seeing FWHM',`${p3(see)}″`,`${p3(0.98*Dr)} λ/D`],['τ₀ at λ',isFinite(t0)?`${p3(t0)} ms`:'∞','0.314 r₀ / v'],['Short-exposure Strehl',pc(SE),`brightest speckle · mean ${pc(leN?seSum/leN:0)}`],['Long-exposure Strehl',pc(SL),`${leN} frames · Kolmogorov ≈ ${pc(thLE())} · mean on-axis ${pc(leN?scSum/leN:0)}`]]
-  .map((k,i)=>`<div class="${i===5?'hot':''}"><span>${k[0]}</span><b class="num">${k[1]}</b><span>${k[2]}</span></div>`).join('');
+ $('t-kf').innerHTML=[['r₀ at λ',`${p3(r*100)} cm`,`λ = ${l.toFixed(2)} µm`],['D/r₀',p3(Dr),`≈ ${Math.round(Dr*Dr)} speckles`],['Seeing FWHM',`${p3(see)}″`,`${p3(0.98*Dr)} λ/D`],['τ₀ at λ',isFinite(t0)?`${p3(t0)} ms`:'∞','0.314 r₀ / v'],['Phase variance',`${p3((T.tt?0.134:1.03)*Math.pow(Dr,5/3))} rad²`,T.tt?'0.134 (D/r₀)^5/3, tip-tilt removed':'1.03 (D/r₀)^5/3'],['λ/D',`${p3(l*1e-6/T.D*206264806.2)} mas`,`D = ${T.D} m`],['Short-exposure Strehl',pc(SE),`brightest speckle · mean ${pc(leN?seSum/leN:0)}`],['Long-exposure Strehl',pc(SL),`${leN} frames · Kolmogorov ≈ ${pc(thLE())} · mean on-axis ${pc(leN?scSum/leN:0)}`]]
+  .map((k,i)=>`<div class="${i===7?'hot':''}"><span>${k[0]}</span><b class="num">${k[1]}</b><span>${k[2]}</span></div>`).join('');
  $('t-warn').textContent=(NP/Dr<3?`The pupil has ${(NP/Dr).toFixed(1)} pixels per r₀ (fewer than 3): phase under-sampled, results approximate. `:'')+`Screen 8D long, repeats every ${T.v>0?p3(8*T.D/T.v/TS[T.ts]):'∞'} s at this playback speed. The short-exposure Strehl is the brightest speckle of each frame, wherever it lands; the long exposure is the peak of the summed image. The brightest speckle wanders and changes, so the mean of the frame peaks is always above the peak of the mean: short > long, even with tip-tilt corrected. The on-axis short-exposure value (orange) averages to the long-exposure intensity on axis. Dashed purple: Kolmogorov estimate (L₀ = ∞, infinite average). A finite L₀ and the finite screen reduce the image motion, so the measured long-exposure Strehl is higher, especially without tip-tilt correction.`}
 let rgT=0;
 const lab=()=>{$('t-lv').textContent=`${lam().toFixed(2)} µm`;$('t-r0v').textContent=`${T.r0} cm`;$('t-vv').textContent=`${T.v} m/s`;$('t-L0v').textContent=`${T.L0} m`;$('t-Dv').textContent=`${T.D} m`;$('t-tsv').textContent=TS[T.ts]===1?'real time':`×${TS[T.ts]}`};
 for(const[id,k,regen,reset]of[['t-l','l',0,1],['t-r0','r0',0,1],['t-v','v',0,0],['t-L0','L0',1,1],['t-D','D',1,1],['t-ts','ts',0,0]]){$(id).value=T[k];$(id).addEventListener('input',e=>{T[k]=+e.target.value;lab();if(k==='L0'){ED=null}if(regen){clearTimeout(rgT);rgT=setTimeout(makeScreen,150)}else if(reset)resetLE();saveT()})}
 $('t-tt').checked=T.tt;$('t-tt').addEventListener('change',e=>{T.tt=e.target.checked;resetLE();saveT()});
+$('t-rlog').checked=!!T.rlog;$('t-rlog').addEventListener('change',e=>{T.rlog=e.target.checked;saveT()});
 $('t-hlog').checked=T.hlog!==false;$('t-hlog').addEventListener('change',e=>{T.hlog=e.target.checked;saveT()});
 $('t-cog').checked=!!T.cog;$('t-cog').addEventListener('change',e=>{T.cog=e.target.checked;saveT()});
 $('t-play').addEventListener('click',()=>{playing=!playing;$('t-play').textContent=playing?'Pause':'Play'});
 $('t-rst').addEventListener('click',resetLE);
 let vis=false,last=0;const io=new IntersectionObserver(es=>{vis=es.some(e=>e.isIntersecting)});io.observe($('t-side'));
-function loop(t){requestAnimationFrame(loop);const dt=last?Math.min(0.1,(t-last)/1000):0;last=t;if(!vis||$('v-strehl').hidden)return;frame(dt);drawSide(dt);drawPhase();drawPsf('t-se',RE,npix*npix);if(leN)drawPsf('t-le',LE,leN*npix*npix);drawHist();kf()}
+function loop(t){requestAnimationFrame(loop);const dt=last?Math.min(0.1,(t-last)/1000):0;last=t;if(!vis||$('v-strehl').hidden)return;frame(dt);drawSide(dt);drawPhase();drawPsf('t-se',RE,npix*npix);if(leN)drawPsf('t-le',LE,leN*npix*npix);drawHist();drawRad();kf()}
 lab();makeScreen();requestAnimationFrame(loop);
 // ================= Error budget =================
 const EX=[{n:'Fitting',v:80,e:'fit'},{n:'Aliasing',v:45,e:'alias'},{n:'Servo lag (temporal)',v:60,e:'servo'},{n:'WFS noise',v:40},{n:'Anisoplanatism',v:50,e:'aniso'},{n:'NCPA',v:40},{n:'Telescope and calibration',v:50},{n:'Chromatic and differential refraction',v:20},{n:'Scintillation',v:10}];

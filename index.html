@@ -414,6 +414,7 @@ td.r,th.r{text-align:right}
 @media(max-width:900px){.tb,.bud{grid-template-columns:minmax(0,1fr)}.tb .side{aspect-ratio:1.2}}
 @media(max-width:520px){.tb4{grid-template-columns:minmax(0,1fr)}}
 
+.tb4 .fig.trad{aspect-ratio:auto;height:clamp(260px,24vw,340px);background:transparent}
 </style>
 <header class="band hd2" style="padding-bottom:12px"><div class="wrap"><h1>Strehl ratio and r₀ versus wavelength</h1><p>Maréchal for the Strehl ratio of a given wavefront; Kolmogorov turbulence for r₀, seeing, τ₀, θ₀ and the residual after correcting the first J modes. Starting values are examples (ELT, 0.8″ seeing).</p></div></header>
 <div class="band" style="padding-top:8px"><div class="wrap st">
@@ -455,15 +456,16 @@ td.r,th.r{text-align:right}
   <button type="button" id="t-play">Pause</button><button type="button" id="t-rst">Reset long exposure</button>
  </div>
  <div class="tb">
-  <div><h3>Plane wave through turbulent cells</h3><div class="fig side"><canvas id="t-side" role="img" aria-label="Side view of wavefronts distorted by drifting turbulent cells"></canvas></div></div>
+  <div><h3>Plane wave through turbulent cells</h3><div class="fig side"><canvas id="t-side" role="img" aria-label="Side view of wavefronts distorted by drifting turbulent cells"></canvas></div>
+   <div class="kf" id="t-kf" style="margin-top:14px;grid-template-columns:repeat(2,minmax(0,1fr))"></div></div>
   <div class="tb4">
-   <div><h3>Pupil phase (rad)</h3><div class="fig"><canvas id="t-ph" role="img" aria-label="Turbulent phase over the pupil"></canvas></div></div>
    <div><h3>Short-exposure PSF</h3><div class="fig"><canvas id="t-se" role="img" aria-label="Instantaneous speckle PSF"></canvas></div></div>
+   <div><h3>Pupil phase (rad)</h3><div class="fig"><canvas id="t-ph" role="img" aria-label="Turbulent phase over the pupil"></canvas></div></div>
    <div><h3>Long-exposure PSF</h3><div class="fig"><canvas id="t-le" role="img" aria-label="Accumulated long-exposure PSF"></canvas></div></div>
    <div><h3 style="display:flex;justify-content:space-between;align-items:center;gap:10px">Strehl over time<label class="chk" style="font-size:13px;font-weight:400"><input type="checkbox" id="t-hlog"> Log scale</label></h3><div class="fig"><svg id="t-hist" class="sv" role="img" aria-label="Strehl ratio history"></svg></div></div>
+   <div style="grid-column:1/-1"><h3 style="display:flex;justify-content:space-between;align-items:center;gap:10px">Azimuthally averaged PSF<label class="chk" style="font-size:13px;font-weight:400"><input type="checkbox" id="t-rlog"> Log scale</label></h3><div class="fig trad"><svg id="t-rad" class="sv" role="img" aria-label="Azimuthally averaged short and long exposure PSFs with their FWHM"></svg></div></div>
   </div>
  </div>
- <div class="kf" id="t-kf" style="margin-top:14px"></div>
  <p class="hint" id="t-warn" style="margin-top:8px"></p>
 </div></div></div>
 
