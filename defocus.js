@@ -1,7 +1,7 @@
 {
 const $=id=>document.getElementById(id);
 const PI=Math.PI,TAU=2*PI;
-const DEF={N:17.75,lam:1,dz:1,c:15,norm:false,log:false,zs:null};
+const DEF={N:17.75,lam:1,dz:1,c:15,norm:false,log:false,zs:null,ext:true,img:'usaf',fov:1000,st2:false};
 let P={...DEF};
 try{const s=JSON.parse(localStorage.getItem('optDef1')||'null');if(s)P={...DEF,...s}}catch(e){}
 const save=()=>{try{localStorage.setItem('optDef1',JSON.stringify(P))}catch(e){}};
@@ -21,9 +21,12 @@ function geo(){const N=Math.max(0.6,P.N),NA=Math.min(0.999,1/(2*N)),lam=P.lam*1e
  let m1=0,m2=0;const K=400;for(let i=0;i<K;i++){const r=(i+0.5)/K,w=1-Math.sqrt(1-NA*NA*r*r),g=2*r/K;m1+=w*g;m2+=w*w*g}
  const k=Math.sqrt(Math.max(0,m2-m1*m1)),kpv=1-Math.sqrt(1-NA*NA),sm=Math.sqrt(-Math.log(0.8))/TAU*lam;
  return{N,NA,lam,dz,c,tu,k,kpv,dofR:lam/4/kpv,dofM:sm/k,dofG:c/(2*tu),sd:k*dz}}
-function onAxis(g,z,ns){let re=0,im=0;const kk=TAU/g.lam;for(let i=0;i<ns;i++){const s=(i+0.5)/ns,ph=kk*z*(1-Math.sqrt(1-g.NA*g.NA*s));re+=Math.cos(ph);im-=Math.sin(ph)}re/=ns;im/=ns;return re*re+im*im}
-function nsFor(g,zm,rm){const kk=TAU/g.lam;return Math.min(900,Math.max(48,Math.ceil(1.3*(kk*zm*g.kpv+kk*g.NA*rm))+48))}
-function profile(g,z,rs,ns){const kk=TAU/g.lam,cr=new Float64Array(ns),ci=new Float64Array(ns),sq=new Float64Array(ns);for(let i=0;i<ns;i++){const s=(i+0.5)/ns,ph=kk*z*(1-Math.sqrt(1-g.NA*g.NA*s));cr[i]=Math.cos(ph)/ns;ci[i]=-Math.sin(ph)/ns;sq[i]=Math.sqrt(s)}
+const NSMAX=3000,needNs=(g,zm,rm)=>{const kk=TAU/g.lam;return Math.ceil(1.3*(kk*Math.abs(zm)*g.kpv+kk*g.NA*rm))+48};
+// geometric (ray) limit for defocus of many waves: uniform disc of radius |z| tan u carrying the same energy
+function geoI(g,r,z){const kk=TAU/g.lam,R=Math.max(Math.abs(z)*g.tu,0.61*g.lam/g.NA);return r<=R?Math.min(1,4/((kk*g.NA*R)**2)):0}
+function onAxis(g,z,ns){if(needNs(g,z,0)>NSMAX)return geoI(g,0,z);let re=0,im=0;const kk=TAU/g.lam;for(let i=0;i<ns;i++){const s=(i+0.5)/ns,ph=kk*z*(1-Math.sqrt(1-g.NA*g.NA*s));re+=Math.cos(ph);im-=Math.sin(ph)}re/=ns;im/=ns;return re*re+im*im}
+function nsFor(g,zm,rm){const kk=TAU/g.lam;return Math.min(3000,Math.max(48,Math.ceil(1.3*(kk*zm*g.kpv+kk*g.NA*rm))+48))}
+function profile(g,z,rs,ns){if(needNs(g,z,rs[rs.length-1])>NSMAX)return rs.map(r=>geoI(g,r,z));const kk=TAU/g.lam,cr=new Float64Array(ns),ci=new Float64Array(ns),sq=new Float64Array(ns);for(let i=0;i<ns;i++){const s=(i+0.5)/ns,ph=kk*z*(1-Math.sqrt(1-g.NA*g.NA*s));cr[i]=Math.cos(ph)/ns;ci[i]=-Math.sin(ph)/ns;sq[i]=Math.sqrt(s)}
  return rs.map(r=>{const v=kk*g.NA*r;let a=0,b=0;for(let i=0;i<ns;i++){const j=J0(v*sq[i]);a+=j*cr[i];b+=j*ci[i]}return a*a+b*b})}
 
 // ---------- key figures ----------
@@ -35,8 +38,8 @@ function figs(g){const S=Math.exp(-((TAU*g.sd/g.lam)**2)),Sx=onAxis(g,g.dz,nsFor
 
 // ---------- caustic map ----------
 let CAU=null;
-function ranges(g){let zm=Math.max(3*g.dofR,1.6*g.dofG,1e-6);if(g.dz<=4*zm)zm=Math.max(zm,1.15*g.dz);const rm=Math.max(1.1*zm*g.tu,3.2*g.lam*g.N,0.65*g.c);return{zm,rm}}
-function cauCalc(g){const{zm,rm}=ranges(g),nz=420,nr=110,ns=nsFor(g,zm,rm),kk=TAU/g.lam,sq=new Float64Array(ns),J=new Float64Array(nr*ns),Er=new Float64Array(ns),Ei=new Float64Array(ns),I=new Float32Array(nz*nr);
+function ranges(g){let zm=Math.max(3*g.dofR,1.6*g.dofG,1e-6);if(P.ext||g.dz<=4*zm)zm=Math.max(zm,1.15*g.dz);const rm=Math.max(1.1*zm*g.tu,3.2*g.lam*g.N,0.65*g.c);return{zm,rm}}
+function cauCalc(g){{const{zm,rm}=ranges(g);if(needNs(g,zm,rm)>NSMAX){const nz=420,nr=110,I=new Float32Array(nz*nr);for(let q=0;q<nz;q++){const z=-zm+(q+0.5)/nz*2*zm;for(let j=0;j<nr;j++)I[q*nr+j]=geoI(g,(j+0.5)/nr*rm,z)}CAU={I,nz,nr,zm,rm,geo:true};return}}const{zm,rm}=ranges(g),ns=nsFor(g,zm,rm),nz=ns>1200?300:420,nr=ns>1200?90:110,kk=TAU/g.lam,sq=new Float64Array(ns),J=new Float64Array(nr*ns),Er=new Float64Array(ns),Ei=new Float64Array(ns),I=new Float32Array(nz*nr);
  for(let i=0;i<ns;i++)sq[i]=Math.sqrt((i+0.5)/ns);
  for(let j=0;j<nr;j++){const v=kk*g.NA*(j+0.5)/nr*rm;for(let i=0;i<ns;i++)J[j*ns+i]=J0(v*sq[i])}
  for(let q=0;q<nz;q++){const z=-zm+(q+0.5)/nz*2*zm;for(let i=0;i<ns;i++){const ph=kk*z*(1-Math.sqrt(1-g.NA*g.NA*(i+0.5)/ns));Er[i]=Math.cos(ph);Ei[i]=-Math.sin(ph)}
@@ -65,7 +68,7 @@ function cauDraw(g){const c=$('df-cau');if(!c.clientWidth||!CAU)return;const{w,h
  x.save();x.translate(14*dpr,m.t+H/2);x.rotate(-PI/2);x.textAlign='center';x.fillText(`radius (${ru})`,0,0);x.restore();
  x.textAlign='left';x.fillStyle='#ffd21f';x.fillText(`λ/4: ±${len(g.dofR)}`,Math.min(X(g.dofR)+6*dpr,w-110*dpr),m.t+16*dpr);{const t=`c = ${len(g.c)}: ±${len(g.dofG)}`,tx=Math.min(X(g.dofG)+6*dpr,w-160*dpr),ty=Math.max(m.t+34*dpr,Y(g.c/2)-8*dpr),tw=x.measureText(t).width;x.fillStyle='rgba(0,0,0,.65)';x.fillRect(tx-3*dpr,ty-13*dpr,tw+6*dpr,17*dpr);x.fillStyle='#c79bff';x.fillText(t,tx,ty)}
  x.fillStyle='#7fe0ff';if(g.dz<=zm)x.fillText(`Δz ${len(g.dz)}`,Math.min(X(g.dz)+6*dpr,w-90*dpr),m.t+H-8*dpr);else{x.textAlign='right';x.fillText(`Δz = ${len(g.dz)} is off the map →`,m.l+W-6*dpr,m.t+H-8*dpr)}
- $('df-cap').textContent=`F/${P.N}, λ = ${P.lam} µm, sin u = 1/2N. Radius stretched ×${f3((2*zm)/(2*rm)*(H/W))} relative to z. ${P.norm?'Each plane normalised to its own peak.':'Intensity normalised to the in-focus peak.'}`}
+ $('df-cap').textContent=`F/${P.N}, λ = ${P.lam} µm, sin u = 1/2N. Radius stretched ×${f3((2*zm)/(2*rm)*(H/W))} relative to z. ${P.norm?'Each plane normalised to its own peak.':'Intensity normalised to the in-focus peak.'}${CAU.geo?' Defocus of many waves: the map uses the geometric (ray) model.':''}${!P.norm&&zm>30*g.dofR?' Tick “Normalise each plane” to see the beam far from focus.':''}`}
 
 // ---------- Strehl vs defocus ----------
 function strDraw(g){const s=$('df-str'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const{zm}=ranges(g),m={l:46,r:14,t:30,b:36},[zu,zf]=unit(zm),X=z=>m.l+(z+zm)/(2*zm)*(W-m.l-m.r),Y=v=>m.t+(1-v)*(H-m.t-m.b),ns=nsFor(g,zm,0);
@@ -106,22 +109,64 @@ function psfDraw(g){const c=$('df-psf');if(!c.clientWidth)return;scanUI(g);const
  // figures
  const kk=TAU/g.lam,tot=4*PI/((kk*g.NA)**2),ne=240,re=g.c/2;let ee=0;{const rr=Array.from({length:ne},(_,i)=>(i+0.5)/ne*re),Ie=profile(g,z,rr,nsFor(g,Math.abs(z),re));for(let i=0;i<ne;i++)ee+=Ie[i]*TAU*rr[i]*(re/ne)}ee/=tot;
  const S=onAxis(g,z,nsFor(g,Math.abs(z),0)),sd=g.k*Math.abs(z);
- $('df-sh').textContent=`PSF at the scan plane, z = ${len(z)}`;
+ $('df-sh').textContent=`Scan plane z = ${len(z)}`;
  $('df-skf').innerHTML=[['Scan plane z',len(z),Math.abs(z)<=g.dofR?'inside the λ/4 depth of focus':'outside the λ/4 depth of focus'],['Strehl (on axis)',pc(S),`peak ${pc(pk)} of in-focus`],['RMS WFE',nm(sd),`${f3(sd/g.lam)} λ`],['Geometric blur Ø',len(2*Math.abs(z)*g.tu),`Airy Ø ${len(2.44*g.lam*g.N)}`],['Energy inside c',pc(Math.min(1,ee)),`disc Ø ${len(g.c)}`],['Within ±cN?',Math.abs(z)<=g.dofG?'Yes':'No',`±${len(g.dofG)}`]].map(r=>`<div><span>${r[0]}</span><b class="num">${r[1]}</b><span>${r[2]}</span></div>`).join('')}
+// ---------- image blurred by the scan-plane PSF ----------
+const NI=256,NQ=512;
+function fft1(re,im,o,st,n,inv){for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){const a=o+i*st,c=o+j*st;let t=re[a];re[a]=re[c];re[c]=t;t=im[a];im[a]=im[c];im[c]=t}}
+ for(let L=2;L<=n;L<<=1){const h=L>>1,ang=(inv?2:-2)*PI/L,wr=Math.cos(ang),wi=Math.sin(ang);for(let s=0;s<n;s+=L){let cr=1,ci=0;for(let k=0;k<h;k++){const a=o+(s+k)*st,b=o+(s+k+h)*st,xr=re[b]*cr-im[b]*ci,xi=re[b]*ci+im[b]*cr;re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+function fft2(re,im,n,inv){for(let j=0;j<n;j++)fft1(re,im,j*n,1,n,inv);for(let i=0;i<n;i++)fft1(re,im,i,n,n,inv)}
+let IMG=null,IMGF=null,UPL=null;
+function makeImg(){const c=document.createElement('canvas');c.width=c.height=NI;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,NI,NI);x.fillStyle='#fff';x.strokeStyle='#fff';
+ const k=P.img;
+ if(k==='usaf'){let y=14;for(const wd of[12,9,7,5,4,3,2,1.5]){let xx=14;for(let g=0;g<2;g++){for(let b=0;b<3;b++){if(g===0)x.fillRect(xx+b*2*wd,y,wd,5*wd);else x.fillRect(xx,y+b*2*wd,5*wd,wd)}xx+=Math.max(6*wd,5*wd)+10}y+=5*wd+10;if(y>NI-20)break}
+  x.font='bold 46px sans-serif';x.fillText('F',170,90);x.fillRect(150,130,90,2);x.fillRect(150,150,90,1);x.beginPath();x.arc(195,205,30,0,7);x.lineWidth=2;x.stroke()}
+ else if(k==='star'){const n=36,cx=NI/2,cy=NI/2,R=NI*0.47;for(let i=0;i<n;i++){const a0=i*2*PI/n,a1=a0+PI/n;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,a0,a1);x.closePath();x.fill()}}
+ else if(k==='pts'){for(let j=0;j<5;j++)for(let i=0;i<5;i++)x.fillRect(Math.round((i+0.5)*NI/5),Math.round((j+0.5)*NI/5),1,1)}
+ else if(k==='text'){x.textAlign='center';x.font='bold 70px sans-serif';x.fillText('ELT',NI/2,90);x.font='36px serif';x.fillText('MOSAIC',NI/2,150);x.font='20px sans-serif';x.fillText('HARMONI · λ/D',NI/2,195);x.font='12px sans-serif';x.fillText('small print 12 px',NI/2,230)}
+ else if(k==='fib'){const pix=P.fov/NI,r=Math.max(0.6,P.c/2/pix);for(let j=0;j<3;j++)for(let i=0;i<3;i++){x.beginPath();x.arc((i+0.5)*NI/3,(j+0.5)*NI/3,r,0,7);x.fill()}}
+ else if(k==='up'&&UPL){const s=Math.min(UPL.width,UPL.height);x.drawImage(UPL,(UPL.width-s)/2,(UPL.height-s)/2,s,s,0,0,NI,NI)}
+ const d=x.getImageData(0,0,NI,NI).data;IMG=new Float32Array(NI*NI);for(let q=0;q<NI*NI;q++)IMG[q]=(0.2126*d[4*q]+0.7152*d[4*q+1]+0.0722*d[4*q+2])/255;
+ // spectrum of the image, padded with its border level so the padding adds no edge
+ let bs=0;for(let t=0;t<NI;t++)bs+=IMG[t]+IMG[(NI-1)*NI+t]+IMG[t*NI]+IMG[t*NI+NI-1];const bg=bs/(4*NI),o=(NQ-NI)/2,re=new Float64Array(NQ*NQ).fill(bg),im=new Float64Array(NQ*NQ);
+ for(let j=0;j<NI;j++)for(let i=0;i<NI;i++)re[(j+o)*NQ+i+o]=IMG[j*NI+i];fft2(re,im,NQ,false);IMGF={re,im}}
+function grayDraw(c,A,mx,g,lab){if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),o=document.createElement('canvas');o.width=o.height=NI;const ox=o.getContext('2d'),img=ox.createImageData(NI,NI);
+ for(let q=0;q<NI*NI;q++){const v=Math.max(0,Math.min(255,Math.round(255*A[q]/mx)));img.data[4*q]=img.data[4*q+1]=img.data[4*q+2]=v;img.data[4*q+3]=255}ox.putImageData(img,0,0);x.imageSmoothingEnabled=true;x.drawImage(o,0,0,w,h);
+ const um=P.fov,bar=[1,2,5,10,20,50,100,200,500,1000,2000,5000].find(b=>b/um*w>w/6)||um/4,bw=bar/um*w;x.fillStyle='#ffd21f';x.fillRect(10*dpr,h-14*dpr,bw,3*dpr);x.font=`${12*dpr}px UIsym,KaTeX_Main,serif`;x.fillText(`${bar} µm`,10*dpr,h-20*dpr);
+ if(lab){x.fillStyle='#fff';x.fillText(lab,10*dpr,18*dpr)}}
+let OUT=null;
+function imgDraw(g){const ci=$('df-in'),co=$('df-out');if(!ci.clientWidth)return;if(!IMG)makeImg();
+ const z=scanZ(g),{zm}=ranges(g);
+ const pix=P.fov*1e-3/NI,rmax=Math.min(NQ/2*pix,1.5*Math.abs(z)*g.tu+15*1.22*g.lam*g.N),nr=700,rs=Array.from({length:nr},(_,i)=>i/(nr-1)*rmax),I=profile(g,z,rs,nsFor(g,Math.abs(z),rmax)),dr=rs[1]-rs[0];
+ const kr=new Float64Array(NQ*NQ),ki=new Float64Array(NQ*NQ);let ks=0;
+ for(let j=0;j<NQ;j++){const dy=(j<NQ/2?j:j-NQ)*pix;for(let i=0;i<NQ;i++){const dx=(i<NQ/2?i:i-NQ)*pix,f=Math.hypot(dx,dy)/dr,a=Math.floor(f);const v=a>=nr-1?0:I[a]*(1-(f-a))+I[a+1]*(f-a);kr[j*NQ+i]=v;ks+=v}}
+ if(ks>0)for(let q=0;q<kr.length;q++)kr[q]/=ks;fft2(kr,ki,NQ,false);
+ const re=new Float64Array(NQ*NQ),im=new Float64Array(NQ*NQ);for(let q=0;q<re.length;q++){const a=IMGF.re[q],b=IMGF.im[q],c=kr[q],d=ki[q];re[q]=a*c-b*d;im[q]=a*d+b*c}fft2(re,im,NQ,true);
+ const o=(NQ-NI)/2,n2=NQ*NQ;OUT=new Float32Array(NI*NI);let mo=0,mi=0;for(let j=0;j<NI;j++)for(let i=0;i<NI;i++){const v=Math.max(0,re[(j+o)*NQ+i+o]/n2);OUT[j*NI+i]=v;if(v>mo)mo=v}for(const v of IMG)if(v>mi)mi=v;
+ grayDraw(ci,IMG,mi||1,g,'');grayDraw(co,OUT,P.st2?(mo||1):(mi||1),g,`z = ${len(z)}${P.st2?' · stretched ×'+f3((mi||1)/(mo||1)):''}`);
+ $('df-oh').textContent=`After defocus, z = ${len(z)}`;
+ $('df-icap').textContent=`Image ${P.fov} µm wide, ${NI} × ${NI} pixels of ${f3(P.fov/NI)} µm. Airy diameter ${len(2.44*g.lam*g.N)} = ${f3(2.44*g.lam*g.N*1000/(P.fov/NI))} pixels; geometric blur at z: ${len(2*Math.abs(z)*g.tu)}. The PSF is sampled at the pixel centres${P.fov/NI>1.22*g.lam*g.N*1000?': the image pixels are coarser than the Airy core, so in focus the PSF is under-resolved':''}.`}
 // ---------- controls ----------
 const pairs=[['N','df-FR','df-FN'],['lam','df-LR','df-LN'],['dz','df-ZR','df-ZN'],['c','df-CR','df-CN']];
-function sync(){for(const[k,r,n]of pairs){$(r).value=P[k];$(n).value=P[k]}$('df-norm').checked=P.norm;$('df-log').checked=P.log}
+const zS=v=>v>0?Math.log10(v):-3.2,zV=s=>s<-3?0:+(10**s).toPrecision(3);
+function sync(){for(const[k,r,n]of pairs){$(r).value=k==='dz'?zS(P[k]):P[k];$(n).value=P[k]}$('df-ext').checked=P.ext;$('df-norm').checked=P.norm;$('df-log').checked=P.log}
 let pend=0,heavy=false;
-function upd(full){save();const g=geo();figs(g);if(full)heavy=true;if(!pend)pend=requestAnimationFrame(()=>{pend=0;const g=geo();if(heavy){cauCalc(g);heavy=false}cauDraw(g);strDraw(g);proDraw(g);psfDraw(g)})}
-for(const[k,r,n]of pairs)for(const id of[r,n])$(id).addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!isFinite(v)||v<0||((k==='N'||k==='lam')&&v<=0))return;P[k]=v;$(id===r?n:r).value=v;upd(k!=='c'||true)});
+function upd(full){save();const g=geo();figs(g);if(full)heavy=true;if(!pend)pend=requestAnimationFrame(()=>{pend=0;const g=geo();if(heavy){cauCalc(g);heavy=false}cauDraw(g);strDraw(g);proDraw(g);psfDraw(g);imgDraw(g)})}
+for(const[k,r,n]of pairs)for(const id of[r,n])$(id).addEventListener('input',e=>{let v=parseFloat(String(e.target.value).replace(',','.'));if(k==='dz'&&id===r)v=zV(v);if(!isFinite(v)||v<0||((k==='N'||k==='lam')&&v<=0))return;P[k]=v;if(id===r)$(n).value=v;else $(r).value=k==='dz'?zS(v):v;if(k==='c'&&P.img==='fib')IMG=null;upd(k!=='c'||true)});
+$('df-ext').addEventListener('change',e=>{P.ext=e.target.checked;upd(true)});
 $('df-norm').addEventListener('change',e=>{P.norm=e.target.checked;upd(false)});
 $('df-log').addEventListener('change',e=>{P.log=e.target.checked;upd(false)});
 $('df-rst').addEventListener('click',()=>{P={...DEF};sync();upd(true)});
 sync();upd(true);
-const ro=new ResizeObserver(()=>upd(false));for(const id of['df-cau','df-str','df-pro','df-psf'])ro.observe($(id));
+const ro=new ResizeObserver(()=>upd(false));for(const id of['df-cau','df-str','df-pro','df-psf','df-out'])ro.observe($(id));
 {const c=$('df-cau');c.style.cursor='ew-resize';c.style.touchAction='none';let dn=false;const setZ=e=>{if(!CAU||!CAU.map)return;const b=c.getBoundingClientRect(),m=CAU.map,f=(e.clientX-b.left-m.l)/m.W;P.zs=Math.max(-m.zm,Math.min(m.zm,-m.zm+f*2*m.zm));upd(false)};
  c.addEventListener('pointerdown',e=>{dn=true;c.setPointerCapture(e.pointerId);setZ(e)});c.addEventListener('pointermove',e=>{if(dn)setZ(e)});c.addEventListener('pointerup',()=>dn=false);c.addEventListener('pointercancel',()=>dn=false)}
 $('df-SR').addEventListener('input',e=>{P.zs=+e.target.value/1000;upd(false)});
 $('df-SN').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(isFinite(v)){P.zs=v/1000;upd(false)}});
+$('df-img').value=P.img==='up'?'usaf':P.img;if(P.img==='up')P.img='usaf';$('df-fov').value=P.fov;$('df-str2').checked=P.st2;
+$('df-img').addEventListener('change',e=>{if(e.target.value==='up'){$('df-up').click();return}P.img=e.target.value;IMG=null;upd(false)});
+$('df-up').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f){$('df-img').value=P.img;return}const im=new Image();im.onload=()=>{UPL=im;P.img='up';IMG=null;upd(false)};im.src=URL.createObjectURL(f)});
+$('df-fov').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(isFinite(v)&&v>0){P.fov=v;if(P.img==='fib')IMG=null;upd(false)}});
+$('df-str2').addEventListener('change',e=>{P.st2=e.target.checked;upd(false)});
 $('df-S0').addEventListener('click',()=>{P.zs=0;upd(false)});$('df-SZ').addEventListener('click',()=>{P.zs=null;upd(false)});
 }

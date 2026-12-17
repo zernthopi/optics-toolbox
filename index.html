@@ -200,8 +200,7 @@ td.r,th.r{text-align:right}
 .dfa{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:20px;align-items:start}
 .dfc{padding:18px;display:grid;gap:14px}
 .dfc .in input[type=number]{width:6.4em}
-.dfk{margin-top:0;grid-template-columns:repeat(4,minmax(0,1fr))!important}
-@media(max-width:700px){.dfk{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
 .dfk div.go b{color:var(--acc)}
 .dcau{height:clamp(300px,34vw,470px);background:#000;border-radius:6px;overflow:hidden}
 .dcau canvas{width:100%;height:100%;display:block}
@@ -212,6 +211,11 @@ td.r,th.r{text-align:right}
 .dpsf{aspect-ratio:1;min-height:0;max-height:440px;background:#000;border-radius:6px;overflow:hidden}.dpsf canvas{width:100%;height:100%;display:block}
 #df-skf{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-top:30px}
 @media(max-width:900px){.dsg{grid-template-columns:minmax(0,1fr)}#df-skf{margin-top:0}}
+.dib{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-top:12px}.dib label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+.dib select,.dib input[type=number]{font:inherit;font-size:15px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}.dib input[type=number]{width:8em}
+.dig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}.dig h3{margin:0 0 6px}
+.dimg{aspect-ratio:1;min-height:0;background:#000;border-radius:6px;overflow:hidden}.dimg canvas{width:100%;height:100%;display:block;image-rendering:auto}
+@media(max-width:600px){.dig{grid-template-columns:minmax(0,1fr)}}
 .dlg i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
 .dfb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
 .dfb .fig{height:clamp(280px,26vw,360px);min-height:0}
@@ -219,29 +223,56 @@ td.r,th.r{text-align:right}
 .dth p{margin:8px 0}
 .dth .texd{margin:6px 0}
 @media(max-width:860px){.dfa{grid-template-columns:minmax(0,1fr)}}
+.dft{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,340px);gap:20px;align-items:start}
+.dft .dfk{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.dsc3{display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:12px}
+.dsc3 h3{margin:0 0 6px}
+.dsleft{display:grid;gap:14px;min-width:0}
+.dskf{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:0!important}.dskf div{padding:8px 10px!important}.dskf b{font-size:clamp(16px,1.4vw,20px)!important}.dskf span{font-size:12px!important}
+.dsleft .dib{margin-top:0}
+.dthumb{max-width:240px}
+@media(max-width:1250px){.dft{grid-template-columns:minmax(0,300px) minmax(0,1fr)}.dft .dfk{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:1100px){.dsc3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dsleft{grid-column:1/-1}}
+@media(max-width:860px){.dft{grid-template-columns:minmax(0,1fr)}.dft .dfk{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:700px){.dsc3{grid-template-columns:minmax(0,1fr)}}
+.dib label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
 </style>
 <header class="band" style="padding-bottom:12px"><div class="wrap"><h1>Defocus and depth of focus</h1><p class="hint" style="margin-top:10px;max-width:none">A beam at F/# focused a distance Δz away from the detector: wavefront error, Strehl ratio, and the depth of focus given by the λ/4 criterion and by an accepted blur diameter. The map shows the real diffracted beam around focus, so you can see where each criterion sits.</p></div></header>
-<div class="band" style="padding-top:8px"><div class="wrap dfa">
+<div class="band" style="padding-top:8px"><div class="wrap dft">
  <form class="pan dfc" id="df-ctl" autocomplete="off">
   <div class="row"><label for="df-FN">Focal ratio F/#</label><div class="in"><input type="range" id="df-FR" min="1" max="60" step="0.05"><input type="number" id="df-FN" min="0.6" max="300" step="0.05"></div></div>
   <div class="row"><label for="df-LN">Wavelength λ (µm)</label><div class="in"><input type="range" id="df-LR" min="0.3" max="2.5" step="0.001"><input type="number" id="df-LN" min="0.1" max="20" step="0.001"></div></div>
-  <div class="row"><label for="df-ZN">Longitudinal defocus Δz (mm)</label><div class="in"><input type="range" id="df-ZR" min="0" max="3" step="0.005"><input type="number" id="df-ZN" min="0" max="1000" step="0.01"></div></div>
+  <div class="row"><label for="df-ZN">Longitudinal defocus Δz (mm)</label><p class="hint" style="margin:-2px 0 4px;font-size:12px">Log slider, 1 µm to 100 mm (far left = 0). Type any value up to 1 m.</p><div class="in"><input type="range" id="df-ZR" min="-3.2" max="2" step="0.005" aria-label="Defocus, logarithmic slider from 1 µm to 100 mm"><input type="number" id="df-ZN" min="0" max="1000" step="0.01"></div></div>
   <div class="row"><label for="df-CN">Accepted blur diameter c (µm)</label><div class="in"><input type="range" id="df-CR" min="1" max="200" step="0.5"><input type="number" id="df-CN" min="0.1" max="10000" step="0.5"></div><p class="hint">The largest geometric blur the next element tolerates: a pixel or two, a fibre core, a slit width.</p></div>
+  <label class="chk"><input type="checkbox" id="df-ext"> Extend the map and scan range to Δz</label>
   <label class="chk"><input type="checkbox" id="df-norm"> Normalise each plane on the map</label>
   <label class="chk"><input type="checkbox" id="df-log"> Log scale</label>
   <div class="btns"><button type="button" id="df-rst">Reset</button></div>
  </form>
- <div style="display:grid;gap:16px;min-width:0">
-  <div class="kf dfk" id="df-kf"></div>
-  <div class="pan card"><h2>The beam around focus</h2><p class="hint" id="df-cap"></p>
-   <div class="dcau" style="margin-top:10px"><canvas id="df-cau" role="img" aria-label="Intensity of the converging beam versus defocus and radius, with depth-of-focus limits"></canvas></div>
-   <div class="dlg"><span><i style="border-color:#fff;border-top-style:dashed"></i>geometric cone, blur 2Δz·tan u</span><span><i style="border-color:var(--acc)"></i>λ/4 PV depth of focus</span><span><i style="border-color:var(--blue)"></i>accepted blur c and its depth of focus</span><span><i style="border-color:#7fe0ff"></i>your Δz</span><span><i style="border-color:#fff"></i>scan plane: click or drag on the map</span></div>
-   <div class="dscan">
-    <div class="dsl"><label for="df-SR">Scan plane z (µm)</label><input type="range" id="df-SR" step="any" aria-label="Scan plane position"><input type="number" id="df-SN" step="any"><button type="button" id="df-S0">Focus</button><button type="button" id="df-SZ">Δz</button></div>
-    <div class="dsg"><div><h3 id="df-sh">PSF at the scan plane</h3><div class="fig dpsf"><canvas id="df-psf" role="img" aria-label="Point spread function in the scan plane"></canvas></div></div><div class="kf" id="df-skf"></div></div>
-   </div></div>
+ <div class="pan card dmap"><h2>The beam around focus</h2><p class="hint" id="df-cap"></p>
+  <div class="dcau" style="margin-top:10px"><canvas id="df-cau" role="img" aria-label="Intensity of the converging beam versus defocus and radius, with depth-of-focus limits"></canvas></div>
+  <div class="dlg"><span><i style="border-color:#fff;border-top-style:dashed"></i>geometric cone, blur 2Δz·tan u</span><span><i style="border-color:var(--acc)"></i>λ/4 PV depth of focus</span><span><i style="border-color:var(--blue)"></i>accepted blur c and its depth of focus</span><span><i style="border-color:#7fe0ff"></i>your Δz</span><span><i style="border-color:#fff"></i>scan plane: click or drag on the map</span></div>
+  <div class="dsl" style="margin-top:12px"><label for="df-SR">Scan plane z (µm)</label><input type="range" id="df-SR" step="any" aria-label="Scan plane position"><input type="number" id="df-SN" step="any"><button type="button" id="df-S0">Focus</button><button type="button" id="df-SZ">Δz</button></div>
  </div>
+ <div class="kf dfk" id="df-kf"></div>
 </div></div>
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card">
+ <h2 id="df-sh">Scan plane</h2><p class="hint">Click or drag on the map, or use the scan slider under it. The image is a clean scene convolved with the PSF of this plane (incoherent imaging); energy is conserved, so a blurred point source gets dimmer.</p>
+ <div class="dsc3">
+  <div class="dsleft">
+   <div class="kf dskf" id="df-skf"></div>
+   <div class="dib">
+    <label for="df-img">Input image<select id="df-img"><option value="usaf">Resolution bars</option><option value="star">Siemens star</option><option value="pts">Point sources</option><option value="text">Text</option><option value="fib">Fibre cores (Ø c)</option><option value="up">Your image…</option></select></label>
+    <input type="file" id="df-up" accept="image/*" hidden>
+    <label for="df-fov">Image width (µm)<input type="number" id="df-fov" min="1" max="100000" step="any"></label>
+    <label class="chk"><input type="checkbox" id="df-str2"> Stretch output to its own maximum</label>
+   </div>
+   <div class="dthumb"><h3>Input image</h3><div class="fig dimg"><canvas id="df-in" role="img" aria-label="Clean input image"></canvas></div></div>
+  </div>
+  <div><h3>PSF</h3><div class="fig dpsf"><canvas id="df-psf" role="img" aria-label="Point spread function in the scan plane"></canvas></div></div>
+  <div><h3 id="df-oh">Image after defocus</h3><div class="fig dimg"><canvas id="df-out" role="img" aria-label="Input image blurred by the defocused PSF"></canvas></div><p class="hint" id="df-icap" style="margin-top:8px"></p></div>
+ </div>
+</div></div></div>
 <div class="band" style="padding-top:0"><div class="wrap dfb">
  <div class="pan card"><h2>Strehl ratio versus defocus</h2><p class="hint">On-axis intensity of the defocused beam (exact for pure defocus) and the Maréchal estimate.</p><div class="fig" style="margin-top:8px"><svg id="df-str" class="sv" role="img" aria-label="Strehl ratio versus defocus"></svg></div></div>
  <div class="pan card"><h2>Profiles across the beam</h2><p class="hint">Intensity versus radius, normalised to the in-focus peak, so the peak height is the Strehl ratio.</p><div class="fig" style="margin-top:8px"><svg id="df-pro" class="sv" role="img" aria-label="Radial intensity profiles in focus, at the lambda over four limit and at the chosen defocus"></svg></div></div>
