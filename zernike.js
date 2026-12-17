@@ -49,13 +49,15 @@ $('z-list').innerHTML=M.slice(1).map(o=>`<div class="zm" id="z-r${o.j}" data-j="
 const row=j=>$('z-r'+j);
 function rows(only){const s=sel();for(let j=only||1;j<=(only||JM);j++){const r=row(j),on=s.has(j),inp=r.children[4];r.classList.toggle('s',on);r.classList.toggle('f',j===S.f);r.children[0].checked=on;if(document.activeElement!==inp){const a=S.amp[j]||0;inp.value=on||a?fv(toU(j,a)):''}}$('z-uh').textContent=UL[S.unit]}
 let amax=0;
-const setAmax=()=>{amax=Math.max(0.25*lnm(),1.25*Math.abs(S.amp[S.f]||0))};
+// range of the focused mode: up to the amplitude where the Strehl ratio (Maréchal, with the other selected modes) falls to 1 %
+let A1=0;const setAmax=()=>{const L=lnm(),j=S.f,sm=L*Math.sqrt(Math.log(100))/(2*Math.PI);let so=0;for(const k of S.sel)if(k!==j&&k>3)so+=(S.amp[k]||0)**2;
+ A1=j===1?0.25*L:(j===2||j===3)?2*L:Math.max(0.02*L,Math.sqrt(Math.max(0,sm*sm-so)));amax=Math.max(A1,Math.abs(S.amp[S.f]||0))};
 function focusJ(j){const p=S.f;S.f=j;row(p)?.classList.remove('f');row(j).classList.add('f');setAmax()}
 function include(j){if(!S.sel.includes(j)){S.sel.push(j);if(!S.amp[j])S.amp[j]=+(0.05*lnm()).toFixed(1)}}
 const L=$('z-list');
 L.addEventListener('click',e=>{const r=e.target.closest('.zm');if(!r||e.target.tagName==='INPUT')return;const j=+r.dataset.j;focusJ(j);include(j);rows();render()});
 L.addEventListener('change',e=>{if(e.target.type!=='checkbox')return;const j=+e.target.closest('.zm').dataset.j;if(e.target.checked)include(j);else S.sel=S.sel.filter(x=>x!==j);focusJ(j);rows();render()});
-L.addEventListener('input',e=>{if(e.target.type!=='text')return;const j=+e.target.closest('.zm').dataset.j,v=num(e.target.value);if(!isFinite(v))return;S.amp[j]=fromU(j,v);if(v&&!S.sel.includes(j))S.sel.push(j);if(j!==S.f)focusJ(j);if(Math.abs(S.amp[j])*1.25>amax)setAmax();rows(j);render()});
+L.addEventListener('input',e=>{if(e.target.type!=='text')return;const j=+e.target.closest('.zm').dataset.j,v=num(e.target.value);if(!isFinite(v))return;S.amp[j]=fromU(j,v);if(v&&!S.sel.includes(j))S.sel.push(j);if(j!==S.f)focusJ(j);if(Math.abs(S.amp[j])>amax||j!==S.f)setAmax();rows(j);render()});
 L.addEventListener('focusin',e=>{if(e.target.type==='text'){const j=+e.target.closest('.zm').dataset.j;if(j!==S.f){focusJ(j);render()}}});
 L.addEventListener('focusout',e=>{if(e.target.type==='text')rows(+e.target.closest('.zm').dataset.j)});
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
@@ -94,7 +96,7 @@ function psf(){const W=comp(NP),mk=mask(NP),k=TAU/lnm();RE.fill(0);IM.fill(0);le
  for(let i=0;i<NP;i++)for(let c=0;c<NP;c++){const q=i*NP+c;if(!mk[q])continue;np++;const ph=k*W[q],d=(i+OFF)*N+c+OFF;RE[d]=Math.cos(ph);IM[d]=Math.sin(ph)}
  for(let r=OFF;r<OFF+NP;r++)fft1(RE,IM,r*N,1);for(let c=0;c<N;c++)fft1(RE,IM,c,N);
  let mx=0;for(let i=0;i<N*N;i++){const v=RE[i]*RE[i]+IM[i]*IM[i];RE[i]=v;if(v>mx)mx=v}PS={np,S:np?mx/(np*np):0}}
-function render(){
+function render(){if(!playing)setAmax();
  stats();psf();polar3();
  drawMap();draw3();drawPsf();drawInt();drawPsd();
  const l=lnm(),mar=Math.exp(-((TAU*G2.rtt/l)**2));
@@ -108,13 +110,13 @@ function focusCard(){const o=M[S.f],a=S.amp[S.f]||0,l=lnm();
  $('z-ft').textContent=`Z${o.j} · ${o.name}`;if($('z-frm').dataset.j!=String(o.j)){$('z-frm').innerHTML=K(texOf(o,true),false);$('z-frm').dataset.j=o.j}
  $('z-fc').innerHTML=[['n, m',`${o.n}, ${o.m}${o.m?(o.c>0?' (cos)':' (sin)'):''}`],['Normalisation',`√${o.k} = ${o.N.toFixed(4)}`],['PV / RMS, full disc',o.j===1?'—':o.pv.toFixed(4)],['Coefficient',`${fv(a)} nm RMS · ${fv(a*o.pv)} nm PV`],['Phase',`${fv(a*TAU/l)} rad RMS · ${fv(a/l)} λ RMS`],['Surface in reflection',`${fv(a/2)} nm RMS · ${fv(a*o.pv/2)} nm PV`],['Included in the sum',S.sel.includes(o.j)?'yes':'no']].map(r=>`<tr><td>${r[0]}</td><td class="r num" style="white-space:normal">${r[1]}</td></tr>`).join('');
  const sl=$('z-sl'),A=toU(S.f,amax)||1;sl.min=-A;sl.max=A;sl.step=A/500;if(document.activeElement!==sl)sl.value=toU(S.f,a);
- $('z-sll').textContent=`Amplitude of Z${o.j} (${UL[S.unit]})`;$('z-cm').textContent=`Z${o.j} · ${o.name}`;$('z-slv').textContent=`${fv(toU(S.f,a))} ${UL[S.unit]}`}
+ $('z-sll').textContent=`Amplitude of Z${o.j} (${UL[S.unit]}) · ${o.j===1?'±λ/4':o.j<=3?'±2λ: image shift ±8 λ/D':'range down to Strehl 1 %'}`;$('z-cm').textContent=`Z${o.j} · ${o.name}`;$('z-slv').textContent=`${fv(toU(S.f,a))} ${UL[S.unit]}`}
 function curve(){const j=S.f,R=NP,mk=mask(R),B=comp(R,j,true),Z=zg(j,R),k=TAU/lnm(),tt=j===2||j===3,idx=[];for(let i=0;i<mk.length;i++)if(mk[i])idx.push(i);
  const pts=[],mar=[],K=61;for(let s=0;s<K;s++){const a=-amax+2*amax*s/(K-1);let cr=0,ci=0,sm=0,sq=0;for(const i of idx){const w=B[i]+(tt?0:a*Z[i]),ph=k*w;cr+=Math.cos(ph);ci+=Math.sin(ph);sm+=w;sq+=w*w}
   const n=idx.length||1,me=sm/n;pts.push([a,(cr*cr+ci*ci)/(n*n)]);mar.push([a,Math.exp(-(k*k)*Math.max(0,sq/n-me*me))])}CD={pts,mar}}
 function drawCurve(){const s=$('z-cur'),W=s.clientWidth,H=s.clientHeight;if(!W||!CD)return;const m={l:50,r:14,t:12,b:34},X=a=>m.l+(a+amax)/(2*amax)*(W-m.l-m.r),Y=v=>m.t+(1-v)*(H-m.t-m.b);
  let h='';for(const t of[0,0.25,0.5,0.75,1])h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${t*100} %</text>`;
- for(const f of[-1,-0.5,0,0.5,1]){const a=f*amax;h+=`<text x="${X(a)}" y="${H-m.b+18}" text-anchor="middle">${fv(toU(S.f,a))}</text>`}
+ for(const f of[-1,-0.5,0,0.5,1]){const a=f*amax;h+=`<text x="${X(a)}" y="${H-m.b+18}" text-anchor="${f===-1?'start':f===1?'end':'middle'}">${fv(toU(S.f,a))}</text>`}
  h+=`<line x1="${X(0)}" x2="${X(0)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)"/><text x="${W-m.r}" y="${H-4}" text-anchor="end">${UL[S.unit]}</text>`;
  const pd=P=>P.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
  h+=`<path d="${pd(CD.mar)}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 4"/><path d="${pd(CD.pts)}" fill="none" stroke="var(--blue)" stroke-width="2.4"/>`;
