@@ -69,6 +69,7 @@ $('z-unit').addEventListener('change',e=>{S.unit=e.target.value;rows();render()}
 $('z-eps').addEventListener('input',e=>{const v=num(e.target.value);if(v>=0&&v<0.95){S.eps=v;render()}});
 $('z-log').addEventListener('change',e=>{S.log=e.target.checked;drawPsf()});
 $('z-cog').checked=!!S.cog;$('z-cog').addEventListener('change',e=>{S.cog=e.target.checked;save();drawPsf()});
+$('z-cogt').value=S.cogt??1;$('z-cogt').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(v>=0&&v<100){S.cogt=v;save();drawPsf()}});
 $('z-ex').addEventListener('click',()=>{stop();S.sel=[...EX.sel];S.amp={...EX.amp};focusJ(EX.f);rows();render()});
 $('z-clr').addEventListener('click',()=>{stop();S.sel=[];rows();render()});
 $('z-solo').addEventListener('click',()=>{stop();S.sel=[S.f];if(!S.amp[S.f])S.amp[S.f]=+(0.05*lnm()).toFixed(1);rows();render()});
@@ -85,7 +86,8 @@ for(let i=0;i<N/2;i++){cs[i]=Math.cos(-TAU*i/N);sn[i]=Math.sin(-TAU*i/N)}
 const fft1=(re,im,o,st)=>{for(let i=0;i<N;i++){const j=rev[i];if(j>i){const a=o+i*st,b=o+j*st;let t=re[a];re[a]=re[b];re[b]=t;t=im[a];im[a]=im[b];im[b]=t}}
  for(let sz=2;sz<=N;sz<<=1){const h=sz>>1,stp=N/sz;for(let i=0;i<N;i+=sz)for(let k=0;k<h;k++){const a=o+(i+k)*st,b=a+h*st,wr=cs[k*stp],wi=sn[k*stp],xr=re[b]*wr-im[b]*wi,xi=re[b]*wi+im[b]*wr;re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi}}};
 const RE=new Float64Array(N*N),IM=new Float64Array(N*N);
-const comp=(res,skip,noTT)=>{const W=new Float64Array(res*res);for(const j of S.sel){if(j===skip||(noTT&&(j===2||j===3)))continue;const a=S.amp[j]||0;if(!a)continue;const z=zg(j,res);for(let i=0;i<W.length;i++)W[i]+=a*z[i]}return W};
+const comp=(res,skip,noTT)=>window.MB&&window.MB.basis!=='zer'?window.MB.W(res):compZ(res,skip,noTT);
+const compZ=(res,skip,noTT)=>{const W=new Float64Array(res*res);for(const j of S.sel){if(j===skip||(noTT&&(j===2||j===3)))continue;const a=S.amp[j]||0;if(!a)continue;const z=zg(j,res);for(let i=0;i<W.length;i++)W[i]+=a*z[i]}return W};
 let G2,G3,PS,ckey='',CD=null;
 function stats(){const R=128,W=comp(R),mk=mask(R);let n=0,s=0,sx=0,sy=0,xx=0,yy=0,lo=Infinity,hi=-Infinity;
  for(let i=0;i<R;i++){const y=1-(2*i+1)/R;for(let k=0;k<R;k++){const q=i*R+k;if(!mk[q])continue;const x=(2*k+1)/R-1,w=W[q];n++;s+=w;lo=Math.min(lo,w);hi=Math.max(hi,w)}}
@@ -129,7 +131,7 @@ function drawMap(){const c=$('z-map');if(!c.clientWidth||!G2)return;const{w,h}=f
  $('z-cbl').innerHTML=`<span>−${nmS(G2.mx)}</span><span>+${nmS(G2.mx)}</span>`}
 let yaw=-0.6,tilt=0.95;const NR=34,NT=120;
 const PZ={},zp=j=>{const key=j+'_'+S.eps;if(PZ[key])return PZ[key];const o=M[j],a=new Float64Array(NR*NT);for(let i=0;i<NR;i++){const r=S.eps+(1-S.eps)*i/(NR-1);for(let t=0;t<NT;t++){const th=TAU*t/NT;a[i*NT+t]=val(o,r*Math.cos(th),r*Math.sin(th))}}return PZ[key]=a};
-function polar3(){const W=new Float64Array(NR*NT);for(const j of S.sel){const a=S.amp[j]||0;if(!a)continue;const z=zp(j);for(let i=0;i<W.length;i++)W[i]+=a*z[i]}
+function polar3(){const W=new Float64Array(NR*NT);if(window.MB&&window.MB.basis!=='zer'){const R=128,G=window.MB.W(R),at=(a,b)=>G[Math.max(0,Math.min(R-1,b))*R+Math.max(0,Math.min(R-1,a))];for(let i=0;i<NR;i++){const r=S.eps+(1-S.eps)*i/(NR-1);for(let t=0;t<NT;t++){const th=TAU*t/NT,fx=(r*Math.cos(th)*0.999+1)/2*R-0.5,fy=(1-r*Math.sin(th)*0.999)/2*R-0.5,i0=Math.floor(fx),j0=Math.floor(fy),u=fx-i0,v=fy-j0;W[i*NT+t]=(at(i0,j0)*(1-u)+at(i0+1,j0)*u)*(1-v)+(at(i0,j0+1)*(1-u)+at(i0+1,j0+1)*u)*v}}}else for(const j of S.sel){const a=S.amp[j]||0;if(!a)continue;const z=zp(j);for(let i=0;i<W.length;i++)W[i]+=a*z[i]}
  let me=0,ws=0;for(let i=0;i<NR;i++){const r=S.eps+(1-S.eps)*i/(NR-1),wt=Math.max(r,1e-3);for(let t=0;t<NT;t++){me+=W[i*NT+t]*wt;ws+=wt}}me/=ws;let mx=0;for(const v of W)mx=Math.max(mx,Math.abs(v-me));G3={W,mean:me,mx}}
 function draw3(){const c=$('z-3d');if(!c.clientWidth||!G3)return;const{w,h}=fit(c),x=c.getContext('2d');x.clearRect(0,0,w,h);
  const{W,mean}=G3,mx=G3.mx||1,cy=Math.cos(yaw),sy=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt),sc=Math.min(w,h)*0.47,X0=w/2,Y0=h/2,hz=0.4;
@@ -148,13 +150,14 @@ function drawPsf(){const c=$('z-psf');if(!c.clientWidth||!PS)return;const{w,h,dp
  x.fillStyle='#fff';x.font=`${13*dpr}px UIsym,KaTeX_Main,serif`;x.fillText(`S = ${pc(PS.S)}`,(w-sz)/2+10*dpr,(h-sz)/2+22*dpr);
  const cap=$('z-psfc'),base='Field ±12 λ/D, sampled at λ/4D, normalised to the unaberrated peak.';
  if(!S.cog){cap.textContent=base;return}
- let st=0,sx=0,sy=0,pk=-1,px=0,py=0;for(let ky=0;ky<N;ky++){const yy=ky<N/2?ky:ky-N;for(let kx=0;kx<N;kx++){const v=RE[ky*N+kx],xx=kx<N/2?kx:kx-N;st+=v;sx+=v*xx;sy+=v*yy;if(v>pk){pk=v;px=xx;py=yy}}}
+ let st=0,sx=0,sy=0,pk=-1,px=0,py=0;for(let ky=0;ky<N;ky++){const yy=ky<N/2?ky:ky-N;for(let kx=0;kx<N;kx++){const v=RE[ky*N+kx],xx=kx<N/2?kx:kx-N;if(v>pk){pk=v;px=xx;py=yy}}}const thr=Math.max(0,+(S.cogt??1))/100*pk;let nin=0;
+ for(let ky=0;ky<N;ky++){const yy=ky<N/2?ky:ky-N;for(let kx=0;kx<N;kx++){const v=RE[ky*N+kx];if(v<thr)continue;const xx=kx<N/2?kx:kx-N;st+=v;sx+=v*xx;sy+=v*yy;nin++}}
  const cx=sx/st/4,cy=sy/st/4,pxd=px/4,pyd=py/4,sc=sz/(CR/4),X0=(w-sz)/2+sz/2,Y0=(h-sz)/2+sz/2,P2=(a,b)=>[X0+a*sc,Y0+b*sc];
  x.lineWidth=1.2*dpr;x.strokeStyle='rgba(255,255,255,.45)';x.setLineDash([4*dpr,4*dpr]);x.beginPath();x.moveTo(X0-sz/2,Y0);x.lineTo(X0+sz/2,Y0);x.moveTo(X0,Y0-sz/2);x.lineTo(X0,Y0+sz/2);x.stroke();x.setLineDash([]);
  const[gx,gy]=P2(cx,cy),r=9*dpr;x.strokeStyle='#7fe0ff';x.lineWidth=2*dpr;x.beginPath();x.arc(gx,gy,r,0,7);x.moveTo(gx-1.8*r,gy);x.lineTo(gx+1.8*r,gy);x.moveTo(gx,gy-1.8*r);x.lineTo(gx,gy+1.8*r);x.stroke();
  const[qx,qy]=P2(pxd,pyd);x.strokeStyle='#ffd21f';x.beginPath();x.rect(qx-5*dpr,qy-5*dpr,10*dpr,10*dpr);x.stroke();
  x.fillStyle='#7fe0ff';x.fillText(`COG (${cx.toFixed(2)}, ${(-cy).toFixed(2)}) λ/D`,(w-sz)/2+10*dpr,(h+sz)/2-30*dpr);x.fillStyle='#ffd21f';x.fillText(`peak (${pxd.toFixed(2)}, ${(-pyd).toFixed(2)}) λ/D`,(w-sz)/2+10*dpr,(h+sz)/2-12*dpr);
- cap.textContent=`${base} Cyan cross: centre of gravity, ${Math.hypot(cx,cy).toFixed(3)} λ/D from the axis (set by the mean wavefront slope, i.e. G-tilt). Yellow square: brightest sample. x right, y up.`}
+ cap.textContent=`${base} COG over the ${nin} samples above ${+(S.cogt??1)} % of the peak. Cyan cross: centre of gravity, ${Math.hypot(cx,cy).toFixed(3)} λ/D from the axis (set by the mean wavefront slope, i.e. G-tilt). Yellow square: brightest sample. x right, y up.`}
 const M_=M;const N2=256,R2E=new Float32Array(N2*N2),I2E=new Float32Array(N2*N2);
 function drawPsd(){const s=$('z-psd');if(!s.clientWidth||!G2)return;const N=128,M=N2,o=(M-N)/2,{W,mk,mean}=G2;R2E.fill(0);I2E.fill(0);let np=0;
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=j*N+i;if(!mk[q])continue;np++;R2E[(j+o)*M+i+o]=W[q]-mean}
@@ -202,4 +205,5 @@ colors();setAmax();rows();render();
 const ro=new ResizeObserver(()=>{drawMap();draw3();drawPsf();drawInt();drawPsd();drawCurve()});for(const id of['z-map','z-3d','z-psf','z-int','z-psd','z-cur'])ro.observe($(id));
 const mo=new MutationObserver(()=>{colors();drawMap();draw3()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{colors();drawMap();draw3()});
+window.ZX={render:()=>render(),comp:res=>comp(res),compZ:res=>compZ(res),zg:(j,res)=>zg(j,res),lam:()=>lnm(),nmodes:()=>Object.keys(M).length};
 }

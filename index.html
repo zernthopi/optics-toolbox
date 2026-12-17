@@ -36,7 +36,7 @@ button:hover{border-color:var(--acc)}button:active{transform:translateY(1px)}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.view[hidden]{display:none}
+.view[hidden]{display:none!important}
 .hd2 h1{font-size:clamp(28px,3.6vw,42px);margin:0;text-wrap:balance}
 .hd2 p{margin:10px 0 0;color:var(--mut);max-width:70ch}
 .stackc{display:grid;gap:20px}
@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .tabs a[aria-current=page]{opacity:1;background:#161616;box-shadow:inset 0 -3px 0 var(--acc)}
 .dl{margin-left:auto;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:6px 12px;text-decoration:none;font-size:15px;min-height:40px;display:flex;align-items:center;white-space:nowrap}
 .dl:hover{background:var(--acc);color:#000}
-.dl[hidden]{display:none}
+.dl[hidden]{display:none!important}
 @media(min-width:900px){.nav{position:sticky;top:0;z-index:20}}
 .katex{font-size:1.04em}
 .texd{display:block;overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:6px 0;position:relative}
@@ -71,8 +71,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .psfx-hv{grid-column:2;grid-row:1;cursor:col-resize}.psfx-hv::after{left:4px;width:2px;top:30%;height:40%}
 .psfx-hh{grid-column:1;grid-row:2;cursor:row-resize}.psfx-hh::after{top:4px;height:2px;left:30%;width:40%}
 .psfx-hd{grid-column:2;grid-row:2;cursor:nwse-resize}.psfx-hd::after{left:2px;top:2px;width:6px;height:6px;border-radius:50%}
+[hidden]{display:none!important}
 </style></head><body>
-<nav class="nav"><div class="navi"><span class="brand">Optics Toolbox</span><div class="tabs"><a href="#plate">Plane-parallel plate</a><a href="#defocus">Defocus</a><a href="#angles">Angles and sampling</a><a href="#strehl">Strehl and r₀</a><a href="#zernike">Zernike</a><a href="#bases">Other bases</a><a href="#fourier">2D Fourier</a><a href="#talbot">Talbot</a><a href="#fibre">Fibre</a></div><a class="dl" id="dl" href="optics-toolbox-offline.html" download hidden>Download offline version</a></div></nav>
+<nav class="nav"><div class="navi"><span class="brand">Optics Toolbox</span><div class="tabs"><a href="#plate">Plane-parallel plate</a><a href="#defocus">Defocus</a><a href="#angles">Angles and sampling</a><a href="#strehl">Strehl and r₀</a><a href="#zernike">Modal bases</a><a href="#fourier">2D Fourier</a><a href="#talbot">Talbot</a><a href="#fibre">Fibre</a></div><a class="dl" id="dl" href="optics-toolbox-offline.html" download hidden>Download offline version</a></div></nav>
 <section id="v-plate" class="view">
 
 <style>
@@ -453,6 +454,7 @@ td.r,th.r{text-align:right}
   <label for="t-ts">Slow motion <span class="num" id="t-tsv"></span><input type="range" id="t-ts" min="0" max="5" step="1"></label>
   <label class="chk"><input type="checkbox" id="t-tt"> Tip-tilt corrected</label>
   <label class="chk"><input type="checkbox" id="t-cog"> PSF centre of gravity (COG)</label>
+  <label for="t-cogt">COG threshold (% of peak)<input type="text" inputmode="decimal" id="t-cogt" style="width:5em;display:block;margin-top:4px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"></label>
   <button type="button" id="t-play">Pause</button><button type="button" id="t-rst">Reset long exposure</button>
  </div>
  <div class="tb">
@@ -551,23 +553,50 @@ td.r,th.r{text-align:right}
 @media(max-width:1020px){.zt{grid-template-columns:minmax(0,1fr)}.zviews{order:-1}.zl{max-height:60vh}.zctl{position:fixed;left:8px;right:8px;bottom:8px;z-index:30;padding:10px 14px!important;box-shadow:0 -6px 24px rgba(0,0,0,.7)}.zctl .hint,.zctl #z-mini{display:none}.zctl .zcm{margin:0 0 2px}.zctl .btns button{min-height:38px}#v-zernike{padding-bottom:170px}}
 @media(max-width:680px){.zv{grid-template-columns:minmax(0,1fr)}.zf{grid-template-columns:minmax(0,1fr)}.zm{grid-template-columns:24px 44px minmax(0,1fr) 6em}.zm .pv{display:none}}
 </style>
-<header class="band hd2" style="padding-bottom:12px"><div class="wrap"><h1>Zernike polynomials, first 200 modes</h1><p>Tick modes and give their amplitudes: the composite wavefront is drawn in 2D and 3D with its PV, RMS, PSF and Strehl ratio. Clicking a mode makes it the current mode, with its formula, unit conversions, an amplitude slider and its Strehl curve.</p></div></header>
+<header class="band hd2" style="padding-bottom:12px"><div class="wrap"><h1>Modal bases</h1><p>Zernike polynomials, Fourier modes and Karhunen–Loève modes of a deformable mirror. In each basis, combine modes with their amplitudes; at the bottom, one wavefront is fitted in the three bases and their fitting errors compared.</p><nav class="mbnav" aria-label="Basis shown"><button type="button" data-b="zer">Zernike</button><button type="button" data-b="fou">Fourier</button><button type="button" data-b="kl">DM and KL</button><a href="#zernike" data-sec="mb-dec">Three bases compared ↓</a><a href="#zernike" data-sec="mb-defs">Definitions ↓</a></nav></div></header>
+<div class="wrap" id="mb-zer" style="padding:0 max(2.4vw,14px)"><h2 style="margin:6px 0 0" id="mb-title">Zernike polynomials, first 200 modes</h2><p class="hint" id="mb-sub">Tick modes and give their amplitudes: the composite wavefront is drawn in 2D and 3D with its PV, RMS, PSF and Strehl ratio. Clicking a mode makes it the current mode, with its formula, unit conversions, an amplitude slider and its Strehl curve.</p></div>
 <div class="band" style="padding-top:8px;padding-bottom:16px"><div class="wrap"><div class="pan zbar">
  <label for="z-lam">λ (µm)<input type="text" inputmode="decimal" id="z-lam"></label>
  <label for="z-unit">Amplitude unit<select id="z-unit"><option value="nm">nm RMS</option><option value="nmpv">nm PV</option><option value="rad">rad RMS</option><option value="wv">λ RMS</option></select></label>
  <label for="z-eps">Central obstruction ε<input type="text" inputmode="decimal" id="z-eps"></label>
  <label class="chk"><input type="checkbox" id="z-log"> Log-scale PSF</label>
  <label class="chk"><input type="checkbox" id="z-cog"> PSF centre of gravity (COG)</label>
- <div class="btns"><button type="button" id="z-ex">Example Z2 + Z3 + Z56</button><button type="button" id="z-clr">Untick all</button></div>
+ <label for="z-cogt">COG threshold (% of peak)<input type="text" inputmode="decimal" id="z-cogt" style="width:6em"></label>
+ <div class="btns zonly"><button type="button" id="z-ex">Example Z2 + Z3 + Z56</button><button type="button" id="z-clr">Untick all</button></div>
 </div></div></div>
 <div class="band" style="padding-top:0"><div class="wrap zt">
- <div class="zleft"><div class="pan"><div class="zq"><input type="search" id="z-q" placeholder="Filter: 56, n=6, m=2, coma, ticked" aria-label="Filter the modes"></div>
+ <div class="zleft"><div id="zl-zer"><div class="pan"><div class="zq"><input type="search" id="z-q" placeholder="Filter: 56, n=6, m=2, coma, ticked" aria-label="Filter the modes"></div>
   <div class="zm zh"><span></span><span>Shape</span><span>Mode, n and m</span><span class="pv" style="line-height:1.15">PV/<br>RMS</span><span id="z-uh">nm RMS</span></div>
   <div class="zl" id="z-list"></div></div>
   <div class="pan card zctl"><p class="hint">Current mode</p><p class="zcm" id="z-cm"></p>
    <div class="row"><label for="z-sl" id="z-sll">Amplitude</label><div class="in"><input type="range" id="z-sl" step="any"><span class="num" id="z-slv" style="min-width:6.5em;text-align:right"></span></div></div>
    <div class="btns" style="margin-top:8px"><button type="button" id="z-play">Animate from 0 to max</button><button type="button" id="z-solo">This mode only</button></div>
    <div class="kf" id="z-mini" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px"></div></div>
+ </div>
+  <div id="zl-fou" hidden>
+   <div class="pan bc" style="background:#1d1d1d">
+   
+   <div class="row"><label for="fq-KN">k range (cycles per pupil)</label><div class="in"><input type="range" id="fq-KR" min="2" max="16" step="1"><input type="number" id="fq-KN" min="2" max="16" step="1"></div></div>
+   <div class="row"><label for="fq-AN" id="fq-AL">Amplitude (nm RMS)</label><div class="in"><input type="range" id="fq-AR" min="0" max="300" step="0.5"><input type="number" id="fq-AN" min="0" max="100000" step="0.5"></div></div>
+   <div class="row"><label for="fq-PN">Phase (°)</label><div class="in"><input type="range" id="fq-PR" min="0" max="360" step="1"><input type="number" id="fq-PN" min="-360" max="720" step="1"></div></div>
+   <p class="hint" style="font-size:12px;margin:0">Wavelength, PSF scale and units come from the bar above the views.</p>
+   <div class="row"><label for="fq-DN">Telescope diameter D (m)</label><input type="number" id="fq-DN" min="0.01" max="100" step="any" style="width:7em"></div>
+   
+   <div class="bk"><button type="button" id="fq-one">One sinusoid</button><button type="button" id="fq-waf">Waffle</button><button type="button" id="fq-kol">Kolmogorov-like</button><button type="button" id="fq-clr">Clear</button></div>
+  </div>
+   <div class="pan card" style="margin-top:14px"><div><h3>k plane (click to select)</h3><div class="fig"><canvas id="fq-k" class="kplane" role="img" aria-label="Spatial-frequency plane of the Fourier modes"></canvas></div><p class="hint" id="fq-kc" style="margin-top:6px"></p></div></div>
+   <div class="pan card" style="margin-top:14px"><h3 style="margin:0 0 6px">Active Fourier modes</h3><div class="mbl" id="fq-list"></div></div>
+   <div class="kf" id="fq-kf" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px"></div>
+  </div>
+  <div id="zl-kl" hidden>
+   <div class="pan bc" style="background:#1d1d1d"><h3 style="margin:0">KL modes in the combination</h3>
+    <p class="hint" id="kl-need" style="font-size:13px">Compute the KL modes in the DM panel below first.</p>
+    <div class="row"><label for="klc-aN" id="klc-aL">Amplitude of the selected mode (nm RMS)</label><div class="in"><input type="range" id="klc-aR" min="-300" max="300" step="0.5"><input type="number" id="klc-aN" step="any"></div></div>
+    <div class="bk"><button type="button" id="klc-tur">Turbulent draw</button><button type="button" id="klc-clr">Clear</button><label class="chk" style="font-size:13px"><input type="checkbox" id="kl-act"> Active only</label></div>
+    <p class="hint" id="klc-list" style="font-size:12px"></p>
+   </div>
+   <div class="pan" style="margin-top:14px"><div class="mbh"><span>#</span><span>Mode</span><span>σ in turbulence</span><span>nm RMS</span></div><div class="mbl kll" id="kl-list"></div></div>
+  </div>
  </div>
  <div class="zviews">
   <div class="pan card">
@@ -587,7 +616,7 @@ td.r,th.r{text-align:right}
     <div class="fig" style="min-height:0;height:300px;margin-top:8px"><svg id="z-psd" class="sv" role="img" aria-label="Radially averaged power spectral density of the surface"></svg></div>
     <p class="hint num" id="z-psdc" style="white-space:normal;margin-top:6px"></p></div>
   </div>
-  <div class="pan card" style="margin-top:20px"><div class="zf">
+  <div class="pan card zonly" style="margin-top:20px"><div class="zf">
    <div><p class="hint">Current mode</p><h2 id="z-ft"></h2><div class="frm" id="z-frm"></div><div class="scroll"><table><tbody id="z-fc"></tbody></table></div></div>
    <div>
     <div class="fig" style="min-height:230px;height:250px"><svg id="z-cur" class="sv" role="img" aria-label="Strehl ratio versus the current mode amplitude"></svg></div>
@@ -595,18 +624,7 @@ td.r,th.r{text-align:right}
   </div></div>
  </div>
 </div></div>
-<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card fm"><h2>Definitions (Noll 1976)</h2>
- <span class="tex texd">Z_j(\rho,\theta)=\begin{cases}\sqrt{n+1}\;R_n^0(\rho), & m=0\\[2pt] \sqrt{2(n+1)}\;R_n^m(\rho)\cos(m\theta), & m\neq0,\ j\ \text{even}\\[2pt] \sqrt{2(n+1)}\;R_n^m(\rho)\sin(m\theta), & m\neq0,\ j\ \text{odd}\end{cases}</span>
- <span class="tex texd">R_n^m(\rho)=\sum_{s=0}^{(n-m)/2}\frac{(-1)^s\,(n-s)!}{s!\left(\frac{n+m}{2}-s\right)!\left(\frac{n-m}{2}-s\right)!}\;\rho^{\,n-2s},\qquad n=\left\lfloor\frac{\sqrt{8j-7}-1}{2}\right\rfloor</span>
- <p>Each <span class="tex">Z_j</span> has unit RMS over the unit disc, so a coefficient <span class="tex">a_j</span> is directly the RMS of that mode, and the total variance is <span class="tex">\sigma^2=\sum_{j\ge2}a_j^2</span>. The PV equals <span class="tex">a_j</span> times the PV/RMS ratio in the list, which is <span class="tex">2\sqrt{2(n+1)}</span> whenever <span class="tex">m\neq0</span>. With a central obstruction the modes are no longer orthogonal, so the PV and RMS shown are computed numerically over the annular pupil.</p>
- <span class="tex texd">\varphi=\frac{2\pi W}{\lambda},\qquad \mathrm{PSF}=\left|\mathcal{F}\{P\,e^{i\varphi}\}\right|^2,\qquad S_{\text{peak}}=\frac{\max \mathrm{PSF}}{\max \mathrm{PSF}_0},\qquad S_{\text{Maréchal}}\approx e^{-\sigma_\varphi^2}</span>
- <p>The PSF uses a 64-pixel pupil in a 256 × 256 grid.</p>
- <p>The PSD is the squared modulus of the Fourier transform of the masked, piston-free wavefront, normalised so that it integrates to the variance (Parseval), then averaged over rings of constant spatial frequency. A Zernike mode of radial order n puts its power near <span class="tex">f\approx n/2</span> cycles per aperture.</p>
- <span class="tex texd">\mathrm{PSD}(\mathbf f)=\frac{\left|\mathcal F\{W\,P\}(\mathbf f)\right|^2}{A_{\text{pupil}}},\qquad \sigma^2=\int_0^\infty \mathrm{PSD}(f)\,2\pi f\,df</span>
- <p>The interferogram is what a Fizeau or Twyman–Green interferometer shows for this wavefront at the test wavelength. Each fringe is one wave of wavefront error, which is half a wave of surface error when the surface is tested in reflection. Added tilt turns the pattern into a carrier of straight fringes that the aberrations bend.</p>
- <span class="tex texd">I(x,y)=\tfrac12\left[1+\cos\!\left(\frac{2\pi\,W(x,y)}{\lambda_{\text{test}}}+2\pi N_t\,\frac{x\cos\alpha+y\sin\alpha+1}{2}\right)\right]</span>
-</div></div></div>
-</section><section id="v-bases" class="view" hidden>
+
 <style>
 .bsa{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
 .bsa .fig{aspect-ratio:1;min-height:0;background:#000;border-radius:6px;overflow:hidden}
@@ -627,30 +645,24 @@ td.r,th.r{text-align:right}
 .pager{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px;color:var(--mut)}.pager button{min-height:30px;padding:2px 10px}
 @media(max-width:1300px){.bsa{grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,1fr)}.bsa>.kfw{grid-column:1/-1}.klb{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.klb>:first-child{grid-column:1/-1}}
 @media(max-width:900px){.bsa,.kla,.klb{grid-template-columns:minmax(0,1fr)}.bsa>.kfw{grid-column:auto}}
+.mbnav button.on{background:var(--acc);color:#000;border-color:var(--acc);font-weight:600}.mbnav button{min-height:36px;padding:6px 14px;font-size:14px}
+.mbl{display:grid;gap:0;max-height:560px;overflow:auto}.mbh,.mbr{display:grid;grid-template-columns:2.4em 44px minmax(0,1fr) 6.5em;gap:8px;align-items:center;padding:6px 10px;font-size:13px}
+.mbh{color:var(--mut);border-bottom:1px solid var(--line)}.mbr{border-bottom:1px solid #1a1a1a;cursor:pointer}.mbr.on{background:#2f2a14}.mbr.sel{outline:1px solid var(--acc);outline-offset:-1px}
+.mbr input{width:100%;font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);text-align:right}.mbr canvas{width:40px;height:40px;display:block;border-radius:50%}
+.fql{grid-template-columns:5.5em minmax(0,1fr) minmax(0,1fr) 2em}.fql button{min-height:26px;padding:0 6px}
+.mbnav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.mbnav a{border:1px solid var(--line);border-radius:6px;padding:6px 12px;color:var(--ink);text-decoration:none;font-size:14px}.mbnav a:hover{border-color:var(--acc);color:var(--acc)}
+.klc{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start;margin-top:18px}
+.klc .fig.sq,.dca .fig.sq,.dcr .fig.sq{aspect-ratio:1;min-height:0;background:#000;border-radius:6px;overflow:hidden}
+.dca{display:grid;grid-template-columns:minmax(0,300px) minmax(0,0.9fr) minmax(0,1.6fr);gap:18px;align-items:start}
+.dca select{font:inherit;font-size:14px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.dcf{height:clamp(300px,28vw,420px);min-height:0}
+.dcr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.6fr);gap:18px;margin-top:18px;align-items:start}.dcr h3,.dca h3,.klc h3{margin:0 0 6px}
+.dcb{height:clamp(260px,22vw,340px);min-height:0}
+@media(max-width:1300px){.dcr{grid-template-columns:repeat(3,minmax(0,1fr))}.dcr>.dcc{grid-column:1/-1}.klc{grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:900px){.klc,.dca,.dcr{grid-template-columns:minmax(0,1fr)}.dcr>.dcc{grid-column:auto}}
 </style>
-<header class="band" style="padding-bottom:12px"><div class="wrap"><h1>Other modal bases</h1><p class="hint" style="margin-top:10px;max-width:none">Fourier modes, the natural basis of a deformable mirror and of the PSF halo, and Karhunen–Loève modes, the statistically optimal basis for a given DM and turbulence.</p></div></header>
-
-<div class="band" style="padding-top:8px"><div class="wrap"><div class="pan card">
- <h2>Fourier basis</h2><p class="hint">Each mode is a sinusoid with k = (kx, ky) cycles across the pupil diameter, normalised to 1 nm RMS over the pupil. Click a cell of the k plane to select a mode, then set its amplitude and phase. A sinusoid of k cycles sends light into two satellite spots at ±k λ/D.</p>
- <div class="bsa" style="margin-top:12px">
-  <div class="pan bc" style="background:#1d1d1d">
-   <div class="row"><label for="fq-LN">Wavelength λ (µm)</label><div class="in"><input type="range" id="fq-LR" min="0.4" max="2.5" step="0.01"><input type="number" id="fq-LN" min="0.1" max="20" step="0.01"></div></div>
-   <div class="row"><label for="fq-KN">k range (cycles per pupil)</label><div class="in"><input type="range" id="fq-KR" min="2" max="16" step="1"><input type="number" id="fq-KN" min="2" max="16" step="1"></div></div>
-   <div class="row"><label for="fq-AN" id="fq-AL">Amplitude (nm RMS)</label><div class="in"><input type="range" id="fq-AR" min="0" max="300" step="0.5"><input type="number" id="fq-AN" min="0" max="100000" step="0.5"></div></div>
-   <div class="row"><label for="fq-PN">Phase (°)</label><div class="in"><input type="range" id="fq-PR" min="0" max="360" step="1"><input type="number" id="fq-PN" min="-360" max="720" step="1"></div></div>
-   <div class="row"><label for="fq-DN">Telescope diameter D (m)</label><input type="number" id="fq-DN" min="0.01" max="100" step="any" style="width:7em"></div>
-   <label class="chk"><input type="checkbox" id="fq-log"> Log-scale PSF</label>
-   <div class="bk"><button type="button" id="fq-one">One sinusoid</button><button type="button" id="fq-waf">Waffle</button><button type="button" id="fq-kol">Kolmogorov-like</button><button type="button" id="fq-clr">Clear</button></div>
-  </div>
-  <div><h3>k plane (click to select)</h3><div class="fig"><canvas id="fq-k" class="kplane" role="img" aria-label="Spatial-frequency plane of the Fourier modes"></canvas></div><p class="hint" id="fq-kc" style="margin-top:6px"></p></div>
-  <div><h3>Wavefront</h3><div class="fig"><canvas id="fq-w" role="img" aria-label="Wavefront built from the selected Fourier modes"></canvas></div><p class="hint" id="fq-wc" style="margin-top:6px"></p></div>
-  <div><h3>PSF</h3><div class="fig"><canvas id="fq-psf" role="img" aria-label="PSF with satellite spots"></canvas></div></div>
-  <div class="kfw" style="grid-column:2/-1"><div class="kf" id="fq-kf"></div></div>
- </div>
-</div></div></div>
-
-<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card">
- <h2>Deformable mirror and Karhunen–Loève modes</h2><p class="hint">Choose the DM: the actuator grid and its influence functions are drawn as you go. KL modes then diagonalise the von Kármán phase covariance inside the space the DM can reach: each mode is orthonormal over the pupil and statistically independent, ordered by decreasing turbulent variance.</p>
+<div class="band" style="padding-top:0" id="mb-klband"><div class="wrap"><div class="pan card">
+ <h2 id="mb-kl">Deformable mirror and Karhunen–Loève modes</h2><p class="hint">Choose the DM: the actuator grid and its influence functions are drawn as you go. KL modes then diagonalise the von Kármán phase covariance inside the space the DM can reach: each mode is orthonormal over the pupil and statistically independent, ordered by decreasing turbulent variance.</p>
  <div class="kla" style="margin-top:12px">
   <form class="pan bc" id="kl-ctl" style="background:#1d1d1d" autocomplete="off">
    <div class="row"><label for="kl-nN">Actuators across the pupil</label><div class="in"><input type="range" id="kl-nR" min="4" max="24" step="1"><input type="number" id="kl-nN" min="3" max="24" step="1"></div></div>
@@ -671,8 +683,56 @@ td.r,th.r{text-align:right}
   <div><h3>Variance per mode</h3><div class="fig spec"><svg id="kl-sp" class="sv" role="img" aria-label="Turbulent variance of each KL mode and residual after correcting the first n modes"></svg></div><p class="hint" id="kl-spc" style="margin-top:6px"></p></div>
  </div>
 </div></div></div>
-</section>
-<section id="v-fourier" class="view" hidden>
+
+<div class="band" style="padding-top:0" id="mb-dec"><div class="wrap"><div class="pan card">
+ <h2>One wavefront, three bases</h2><p class="hint">The same wavefront is fitted, by least squares over the pupil, with the first n Zernike modes, the first n Fourier modes (by increasing spatial frequency, cosine and sine) and the first n KL modes. The curves show the RMS left after each fit: the fitting error of each basis.</p>
+ <div class="dca" style="margin-top:12px">
+  <div class="pan bc" style="background:#1d1d1d">
+   <div class="row"><label for="dc-src">Wavefront to decompose</label><select id="dc-src"><option value="turb">Von Kármán phase screen (r₀, L₀, D of the KL panel)</option><option value="zer">The Zernike combination above</option><option value="fou">The Fourier combination above</option><option value="kl">The KL combination above</option></select></div>
+   <div class="bk"><button type="button" id="dc-new">New phase screen</button></div>
+   <div class="row"><label for="dc-nN">Modes used n</label><div class="in"><input type="range" id="dc-nR" min="1" max="200" step="1"><input type="number" id="dc-nN" min="1" max="200" step="1"></div></div>
+   <p class="hint" id="dc-st" style="font-size:12px"></p>
+  </div>
+  <div><h3>Wavefront</h3><div class="fig sq"><canvas id="dc-w" role="img" aria-label="Wavefront being decomposed"></canvas></div><p class="hint" id="dc-wc" style="margin-top:6px"></p></div>
+  <div><h3>Fitting error versus number of modes</h3><div class="fig dcf"><svg id="dc-fit" class="sv" role="img" aria-label="Residual RMS versus number of modes for the three bases"></svg></div></div>
+ </div>
+ <div class="dcr">
+  <div><h3 id="dc-h0">Zernike residual</h3><div class="fig sq"><canvas id="dc-r0" role="img" aria-label="Residual after the Zernike fit"></canvas></div></div>
+  <div><h3 id="dc-h1">Fourier residual</h3><div class="fig sq"><canvas id="dc-r1" role="img" aria-label="Residual after the Fourier fit"></canvas></div></div>
+  <div><h3 id="dc-h2">KL residual</h3><div class="fig sq"><canvas id="dc-r2" role="img" aria-label="Residual after the KL fit"></canvas></div></div>
+  <div class="dcc"><h3>Coefficients of the fit (nm RMS)</h3><div class="fig dcb"><svg id="dc-co" class="sv" role="img" aria-label="Coefficients of the three fits"></svg></div></div>
+ </div>
+</div></div></div>
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card fm"><h2 id="mb-defs">Definitions</h2><h3>Zernike polynomials (Noll 1976)</h3>
+ <span class="tex texd">Z_j(\rho,\theta)=\begin{cases}\sqrt{n+1}\;R_n^0(\rho), & m=0\\[2pt] \sqrt{2(n+1)}\;R_n^m(\rho)\cos(m\theta), & m\neq0,\ j\ \text{even}\\[2pt] \sqrt{2(n+1)}\;R_n^m(\rho)\sin(m\theta), & m\neq0,\ j\ \text{odd}\end{cases}</span>
+ <span class="tex texd">R_n^m(\rho)=\sum_{s=0}^{(n-m)/2}\frac{(-1)^s\,(n-s)!}{s!\left(\frac{n+m}{2}-s\right)!\left(\frac{n-m}{2}-s\right)!}\;\rho^{\,n-2s},\qquad n=\left\lfloor\frac{\sqrt{8j-7}-1}{2}\right\rfloor</span>
+ <p>Each <span class="tex">Z_j</span> has unit RMS over the unit disc, so a coefficient <span class="tex">a_j</span> is directly the RMS of that mode, and the total variance is <span class="tex">\sigma^2=\sum_{j\ge2}a_j^2</span>. The PV equals <span class="tex">a_j</span> times the PV/RMS ratio in the list, which is <span class="tex">2\sqrt{2(n+1)}</span> whenever <span class="tex">m\neq0</span>. With a central obstruction the modes are no longer orthogonal, so the PV and RMS shown are computed numerically over the annular pupil.</p>
+ <span class="tex texd">\varphi=\frac{2\pi W}{\lambda},\qquad \mathrm{PSF}=\left|\mathcal{F}\{P\,e^{i\varphi}\}\right|^2,\qquad S_{\text{peak}}=\frac{\max \mathrm{PSF}}{\max \mathrm{PSF}_0},\qquad S_{\text{Maréchal}}\approx e^{-\sigma_\varphi^2}</span>
+ <p>The PSF uses a 64-pixel pupil in a 256 × 256 grid.</p>
+ <p>The PSD is the squared modulus of the Fourier transform of the masked, piston-free wavefront, normalised so that it integrates to the variance (Parseval), then averaged over rings of constant spatial frequency. A Zernike mode of radial order n puts its power near <span class="tex">f\approx n/2</span> cycles per aperture.</p>
+ <span class="tex texd">\mathrm{PSD}(\mathbf f)=\frac{\left|\mathcal F\{W\,P\}(\mathbf f)\right|^2}{A_{\text{pupil}}},\qquad \sigma^2=\int_0^\infty \mathrm{PSD}(f)\,2\pi f\,df</span>
+ <p>The interferogram is what a Fizeau or Twyman–Green interferometer shows for this wavefront at the test wavelength. Each fringe is one wave of wavefront error, which is half a wave of surface error when the surface is tested in reflection. Added tilt turns the pattern into a carrier of straight fringes that the aberrations bend.</p>
+ <span class="tex texd">I(x,y)=\tfrac12\left[1+\cos\!\left(\frac{2\pi\,W(x,y)}{\lambda_{\text{test}}}+2\pi N_t\,\frac{x\cos\alpha+y\sin\alpha+1}{2}\right)\right]</span>
+
+ <h3>Fourier modes</h3>
+ <span class="tex texd">F_{\mathbf k,\phi}(x,y)=\frac{\cos\!\left(\pi\,[k_x(x+1)+k_y(y+1)]+\phi\right)-\mu}{s},\qquad x,y\in[-1,1]</span>
+ <p>k counts the cycles across the pupil diameter; μ and s remove the mean and set the RMS to 1 over the pupil. A sinusoid of amplitude a (RMS) and k cycles diffracts two satellite spots at ±k λ/D with, for one mode alone, an intensity ratio to the core of <span class="tex">J_1^2(\varphi)/J_0^2(\varphi)</span>, with <span class="tex">\varphi=2\sqrt2\,\pi a/\lambda</span>.</p>
+ <h3>Deformable mirror and Karhunen–Loève modes</h3>
+ <p>Influence function of actuator i at position <span class="tex">\mathbf r_i</span>, pitch d, coupling c to the neighbour:</p>
+ <span class="tex texd">\mathrm{IF}_i(\mathbf r)=\exp\!\left[\ln c\;\frac{|\mathbf r-\mathbf r_i|^2}{d^2}\right]</span>
+ <p>With M the matrix of influence functions over the pupil pixels, the geometric covariance <span class="tex">G=M^{\mathsf T}M/N</span> is diagonalised, <span class="tex">G=U\Sigma U^{\mathsf T}</span>, giving modes <span class="tex">B=MU\Sigma^{-1/2}</span> orthonormal over the pupil. The piston-removed phase covariance comes from the von Kármán structure function D(r):</p>
+ <span class="tex texd">C=-\tfrac12\,J D J,\quad J=I-\tfrac1N\mathbf 1\mathbf 1^{\mathsf T},\qquad D(r)\to 6.88\left(\frac{r}{r_0}\right)^{5/3}\ \text{for}\ r\ll L_0</span>
+ <span class="tex texd">D(r)=6.88\left(\frac{r}{r_0}\right)^{5/3}\frac{1-x^{5/6}K_{5/6}(x)\,/\,[2^{-1/6}\Gamma(5/6)]}{1.864\,x^{5/3}},\qquad x=\frac{2\pi r}{L_0}</span>
+ <p>The KL modes are <span class="tex">BV</span>, where <span class="tex">B^{\mathsf T}CB/N^2=V\Lambda V^{\mathsf T}</span>; <span class="tex">\Lambda</span> holds the turbulent variance of each mode (rad² at 500 nm). The mode with no variance, piston, is dropped. Fitting error estimate of a continuous facesheet: <span class="tex">\sigma^2_{\text{fit}}\approx0.28\,(d/r_0)^{5/3}</span>.</p>
+ <h3>One wavefront, three bases</h3>
+ <p>The modes of each basis are orthonormalised over the common pupil by Gram–Schmidt, <span class="tex">[m_1\dots m_n]=QR</span>. For a piston-free wavefront w, the projections <span class="tex">d=Q^{\mathsf T}w/N</span> give the least-squares residual after n modes and the coefficients in the original basis:</p>
+ <span class="tex texd">\sigma_{\text{res}}^2(n)=\overline{w^2}-\sum_{i\le n}d_i^2,\qquad R\,c=d</span>
+ <p>The von Kármán phase screen is drawn by FFT with the phase PSD <span class="tex">0.023\,r_0^{-5/3}\,(f^2+L_0^{-2})^{-11/6}</span> on a grid four pupils wide.</p>
+ <h3>Centre of gravity</h3>
+ <span class="tex texd">\mathbf c=\frac{\sum_{I_k\ge t\,I_{\max}} I_k\,\mathbf x_k}{\sum_{I_k\ge t\,I_{\max}} I_k}</span>
+ <p>Only samples brighter than the threshold t (a fraction of the peak) enter the sums, which keeps faint wings and noise from pulling the centroid.</p>
+</div></div></div>
+</section><section id="v-fourier" class="view" hidden>
 <style>
 .ftbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
 .ftbar label{font-size:14px;font-weight:600;display:grid;gap:4px}
@@ -1012,7 +1072,7 @@ td.r,th.r{text-align:right}
 
 <span id="cProbe" style="display:none"></span>
 <script>
-{const V=['plate','defocus','angles','strehl','zernike','bases','fourier','talbot','fibre'];const go=()=>{let h=location.hash.slice(1);if(h==='lame')h='plate';const v=V.includes(h)?h:'plate';for(const x of V)document.getElementById('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false')};addEventListener('hashchange',()=>{go();try{scrollTo(0,0)}catch(e){}});go();
+{const V=['plate','defocus','angles','strehl','zernike','fourier','talbot','fibre'];const go=()=>{let h=location.hash.slice(1);if(h==='lame')h='plate';if(h==='bases'||h==='modes')h='zernike';const v=V.includes(h)?h:'plate';for(const x of V)document.getElementById('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false')};addEventListener('hashchange',()=>{go();try{scrollTo(0,0)}catch(e){}});go();
 try{if(window.top===window.self&&!window.OFFLINE)document.getElementById('dl').hidden=false}catch(e){}}
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>

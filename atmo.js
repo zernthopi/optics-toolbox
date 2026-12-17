@@ -49,18 +49,19 @@ function drawPsf(id,arr,norm){const c=$(id);if(!c.clientWidth)return;const{w,h,d
  for(let v=0;v<C;v++)for(let u=0;u<C;u++){const kx=(u-half+NF)%NF,ky=(v-half+NF)%NF,I=arr[ky*NF+kx]/norm,t=(Math.log10(Math.max(I,1e-7))+5)/5,cl=inf(t),q=4*(v*C+u);img.data[q]=cl[0];img.data[q+1]=cl[1];img.data[q+2]=cl[2];img.data[q+3]=255}
   ox.putImageData(img,0,0);x.imageSmoothingEnabled=true;x.drawImage(o,0,0,w,h);
  {const at=(a,b)=>arr[((b%NF)+NF)%NF*NF+((a%NF)+NF)%NF]/norm,smp=(u,v)=>{const fx=u*4,fy=-v*4,i0=Math.floor(fx),j0=Math.floor(fy),a=fx-i0,b=fy-j0;return(at(i0,j0)*(1-a)+at(i0+1,j0)*a)*(1-b)+(at(i0,j0+1)*(1-a)+at(i0+1,j0+1)*a)*b};
-  let pk=-1,pu=0,pv=0,st=0,sx=0,sy=0;for(let v=-half;v<half;v++)for(let u=-half;u<half;u++){const t=at(u,v);st+=t;sx+=t*u;sy+=t*v;if(t>pk){pk=t;pu=u/4;pv=-v/4}}
+  let pk=-1,pu=0,pv=0,st=0,sx=0,sy=0;for(let v=-half;v<half;v++)for(let u=-half;u<half;u++){const t=at(u,v);if(t>pk){pk=t;pu=u/4;pv=-v/4}}const thr=Math.max(0,+(T.cogt??1))/100*pk;for(let v=-half;v<half;v++)for(let u=-half;u<half;u++){const t=at(u,v);if(t<thr)continue;st+=t;sx+=t*u;sy+=t*v}
   {const gu=st>0?sx/st:0,gv=st>0?sy/st:0,nb=half,A=new Float64Array(nb),Nn=new Float64Array(nb);for(let v=-half;v<half;v++)for(let u=-half;u<half;u++){const r=Math.hypot(u-gu,v-gv),b=Math.floor(r);if(b<nb){A[b]+=at(u,v);Nn[b]++}}
    for(let b=0;b<nb;b++)A[b]=Nn[b]?A[b]/Nn[b]:0;RAD[id]=A}
   PSFX.draw(c,{f:smp,half:half/4,unit:'λ/D',through:'through the peak',log:true,dec:5,cx:pu,cy:pv,rect:[0,0,w,h],dpr,ctx:x});
   if(T.cog&&st>0){const gu=sx/st,gv=sy/st,X=u=>(u+half+0.5)/C*w,Y=v=>(v+half+0.5)/C*h,gx=X(gu),gy=Y(gv),r=8*dpr;
    x.strokeStyle='#7fe0ff';x.lineWidth=2*dpr;x.beginPath();x.arc(gx,gy,r,0,7);x.moveTo(gx-1.8*r,gy);x.lineTo(gx+1.8*r,gy);x.moveTo(gx,gy-1.8*r);x.lineTo(gx,gy+1.8*r);x.stroke();
    x.strokeStyle='#ffd21f';x.beginPath();x.rect(X(pu*4)-5*dpr,Y(-pv*4)-5*dpr,10*dpr,10*dpr);x.stroke();
-   x.font=`${12*dpr}px ${FONT}`;x.fillStyle='#7fe0ff';x.fillText(`COG (${(gu/4).toFixed(2)}, ${(-gv/4).toFixed(2)}) λ/D`,10*dpr,20*dpr);x.fillStyle='#ffd21f';x.fillText(`peak (${pu.toFixed(2)}, ${pv.toFixed(2)}) λ/D`,10*dpr,36*dpr)}}
+   x.font=`${12*dpr}px ${FONT}`;x.fillStyle='#7fe0ff';x.fillText(`COG (${(gu/4).toFixed(2)}, ${(-gv/4).toFixed(2)}) λ/D · > ${+(T.cogt??1)} % of peak`,10*dpr,20*dpr);x.fillStyle='#ffd21f';x.fillText(`peak (${pu.toFixed(2)}, ${pv.toFixed(2)}) λ/D`,10*dpr,36*dpr)}}
  x.fillStyle='#fff';x.font=`${13*dpr}px ${FONT}`;x.fillText(`±${half/4} λ/D · log, 5 decades`,10*dpr,h-12*dpr)}
+const BONE=t=>{t=Math.max(0,Math.min(1,t));const P=[[0,[6,6,12]],[0.375,[84,84,118]],[0.75,[166,198,198]],[1,[252,252,252]]];for(let i=1;i<P.length;i++)if(t<=P[i][0]){const[a,ca]=P[i-1],[b,cb]=P[i],u=(t-a)/(b-a);return ca.map((v,k)=>v+(cb[k]-v)*u)}return P[3][1]};
 function drawPhase(){const c=$('t-ph');if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),o=document.createElement('canvas');o.width=o.height=NP;const ox=o.getContext('2d'),img=ox.createImageData(NP,NP),Dr=T.D/r0l(),sg=Math.sqrt((T.tt?0.134:1.03)*Math.pow(Dr,5/3))||1;
- for(let q=0;q<NP*NP;q++){if(!MK[q])continue;const cl=DIV(PH[q]/(2.5*sg));img.data[4*q]=cl[0];img.data[4*q+1]=cl[1];img.data[4*q+2]=cl[2];img.data[4*q+3]=255}
- ox.putImageData(img,0,0);x.clearRect(0,0,w,h);x.imageSmoothingEnabled=true;x.drawImage(o,0,0,w,h);x.fillStyle='#fff';x.font=`${13*dpr}px ${FONT}`;x.fillText(`colour range ±${(2.5*sg).toFixed(1)} rad`,10*dpr,h-12*dpr)}
+ for(let q=0;q<NP*NP;q++){if(!MK[q])continue;const cl=BONE(0.5+0.5*PH[q]/(2.5*sg));img.data[4*q]=cl[0];img.data[4*q+1]=cl[1];img.data[4*q+2]=cl[2];img.data[4*q+3]=255}
+ ox.putImageData(img,0,0);x.clearRect(0,0,w,h);x.imageSmoothingEnabled=true;x.drawImage(o,0,0,w,h);x.fillStyle='#fff';x.font=`${13*dpr}px ${FONT}`;x.fillText(`grey scale: black −${(2.5*sg).toFixed(1)} rad → white +${(2.5*sg).toFixed(1)} rad`,10*dpr,h-12*dpr)}
 const thLE=()=>{const Dr=T.D/r0l(),s2=(T.tt?0.134:1.03)*Math.pow(Dr,5/3),e=Math.exp(-s2);return e+(1-e)/(1+Dr*Dr)};
 function drawHist(){const s=$('t-hist'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:46,r:10,t:44,b:32},th=thLE(),mS=leN?seSum/leN:0;
  let mn=Math.min(th,SL||1,mS||1);for(const v of hist)mn=Math.min(mn,v);for(const v of histC)mn=Math.min(mn,v);const lo=Math.max(-4,Math.min(-1,Math.floor(Math.log10(Math.max(mn,1e-4)))));
@@ -115,6 +116,7 @@ $('t-tt').checked=T.tt;$('t-tt').addEventListener('change',e=>{T.tt=e.target.che
 $('t-rlog').checked=!!T.rlog;$('t-rlog').addEventListener('change',e=>{T.rlog=e.target.checked;saveT()});
 $('t-hlog').checked=T.hlog!==false;$('t-hlog').addEventListener('change',e=>{T.hlog=e.target.checked;saveT()});
 $('t-cog').checked=!!T.cog;$('t-cog').addEventListener('change',e=>{T.cog=e.target.checked;saveT()});
+$('t-cogt').value=T.cogt??1;$('t-cogt').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(v>=0&&v<100){T.cogt=v;saveT()}});
 $('t-play').addEventListener('click',()=>{playing=!playing;$('t-play').textContent=playing?'Pause':'Play'});
 $('t-rst').addEventListener('click',resetLE);
 let vis=false,last=0;const io=new IntersectionObserver(es=>{vis=es.some(e=>e.isIntersecting)});io.observe($('t-side'));
