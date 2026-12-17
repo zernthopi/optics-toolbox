@@ -61,17 +61,16 @@ function draw1(){const s=$('s-ch1'),W=s.clientWidth,H=s.clientHeight;if(!W)retur
  for(let t=0;t<=xm+1e-9;t+=st)h+=`<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${X(t)}" y="${H-m.b+18}" text-anchor="middle">${t}</text>`;
  for(const v of[0,0.2,0.4,0.6,0.8,1])h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v*100} %</text>`;
  h+=`<text x="${(m.l+W-m.r)/2}" y="${H-6}" text-anchor="middle">WFE σ (nm RMS)</text>`;
- h+=`<rect x="${m.l}" y="${Y(SL)}" width="${W-m.l-m.r}" height="${Y(0)-Y(SL)}" fill="rgba(255,80,80,.08)"/><line x1="${m.l}" x2="${W-m.r}" y1="${Y(SL)}" y2="${Y(SL)}" stroke="#ff6b6b" stroke-width="1.6" stroke-dasharray="7 5"/><text class="lb" x="${m.l+8}" y="${Y(SL)+16}" style="fill:#ff6b6b">σ > λ/4, S < ${(100*SL).toFixed(1)} %: Maréchal no longer reliable</text>`;
+
  h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(SM)}" y2="${Y(SM)}" stroke="var(--mut)" stroke-width="1"/><text class="lb" x="${W-m.r-4}" y="${Y(SM)-6}" text-anchor="end" style="fill:var(--mut)">Maréchal criterion σ = λ/14, S = 80 %</text>`;
- const curve=(l,col,wd)=>{let a='',b='';const sx=l*1000/4;for(let i=0;i<=240;i++){const v=i/240*xm,S=Math.exp(-((2*Math.PI*v/(l*1000))**2)),p=X(v).toFixed(1)+','+Y(S).toFixed(1);if(v<=sx)a+=(a?'L':'M')+p;else{if(!b)b='M'+X(sx).toFixed(1)+','+Y(SL).toFixed(1);b+='L'+p}}
-  return`<path d="${a}" fill="none" stroke="${col}" stroke-width="${wd}"/><path d="${b}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-dasharray="5 5" opacity=".7"/>`};
- for(const[n,l,c]of CB){h+=curve(l,c,1.4);const v=Math.min(xm*0.97,l*1000/(2*Math.PI)*Math.sqrt(-Math.log(0.3)));h+=`<text class="lb" x="${X(v)+5}" y="${Y(Math.exp(-((2*Math.PI*v/(l*1000))**2)))-4}" style="fill:${c}">${n} ${l}</text>`}
+ const curve=(l,col,wd,op=1)=>{let a='';for(let i=0;i<=240;i++){const v=i/240*xm,S=Math.exp(-((2*Math.PI*v/(l*1000))**2));a+=(i?'L':'M')+X(v).toFixed(1)+','+Y(S).toFixed(1)}return`<path d="${a}" fill="none" stroke="${col}" stroke-width="${wd}" opacity="${op}"/>`};
+ for(const[n,l,c]of CB){h+=curve(l,c,1.3,0.4);const v=Math.min(xm*0.97,l*1000/(2*Math.PI)*Math.sqrt(-Math.log(0.3))),lf=n==='V';h+=`<text class="lb" x="${X(v)+(lf?-6:5)}" y="${Y(Math.exp(-((2*Math.PI*v/(l*1000))**2)))-4}" text-anchor="${lf?'end':'start'}" style="fill:${c};opacity:.75">${n} ${l}</text>`}
  h+=curve(P.lr,'var(--acc)',2.8)+curve(P.lt,'var(--blue)',2.8);
  const Sr=Sg(P.lr),St=Sg(P.lt);
  h+=`<line x1="${X(P.sig)}" x2="${X(P.sig)}" y1="${m.t}" y2="${H-m.b}" stroke="#fff" stroke-width="1" stroke-dasharray="3 3" opacity=".6"/>`;
  h+=`<circle class="hdl" data-p="t" cx="${X(P.sig)}" cy="${Y(St)}" r="8" fill="var(--blue)" stroke="#000" stroke-width="2"/><circle class="hdl" data-p="r" cx="${X(P.sig)}" cy="${Y(Sr)}" r="8" fill="var(--acc)" stroke="#000" stroke-width="2"/>`;
- const lx=X(P.sig)+12>W-200?'end':'start',dx=lx==='end'?-12:12;
- h+=`<text class="lb" x="${X(P.sig)+dx}" y="${Sr>=St?Y(Sr)-10:Y(Sr)+20}" text-anchor="${lx}" style="fill:var(--acc)">ref ${P.lr} µm: ${pS(Sr)}</text><text class="lb" x="${X(P.sig)+dx}" y="${St>Sr?Y(St)-10:Y(St)+20}" text-anchor="${lx}" style="fill:var(--blue)">target ${P.lt} µm: ${pS(St)}</text><text class="lb" x="${X(P.sig)+4}" y="${H-m.b-6}">${p3(P.sig)} nm</text>`;
+ const lx=X(P.sig)+12>W-360?'end':'start',dx=lx==='end'?-12:12;
+ const ls=`font-size:14.5px;paint-order:stroke;stroke:#000;stroke-width:4px`;h+=`<text class="lb" x="${X(P.sig)+dx}" y="${Sr>=St?Y(Sr)-12:Y(Sr)+24}" text-anchor="${lx}" style="fill:var(--acc);${ls}">λ = ${P.lr} µm ; Strehl = ${pS(Sr)} ; σ = ${p3(P.sig)} nm RMS</text><text class="lb" x="${X(P.sig)+dx}" y="${St>Sr?Y(St)-12:Y(St)+24}" text-anchor="${lx}" style="fill:var(--blue);${ls}">λ = ${P.lt} µm ; Strehl = ${pS(St)} ; σ = ${p3(P.sig)} nm RMS</text><text class="lb" x="${X(P.sig)+4}" y="${H-m.b-6}">${p3(P.sig)} nm</text>`;
  s.innerHTML=h}
 {const s=$('s-ch1');const pt=e=>{const b=s.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
  s.addEventListener('pointerdown',e=>{const t=e.target.closest('.hdl');if(!t||!G1)return;e.preventDefault();s.setPointerCapture(e.pointerId);s.classList.add('drag');G1.drag=t.dataset.p;G1.hold=true;G1.s0=P.sig;G1.l0=G1.drag==='r'?P.lr:P.lt});

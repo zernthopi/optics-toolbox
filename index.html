@@ -206,6 +206,12 @@ td.r,th.r{text-align:right}
 .dcau{height:clamp(300px,34vw,470px);background:#000;border-radius:6px;overflow:hidden}
 .dcau canvas{width:100%;height:100%;display:block}
 .dlg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);padding:10px 2px 0}
+.dscan{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.dsl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.dsl label{font-size:14px;color:var(--mut)}.dsl input[type=range]{flex:1 1 220px;accent-color:#fff}.dsl input[type=number]{width:7.5em}.dsl button{min-height:36px;padding:4px 12px}
+.dsg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}
+.dpsf{aspect-ratio:1;min-height:0;max-height:440px;background:#000;border-radius:6px;overflow:hidden}.dpsf canvas{width:100%;height:100%;display:block}
+#df-skf{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-top:30px}
+@media(max-width:900px){.dsg{grid-template-columns:minmax(0,1fr)}#df-skf{margin-top:0}}
 .dlg i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
 .dfb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
 .dfb .fig{height:clamp(280px,26vw,360px);min-height:0}
@@ -229,7 +235,11 @@ td.r,th.r{text-align:right}
   <div class="kf dfk" id="df-kf"></div>
   <div class="pan card"><h2>The beam around focus</h2><p class="hint" id="df-cap"></p>
    <div class="dcau" style="margin-top:10px"><canvas id="df-cau" role="img" aria-label="Intensity of the converging beam versus defocus and radius, with depth-of-focus limits"></canvas></div>
-   <div class="dlg"><span><i style="border-color:#fff;border-top-style:dashed"></i>geometric cone, blur 2Δz·tan u</span><span><i style="border-color:var(--acc)"></i>λ/4 PV depth of focus</span><span><i style="border-color:var(--blue)"></i>accepted blur c and its depth of focus</span><span><i style="border-color:#7fe0ff"></i>your Δz</span></div></div>
+   <div class="dlg"><span><i style="border-color:#fff;border-top-style:dashed"></i>geometric cone, blur 2Δz·tan u</span><span><i style="border-color:var(--acc)"></i>λ/4 PV depth of focus</span><span><i style="border-color:var(--blue)"></i>accepted blur c and its depth of focus</span><span><i style="border-color:#7fe0ff"></i>your Δz</span><span><i style="border-color:#fff"></i>scan plane: click or drag on the map</span></div>
+   <div class="dscan">
+    <div class="dsl"><label for="df-SR">Scan plane z (µm)</label><input type="range" id="df-SR" step="any" aria-label="Scan plane position"><input type="number" id="df-SN" step="any"><button type="button" id="df-S0">Focus</button><button type="button" id="df-SZ">Δz</button></div>
+    <div class="dsg"><div><h3 id="df-sh">PSF at the scan plane</h3><div class="fig dpsf"><canvas id="df-psf" role="img" aria-label="Point spread function in the scan plane"></canvas></div></div><div class="kf" id="df-skf"></div></div>
+   </div></div>
  </div>
 </div></div>
 <div class="band" style="padding-top:0"><div class="wrap dfb">
@@ -276,6 +286,7 @@ td.r,th.r{text-align:right}
 .smpw .smp{margin-top:0;gap:10px}
 #a-skf{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:30px}
 @media(max-width:1000px){.smpw{grid-template-columns:minmax(0,1fr)}#a-skf{margin-top:0}}
+@media(min-width:861px){.ang{align-items:stretch}.ang>.stackc{display:flex;flex-direction:column;contain:size;min-height:0}.ang>.stackc>.pan:last-child{flex:1 1 0;min-height:160px;display:flex;flex-direction:column}.ang>.stackc>.pan:last-child .scroll{flex:1 1 0;min-height:0;overflow:auto}}
 </style>
 <header class="band hd2" style="padding-bottom:12px"><div class="wrap"><h1>Angles, plate scale and sampling</h1><p>Type a value on any row and every other row follows. The focal-plane, pixel and λ/D rows use the telescope described on the right, which also drives the sampling view below. Dot or comma decimals are both accepted.</p></div></header>
 <div class="band" style="padding-top:8px"><div class="wrap ang">
@@ -409,6 +420,7 @@ td.r,th.r{text-align:right}
   <label for="t-D">Diameter D <span class="num" id="t-Dv"></span><input type="range" id="t-D" min="0.5" max="10" step="0.1"></label>
   <label for="t-ts">Slow motion <span class="num" id="t-tsv"></span><input type="range" id="t-ts" min="0" max="5" step="1"></label>
   <label class="chk"><input type="checkbox" id="t-tt"> Tip-tilt corrected</label>
+  <label class="chk"><input type="checkbox" id="t-cog"> PSF centre of gravity (COG)</label>
   <button type="button" id="t-play">Pause</button><button type="button" id="t-rst">Reset long exposure</button>
  </div>
  <div class="tb">

@@ -1,7 +1,7 @@
 {
 const $=id=>document.getElementById(id);
 const PI=Math.PI,TAU=2*PI;
-const DEF={N:17.75,lam:1,dz:1,c:15,norm:false,log:false};
+const DEF={N:17.75,lam:1,dz:1,c:15,norm:false,log:false,zs:null};
 let P={...DEF};
 try{const s=JSON.parse(localStorage.getItem('optDef1')||'null');if(s)P={...DEF,...s}}catch(e){}
 const save=()=>{try{localStorage.setItem('optDef1',JSON.stringify(P))}catch(e){}};
@@ -57,7 +57,8 @@ function cauDraw(g){const c=$('df-cau');if(!c.clientWidth||!CAU)return;const{w,h
  x.strokeStyle='#b06cff';x.setLineDash([]);x.lineWidth=2*dpr;x.strokeRect(X(-g.dofG),Y(g.c/2),X(g.dofG)-X(-g.dofG),Y(-g.c/2)-Y(g.c/2));
  x.fillStyle='rgba(255,210,31,.13)';x.fillRect(X(-g.dofR),m.t,X(g.dofR)-X(-g.dofR),H);x.strokeStyle='#ffd21f';x.lineWidth=2*dpr;x.beginPath();for(const s of[-1,1]){x.moveTo(X(s*g.dofR),m.t);x.lineTo(X(s*g.dofR),m.t+H)}x.stroke();
  if(g.dz<=zm){x.strokeStyle='#7fe0ff';x.lineWidth=2*dpr;x.beginPath();x.moveTo(X(g.dz),m.t);x.lineTo(X(g.dz),m.t+H);x.stroke()}
- x.restore();
+ {const zs=scanZ(g);if(Math.abs(zs)<=zm){x.strokeStyle='#fff';x.lineWidth=2*dpr;x.beginPath();x.moveTo(X(zs),m.t);x.lineTo(X(zs),m.t+H);x.stroke();x.fillStyle='#fff';for(const yy of[m.t,m.t+H]){x.beginPath();x.moveTo(X(zs)-6*dpr,yy);x.lineTo(X(zs)+6*dpr,yy);x.lineTo(X(zs),yy+(yy===m.t?8:-8)*dpr);x.fill()}}}
+ x.restore();CAU.map={l:m.l/dpr,W:W/dpr,zm};
  const[zu,zf]=unit(zm),[ru,rf]=unit(rm);x.fillStyle='#ccc';x.font=`${12*dpr}px UIsym,KaTeX_Main,serif`;x.textAlign='center';
  const sz=nice(2*zm*zf);for(let t=-Math.floor(zm*zf/sz)*sz;t<=zm*zf+1e-9;t+=sz)x.fillText(`${+t.toPrecision(4)}`,X(t/zf),h-m.b+16*dpr);x.fillText(`defocus z (${zu})`,m.l+W/2,h-4*dpr);
  x.textAlign='right';const sr=nice(2*rm*rf);for(let t=-Math.floor(rm*rf/sr)*sr;t<=rm*rf+1e-9;t+=sr)x.fillText(`${+t.toPrecision(4)}`,m.l-6*dpr,Y(t/rf)+4*dpr);
@@ -90,15 +91,37 @@ function proDraw(g){const s=$('df-pro'),W=s.clientWidth,H=s.clientHeight;if(!W)r
  let lg='';for(const[z,lab,col]of cases){const I=profile(g,z,rs,nsFor(g,z,rm));h+=`<path d="${rs.map((r,i)=>(i?'L':'M')+X(r).toFixed(1)+','+Y(Math.min(1,I[i])).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="2.2"/>`;lg+=`<tspan style="fill:${col}">${lab} (${len(z)})</tspan>  `}
  h+=`<text class="lb" x="${W-m.r}" y="14" text-anchor="end">${lg}</text>`;s.innerHTML=h}
 
+// ---------- scan plane ----------
+function scanZ(g){const{zm}=ranges(g);let z=P.zs;if(z===null||z===undefined)z=g.dz<=zm?g.dz:0;return Math.max(-zm,Math.min(zm,z))}
+function scanUI(g){const{zm}=ranges(g),z=scanZ(g),r=$('df-SR'),n=$('df-SN');r.min=-zm*1000;r.max=zm*1000;r.step=zm*1000/500;r.value=z*1000;if(document.activeElement!==n)n.value=+(z*1000).toPrecision(4)}
+function psfDraw(g){const c=$('df-psf');if(!c.clientWidth)return;scanUI(g);const z=scanZ(g),{rm}=ranges(g),{w,h,dpr}=fit(c),x=c.getContext('2d'),half=rm,nr=320,rs=Array.from({length:nr},(_,i)=>i/(nr-1)*half*1.45),ns=nsFor(g,Math.abs(z),half*1.45),I=profile(g,z,rs,ns);
+ let pk=0;for(const v of I)pk=Math.max(pk,v);const nm0=P.norm?(pk||1):1,dr=rs[1]-rs[0],at=r=>{const f=r/dr,i=Math.floor(f);if(i>=nr-1)return 0;return(I[i]*(1-(f-i))+I[i+1]*(f-i))/nm0};
+ const nd=220,o=document.createElement('canvas');o.width=o.height=nd;const ox=o.getContext('2d'),img=ox.createImageData(nd,nd);
+ for(let j=0;j<nd;j++)for(let i=0;i<nd;i++){const u=-half+(i+0.5)/nd*2*half,v=-half+(j+0.5)/nd*2*half,val=at(Math.hypot(u,v)),cl=inf(P.log?(Math.log10(Math.max(val,1e-4))+4)/4:Math.sqrt(Math.min(1,val))),q=4*(j*nd+i);img.data[q]=cl[0];img.data[q+1]=cl[1];img.data[q+2]=cl[2];img.data[q+3]=255}
+ ox.putImageData(img,0,0);const S0=Math.min(w,h),x0=(w-S0)/2,y0=(h-S0)/2;x.fillStyle='#000';x.fillRect(0,0,w,h);x.imageSmoothingEnabled=true;x.drawImage(o,x0,y0,S0,S0);
+ const sc=S0/(2*half),cx=w/2,cy=h/2,circ=(r,col,dash)=>{x.strokeStyle=col;x.lineWidth=1.6*dpr;x.setLineDash(dash.map(d=>d*dpr));x.beginPath();x.arc(cx,cy,r*sc,0,7);x.stroke();x.setLineDash([])};
+ circ(g.c/2,'#b06cff',[]);circ(1.22*g.lam*g.N,'rgba(255,255,255,.6)',[4,4]);if(Math.abs(z)*g.tu>0.5*g.lam*g.N)circ(Math.abs(z)*g.tu,'rgba(255,255,255,.85)',[1.5,4]);
+ const[ru,rf]=unit(half);PSFX.draw(c,{f:(u,v)=>at(Math.hypot(u,v)/rf),half:half*rf,unit:ru,through:'through the centre',log:P.log,dec:4,rect:[x0,y0,S0,S0],dpr,note:P.norm?'1 = peak of this plane':'1 = in-focus peak'});
+ x.font=`${12*dpr}px UIsym,KaTeX_Main,serif`;x.fillStyle='#fff';x.fillText(`z = ${len(z)}`,x0+10*dpr,y0+18*dpr);x.fillStyle='#c79bff';x.fillText(`c/2 = ${len(g.c/2)}`,x0+10*dpr,y0+34*dpr);
+ // figures
+ const kk=TAU/g.lam,tot=4*PI/((kk*g.NA)**2),ne=240,re=g.c/2;let ee=0;{const rr=Array.from({length:ne},(_,i)=>(i+0.5)/ne*re),Ie=profile(g,z,rr,nsFor(g,Math.abs(z),re));for(let i=0;i<ne;i++)ee+=Ie[i]*TAU*rr[i]*(re/ne)}ee/=tot;
+ const S=onAxis(g,z,nsFor(g,Math.abs(z),0)),sd=g.k*Math.abs(z);
+ $('df-sh').textContent=`PSF at the scan plane, z = ${len(z)}`;
+ $('df-skf').innerHTML=[['Scan plane z',len(z),Math.abs(z)<=g.dofR?'inside the λ/4 depth of focus':'outside the λ/4 depth of focus'],['Strehl (on axis)',pc(S),`peak ${pc(pk)} of in-focus`],['RMS WFE',nm(sd),`${f3(sd/g.lam)} λ`],['Geometric blur Ø',len(2*Math.abs(z)*g.tu),`Airy Ø ${len(2.44*g.lam*g.N)}`],['Energy inside c',pc(Math.min(1,ee)),`disc Ø ${len(g.c)}`],['Within ±cN?',Math.abs(z)<=g.dofG?'Yes':'No',`±${len(g.dofG)}`]].map(r=>`<div><span>${r[0]}</span><b class="num">${r[1]}</b><span>${r[2]}</span></div>`).join('')}
 // ---------- controls ----------
 const pairs=[['N','df-FR','df-FN'],['lam','df-LR','df-LN'],['dz','df-ZR','df-ZN'],['c','df-CR','df-CN']];
 function sync(){for(const[k,r,n]of pairs){$(r).value=P[k];$(n).value=P[k]}$('df-norm').checked=P.norm;$('df-log').checked=P.log}
 let pend=0,heavy=false;
-function upd(full){save();const g=geo();figs(g);if(full)heavy=true;if(!pend)pend=requestAnimationFrame(()=>{pend=0;const g=geo();if(heavy){cauCalc(g);heavy=false}cauDraw(g);strDraw(g);proDraw(g)})}
+function upd(full){save();const g=geo();figs(g);if(full)heavy=true;if(!pend)pend=requestAnimationFrame(()=>{pend=0;const g=geo();if(heavy){cauCalc(g);heavy=false}cauDraw(g);strDraw(g);proDraw(g);psfDraw(g)})}
 for(const[k,r,n]of pairs)for(const id of[r,n])$(id).addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!isFinite(v)||v<0||((k==='N'||k==='lam')&&v<=0))return;P[k]=v;$(id===r?n:r).value=v;upd(k!=='c'||true)});
 $('df-norm').addEventListener('change',e=>{P.norm=e.target.checked;upd(false)});
 $('df-log').addEventListener('change',e=>{P.log=e.target.checked;upd(false)});
 $('df-rst').addEventListener('click',()=>{P={...DEF};sync();upd(true)});
 sync();upd(true);
-const ro=new ResizeObserver(()=>upd(false));for(const id of['df-cau','df-str','df-pro'])ro.observe($(id));
+const ro=new ResizeObserver(()=>upd(false));for(const id of['df-cau','df-str','df-pro','df-psf'])ro.observe($(id));
+{const c=$('df-cau');c.style.cursor='ew-resize';c.style.touchAction='none';let dn=false;const setZ=e=>{if(!CAU||!CAU.map)return;const b=c.getBoundingClientRect(),m=CAU.map,f=(e.clientX-b.left-m.l)/m.W;P.zs=Math.max(-m.zm,Math.min(m.zm,-m.zm+f*2*m.zm));upd(false)};
+ c.addEventListener('pointerdown',e=>{dn=true;c.setPointerCapture(e.pointerId);setZ(e)});c.addEventListener('pointermove',e=>{if(dn)setZ(e)});c.addEventListener('pointerup',()=>dn=false);c.addEventListener('pointercancel',()=>dn=false)}
+$('df-SR').addEventListener('input',e=>{P.zs=+e.target.value/1000;upd(false)});
+$('df-SN').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(isFinite(v)){P.zs=v/1000;upd(false)}});
+$('df-S0').addEventListener('click',()=>{P.zs=0;upd(false)});$('df-SZ').addEventListener('click',()=>{P.zs=null;upd(false)});
 }

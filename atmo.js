@@ -48,8 +48,12 @@ function drawPsf(id,arr,norm){const c=$(id);if(!c.clientWidth)return;const{w,h,d
  for(let v=0;v<C;v++)for(let u=0;u<C;u++){const kx=(u-half+NF)%NF,ky=(v-half+NF)%NF,I=arr[ky*NF+kx]/norm,t=(Math.log10(Math.max(I,1e-7))+5)/5,cl=inf(t),q=4*(v*C+u);img.data[q]=cl[0];img.data[q+1]=cl[1];img.data[q+2]=cl[2];img.data[q+3]=255}
   ox.putImageData(img,0,0);x.imageSmoothingEnabled=true;x.drawImage(o,0,0,w,h);
  {const at=(a,b)=>arr[((b%NF)+NF)%NF*NF+((a%NF)+NF)%NF]/norm,smp=(u,v)=>{const fx=u*4,fy=-v*4,i0=Math.floor(fx),j0=Math.floor(fy),a=fx-i0,b=fy-j0;return(at(i0,j0)*(1-a)+at(i0+1,j0)*a)*(1-b)+(at(i0,j0+1)*(1-a)+at(i0+1,j0+1)*a)*b};
-  let pk=-1,pu=0,pv=0;for(let v=-half;v<half;v++)for(let u=-half;u<half;u++){const t=at(u,v);if(t>pk){pk=t;pu=u/4;pv=-v/4}}
-  PSFX.draw(c,{f:smp,half:half/4,unit:'λ/D',through:'through the peak',log:true,dec:5,cx:pu,cy:pv,rect:[0,0,w,h],dpr,ctx:x})}
+  let pk=-1,pu=0,pv=0,st=0,sx=0,sy=0;for(let v=-half;v<half;v++)for(let u=-half;u<half;u++){const t=at(u,v);st+=t;sx+=t*u;sy+=t*v;if(t>pk){pk=t;pu=u/4;pv=-v/4}}
+  PSFX.draw(c,{f:smp,half:half/4,unit:'λ/D',through:'through the peak',log:true,dec:5,cx:pu,cy:pv,rect:[0,0,w,h],dpr,ctx:x});
+  if(T.cog&&st>0){const gu=sx/st,gv=sy/st,X=u=>(u+half+0.5)/C*w,Y=v=>(v+half+0.5)/C*h,gx=X(gu),gy=Y(gv),r=8*dpr;
+   x.strokeStyle='#7fe0ff';x.lineWidth=2*dpr;x.beginPath();x.arc(gx,gy,r,0,7);x.moveTo(gx-1.8*r,gy);x.lineTo(gx+1.8*r,gy);x.moveTo(gx,gy-1.8*r);x.lineTo(gx,gy+1.8*r);x.stroke();
+   x.strokeStyle='#ffd21f';x.beginPath();x.rect(X(pu*4)-5*dpr,Y(-pv*4)-5*dpr,10*dpr,10*dpr);x.stroke();
+   x.font=`${12*dpr}px ${FONT}`;x.fillStyle='#7fe0ff';x.fillText(`COG (${(gu/4).toFixed(2)}, ${(-gv/4).toFixed(2)}) λ/D`,10*dpr,20*dpr);x.fillStyle='#ffd21f';x.fillText(`peak (${pu.toFixed(2)}, ${pv.toFixed(2)}) λ/D`,10*dpr,36*dpr)}}
  x.fillStyle='#fff';x.font=`${13*dpr}px ${FONT}`;x.fillText(`±${half/4} λ/D · log, 5 decades`,10*dpr,h-12*dpr)}
 function drawPhase(){const c=$('t-ph');if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),o=document.createElement('canvas');o.width=o.height=NP;const ox=o.getContext('2d'),img=ox.createImageData(NP,NP),Dr=T.D/r0l(),sg=Math.sqrt((T.tt?0.134:1.03)*Math.pow(Dr,5/3))||1;
  for(let q=0;q<NP*NP;q++){if(!MK[q])continue;const cl=DIV(PH[q]/(2.5*sg));img.data[4*q]=cl[0];img.data[4*q+1]=cl[1];img.data[4*q+2]=cl[2];img.data[4*q+3]=255}
@@ -80,6 +84,7 @@ let rgT=0;
 const lab=()=>{$('t-lv').textContent=`${lam().toFixed(2)} µm`;$('t-r0v').textContent=`${T.r0} cm`;$('t-vv').textContent=`${T.v} m/s`;$('t-L0v').textContent=`${T.L0} m`;$('t-Dv').textContent=`${T.D} m`;$('t-tsv').textContent=TS[T.ts]===1?'real time':`×${TS[T.ts]}`};
 for(const[id,k,regen,reset]of[['t-l','l',0,1],['t-r0','r0',0,1],['t-v','v',0,0],['t-L0','L0',1,1],['t-D','D',1,1],['t-ts','ts',0,0]]){$(id).value=T[k];$(id).addEventListener('input',e=>{T[k]=+e.target.value;lab();if(k==='L0'){ED=null}if(regen){clearTimeout(rgT);rgT=setTimeout(makeScreen,150)}else if(reset)resetLE();saveT()})}
 $('t-tt').checked=T.tt;$('t-tt').addEventListener('change',e=>{T.tt=e.target.checked;resetLE();saveT()});
+$('t-cog').checked=!!T.cog;$('t-cog').addEventListener('change',e=>{T.cog=e.target.checked;saveT()});
 $('t-play').addEventListener('click',()=>{playing=!playing;$('t-play').textContent=playing?'Pause':'Play'});
 $('t-rst').addEventListener('click',resetLE);
 let vis=false,last=0;const io=new IntersectionObserver(es=>{vis=es.some(e=>e.isIntersecting)});io.observe($('t-side'));

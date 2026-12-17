@@ -207,6 +207,12 @@ td.r,th.r{text-align:right}
 .dcau{height:clamp(300px,34vw,470px);background:#000;border-radius:6px;overflow:hidden}
 .dcau canvas{width:100%;height:100%;display:block}
 .dlg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);padding:10px 2px 0}
+.dscan{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.dsl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.dsl label{font-size:14px;color:var(--mut)}.dsl input[type=range]{flex:1 1 220px;accent-color:#fff}.dsl input[type=number]{width:7.5em}.dsl button{min-height:36px;padding:4px 12px}
+.dsg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}
+.dpsf{aspect-ratio:1;min-height:0;max-height:440px;background:#000;border-radius:6px;overflow:hidden}.dpsf canvas{width:100%;height:100%;display:block}
+#df-skf{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-top:30px}
+@media(max-width:900px){.dsg{grid-template-columns:minmax(0,1fr)}#df-skf{margin-top:0}}
 .dlg i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
 .dfb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
 .dfb .fig{height:clamp(280px,26vw,360px);min-height:0}
@@ -230,7 +236,11 @@ td.r,th.r{text-align:right}
   <div class="kf dfk" id="df-kf"></div>
   <div class="pan card"><h2>The beam around focus</h2><p class="hint" id="df-cap"></p>
    <div class="dcau" style="margin-top:10px"><canvas id="df-cau" role="img" aria-label="Intensity of the converging beam versus defocus and radius, with depth-of-focus limits"></canvas></div>
-   <div class="dlg"><span><i style="border-color:#fff;border-top-style:dashed"></i>geometric cone, blur 2Δz·tan u</span><span><i style="border-color:var(--acc)"></i>λ/4 PV depth of focus</span><span><i style="border-color:var(--blue)"></i>accepted blur c and its depth of focus</span><span><i style="border-color:#7fe0ff"></i>your Δz</span></div></div>
+   <div class="dlg"><span><i style="border-color:#fff;border-top-style:dashed"></i>geometric cone, blur 2Δz·tan u</span><span><i style="border-color:var(--acc)"></i>λ/4 PV depth of focus</span><span><i style="border-color:var(--blue)"></i>accepted blur c and its depth of focus</span><span><i style="border-color:#7fe0ff"></i>your Δz</span><span><i style="border-color:#fff"></i>scan plane: click or drag on the map</span></div>
+   <div class="dscan">
+    <div class="dsl"><label for="df-SR">Scan plane z (µm)</label><input type="range" id="df-SR" step="any" aria-label="Scan plane position"><input type="number" id="df-SN" step="any"><button type="button" id="df-S0">Focus</button><button type="button" id="df-SZ">Δz</button></div>
+    <div class="dsg"><div><h3 id="df-sh">PSF at the scan plane</h3><div class="fig dpsf"><canvas id="df-psf" role="img" aria-label="Point spread function in the scan plane"></canvas></div></div><div class="kf" id="df-skf"></div></div>
+   </div></div>
  </div>
 </div></div>
 <div class="band" style="padding-top:0"><div class="wrap dfb">
@@ -277,6 +287,7 @@ td.r,th.r{text-align:right}
 .smpw .smp{margin-top:0;gap:10px}
 #a-skf{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:30px}
 @media(max-width:1000px){.smpw{grid-template-columns:minmax(0,1fr)}#a-skf{margin-top:0}}
+@media(min-width:861px){.ang{align-items:stretch}.ang>.stackc{display:flex;flex-direction:column;contain:size;min-height:0}.ang>.stackc>.pan:last-child{flex:1 1 0;min-height:160px;display:flex;flex-direction:column}.ang>.stackc>.pan:last-child .scroll{flex:1 1 0;min-height:0;overflow:auto}}
 </style>
 <header class="band hd2" style="padding-bottom:12px"><div class="wrap"><h1>Angles, plate scale and sampling</h1><p>Type a value on any row and every other row follows. The focal-plane, pixel and λ/D rows use the telescope described on the right, which also drives the sampling view below. Dot or comma decimals are both accepted.</p></div></header>
 <div class="band" style="padding-top:8px"><div class="wrap ang">
@@ -410,6 +421,7 @@ td.r,th.r{text-align:right}
   <label for="t-D">Diameter D <span class="num" id="t-Dv"></span><input type="range" id="t-D" min="0.5" max="10" step="0.1"></label>
   <label for="t-ts">Slow motion <span class="num" id="t-tsv"></span><input type="range" id="t-ts" min="0" max="5" step="1"></label>
   <label class="chk"><input type="checkbox" id="t-tt"> Tip-tilt corrected</label>
+  <label class="chk"><input type="checkbox" id="t-cog"> PSF centre of gravity (COG)</label>
   <button type="button" id="t-play">Pause</button><button type="button" id="t-rst">Reset long exposure</button>
  </div>
  <div class="tb">
@@ -1180,7 +1192,7 @@ colors();sync();update();
 {
 const $=id=>document.getElementById(id);
 const PI=Math.PI,TAU=2*PI;
-const DEF={N:17.75,lam:1,dz:1,c:15,norm:false,log:false};
+const DEF={N:17.75,lam:1,dz:1,c:15,norm:false,log:false,zs:null};
 let P={...DEF};
 try{const s=JSON.parse(localStorage.getItem('optDef1')||'null');if(s)P={...DEF,...s}}catch(e){}
 const save=()=>{try{localStorage.setItem('optDef1',JSON.stringify(P))}catch(e){}};
@@ -1236,7 +1248,8 @@ function cauDraw(g){const c=$('df-cau');if(!c.clientWidth||!CAU)return;const{w,h
  x.strokeStyle='#b06cff';x.setLineDash([]);x.lineWidth=2*dpr;x.strokeRect(X(-g.dofG),Y(g.c/2),X(g.dofG)-X(-g.dofG),Y(-g.c/2)-Y(g.c/2));
  x.fillStyle='rgba(255,210,31,.13)';x.fillRect(X(-g.dofR),m.t,X(g.dofR)-X(-g.dofR),H);x.strokeStyle='#ffd21f';x.lineWidth=2*dpr;x.beginPath();for(const s of[-1,1]){x.moveTo(X(s*g.dofR),m.t);x.lineTo(X(s*g.dofR),m.t+H)}x.stroke();
  if(g.dz<=zm){x.strokeStyle='#7fe0ff';x.lineWidth=2*dpr;x.beginPath();x.moveTo(X(g.dz),m.t);x.lineTo(X(g.dz),m.t+H);x.stroke()}
- x.restore();
+ {const zs=scanZ(g);if(Math.abs(zs)<=zm){x.strokeStyle='#fff';x.lineWidth=2*dpr;x.beginPath();x.moveTo(X(zs),m.t);x.lineTo(X(zs),m.t+H);x.stroke();x.fillStyle='#fff';for(const yy of[m.t,m.t+H]){x.beginPath();x.moveTo(X(zs)-6*dpr,yy);x.lineTo(X(zs)+6*dpr,yy);x.lineTo(X(zs),yy+(yy===m.t?8:-8)*dpr);x.fill()}}}
+ x.restore();CAU.map={l:m.l/dpr,W:W/dpr,zm};
  const[zu,zf]=unit(zm),[ru,rf]=unit(rm);x.fillStyle='#ccc';x.font=`${12*dpr}px UIsym,KaTeX_Main,serif`;x.textAlign='center';
  const sz=nice(2*zm*zf);for(let t=-Math.floor(zm*zf/sz)*sz;t<=zm*zf+1e-9;t+=sz)x.fillText(`${+t.toPrecision(4)}`,X(t/zf),h-m.b+16*dpr);x.fillText(`defocus z (${zu})`,m.l+W/2,h-4*dpr);
  x.textAlign='right';const sr=nice(2*rm*rf);for(let t=-Math.floor(rm*rf/sr)*sr;t<=rm*rf+1e-9;t+=sr)x.fillText(`${+t.toPrecision(4)}`,m.l-6*dpr,Y(t/rf)+4*dpr);
@@ -1269,17 +1282,39 @@ function proDraw(g){const s=$('df-pro'),W=s.clientWidth,H=s.clientHeight;if(!W)r
  let lg='';for(const[z,lab,col]of cases){const I=profile(g,z,rs,nsFor(g,z,rm));h+=`<path d="${rs.map((r,i)=>(i?'L':'M')+X(r).toFixed(1)+','+Y(Math.min(1,I[i])).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="2.2"/>`;lg+=`<tspan style="fill:${col}">${lab} (${len(z)})</tspan>  `}
  h+=`<text class="lb" x="${W-m.r}" y="14" text-anchor="end">${lg}</text>`;s.innerHTML=h}
 
+// ---------- scan plane ----------
+function scanZ(g){const{zm}=ranges(g);let z=P.zs;if(z===null||z===undefined)z=g.dz<=zm?g.dz:0;return Math.max(-zm,Math.min(zm,z))}
+function scanUI(g){const{zm}=ranges(g),z=scanZ(g),r=$('df-SR'),n=$('df-SN');r.min=-zm*1000;r.max=zm*1000;r.step=zm*1000/500;r.value=z*1000;if(document.activeElement!==n)n.value=+(z*1000).toPrecision(4)}
+function psfDraw(g){const c=$('df-psf');if(!c.clientWidth)return;scanUI(g);const z=scanZ(g),{rm}=ranges(g),{w,h,dpr}=fit(c),x=c.getContext('2d'),half=rm,nr=320,rs=Array.from({length:nr},(_,i)=>i/(nr-1)*half*1.45),ns=nsFor(g,Math.abs(z),half*1.45),I=profile(g,z,rs,ns);
+ let pk=0;for(const v of I)pk=Math.max(pk,v);const nm0=P.norm?(pk||1):1,dr=rs[1]-rs[0],at=r=>{const f=r/dr,i=Math.floor(f);if(i>=nr-1)return 0;return(I[i]*(1-(f-i))+I[i+1]*(f-i))/nm0};
+ const nd=220,o=document.createElement('canvas');o.width=o.height=nd;const ox=o.getContext('2d'),img=ox.createImageData(nd,nd);
+ for(let j=0;j<nd;j++)for(let i=0;i<nd;i++){const u=-half+(i+0.5)/nd*2*half,v=-half+(j+0.5)/nd*2*half,val=at(Math.hypot(u,v)),cl=inf(P.log?(Math.log10(Math.max(val,1e-4))+4)/4:Math.sqrt(Math.min(1,val))),q=4*(j*nd+i);img.data[q]=cl[0];img.data[q+1]=cl[1];img.data[q+2]=cl[2];img.data[q+3]=255}
+ ox.putImageData(img,0,0);const S0=Math.min(w,h),x0=(w-S0)/2,y0=(h-S0)/2;x.fillStyle='#000';x.fillRect(0,0,w,h);x.imageSmoothingEnabled=true;x.drawImage(o,x0,y0,S0,S0);
+ const sc=S0/(2*half),cx=w/2,cy=h/2,circ=(r,col,dash)=>{x.strokeStyle=col;x.lineWidth=1.6*dpr;x.setLineDash(dash.map(d=>d*dpr));x.beginPath();x.arc(cx,cy,r*sc,0,7);x.stroke();x.setLineDash([])};
+ circ(g.c/2,'#b06cff',[]);circ(1.22*g.lam*g.N,'rgba(255,255,255,.6)',[4,4]);if(Math.abs(z)*g.tu>0.5*g.lam*g.N)circ(Math.abs(z)*g.tu,'rgba(255,255,255,.85)',[1.5,4]);
+ const[ru,rf]=unit(half);PSFX.draw(c,{f:(u,v)=>at(Math.hypot(u,v)/rf),half:half*rf,unit:ru,through:'through the centre',log:P.log,dec:4,rect:[x0,y0,S0,S0],dpr,note:P.norm?'1 = peak of this plane':'1 = in-focus peak'});
+ x.font=`${12*dpr}px UIsym,KaTeX_Main,serif`;x.fillStyle='#fff';x.fillText(`z = ${len(z)}`,x0+10*dpr,y0+18*dpr);x.fillStyle='#c79bff';x.fillText(`c/2 = ${len(g.c/2)}`,x0+10*dpr,y0+34*dpr);
+ // figures
+ const kk=TAU/g.lam,tot=4*PI/((kk*g.NA)**2),ne=240,re=g.c/2;let ee=0;{const rr=Array.from({length:ne},(_,i)=>(i+0.5)/ne*re),Ie=profile(g,z,rr,nsFor(g,Math.abs(z),re));for(let i=0;i<ne;i++)ee+=Ie[i]*TAU*rr[i]*(re/ne)}ee/=tot;
+ const S=onAxis(g,z,nsFor(g,Math.abs(z),0)),sd=g.k*Math.abs(z);
+ $('df-sh').textContent=`PSF at the scan plane, z = ${len(z)}`;
+ $('df-skf').innerHTML=[['Scan plane z',len(z),Math.abs(z)<=g.dofR?'inside the λ/4 depth of focus':'outside the λ/4 depth of focus'],['Strehl (on axis)',pc(S),`peak ${pc(pk)} of in-focus`],['RMS WFE',nm(sd),`${f3(sd/g.lam)} λ`],['Geometric blur Ø',len(2*Math.abs(z)*g.tu),`Airy Ø ${len(2.44*g.lam*g.N)}`],['Energy inside c',pc(Math.min(1,ee)),`disc Ø ${len(g.c)}`],['Within ±cN?',Math.abs(z)<=g.dofG?'Yes':'No',`±${len(g.dofG)}`]].map(r=>`<div><span>${r[0]}</span><b class="num">${r[1]}</b><span>${r[2]}</span></div>`).join('')}
 // ---------- controls ----------
 const pairs=[['N','df-FR','df-FN'],['lam','df-LR','df-LN'],['dz','df-ZR','df-ZN'],['c','df-CR','df-CN']];
 function sync(){for(const[k,r,n]of pairs){$(r).value=P[k];$(n).value=P[k]}$('df-norm').checked=P.norm;$('df-log').checked=P.log}
 let pend=0,heavy=false;
-function upd(full){save();const g=geo();figs(g);if(full)heavy=true;if(!pend)pend=requestAnimationFrame(()=>{pend=0;const g=geo();if(heavy){cauCalc(g);heavy=false}cauDraw(g);strDraw(g);proDraw(g)})}
+function upd(full){save();const g=geo();figs(g);if(full)heavy=true;if(!pend)pend=requestAnimationFrame(()=>{pend=0;const g=geo();if(heavy){cauCalc(g);heavy=false}cauDraw(g);strDraw(g);proDraw(g);psfDraw(g)})}
 for(const[k,r,n]of pairs)for(const id of[r,n])$(id).addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!isFinite(v)||v<0||((k==='N'||k==='lam')&&v<=0))return;P[k]=v;$(id===r?n:r).value=v;upd(k!=='c'||true)});
 $('df-norm').addEventListener('change',e=>{P.norm=e.target.checked;upd(false)});
 $('df-log').addEventListener('change',e=>{P.log=e.target.checked;upd(false)});
 $('df-rst').addEventListener('click',()=>{P={...DEF};sync();upd(true)});
 sync();upd(true);
-const ro=new ResizeObserver(()=>upd(false));for(const id of['df-cau','df-str','df-pro'])ro.observe($(id));
+const ro=new ResizeObserver(()=>upd(false));for(const id of['df-cau','df-str','df-pro','df-psf'])ro.observe($(id));
+{const c=$('df-cau');c.style.cursor='ew-resize';c.style.touchAction='none';let dn=false;const setZ=e=>{if(!CAU||!CAU.map)return;const b=c.getBoundingClientRect(),m=CAU.map,f=(e.clientX-b.left-m.l)/m.W;P.zs=Math.max(-m.zm,Math.min(m.zm,-m.zm+f*2*m.zm));upd(false)};
+ c.addEventListener('pointerdown',e=>{dn=true;c.setPointerCapture(e.pointerId);setZ(e)});c.addEventListener('pointermove',e=>{if(dn)setZ(e)});c.addEventListener('pointerup',()=>dn=false);c.addEventListener('pointercancel',()=>dn=false)}
+$('df-SR').addEventListener('input',e=>{P.zs=+e.target.value/1000;upd(false)});
+$('df-SN').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(isFinite(v)){P.zs=v/1000;upd(false)}});
+$('df-S0').addEventListener('click',()=>{P.zs=0;upd(false)});$('df-SZ').addEventListener('click',()=>{P.zs=null;upd(false)});
 }
 
 </script>
@@ -1469,17 +1504,16 @@ function draw1(){const s=$('s-ch1'),W=s.clientWidth,H=s.clientHeight;if(!W)retur
  for(let t=0;t<=xm+1e-9;t+=st)h+=`<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${X(t)}" y="${H-m.b+18}" text-anchor="middle">${t}</text>`;
  for(const v of[0,0.2,0.4,0.6,0.8,1])h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v*100} %</text>`;
  h+=`<text x="${(m.l+W-m.r)/2}" y="${H-6}" text-anchor="middle">WFE σ (nm RMS)</text>`;
- h+=`<rect x="${m.l}" y="${Y(SL)}" width="${W-m.l-m.r}" height="${Y(0)-Y(SL)}" fill="rgba(255,80,80,.08)"/><line x1="${m.l}" x2="${W-m.r}" y1="${Y(SL)}" y2="${Y(SL)}" stroke="#ff6b6b" stroke-width="1.6" stroke-dasharray="7 5"/><text class="lb" x="${m.l+8}" y="${Y(SL)+16}" style="fill:#ff6b6b">σ > λ/4, S < ${(100*SL).toFixed(1)} %: Maréchal no longer reliable</text>`;
+
  h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(SM)}" y2="${Y(SM)}" stroke="var(--mut)" stroke-width="1"/><text class="lb" x="${W-m.r-4}" y="${Y(SM)-6}" text-anchor="end" style="fill:var(--mut)">Maréchal criterion σ = λ/14, S = 80 %</text>`;
- const curve=(l,col,wd)=>{let a='',b='';const sx=l*1000/4;for(let i=0;i<=240;i++){const v=i/240*xm,S=Math.exp(-((2*Math.PI*v/(l*1000))**2)),p=X(v).toFixed(1)+','+Y(S).toFixed(1);if(v<=sx)a+=(a?'L':'M')+p;else{if(!b)b='M'+X(sx).toFixed(1)+','+Y(SL).toFixed(1);b+='L'+p}}
-  return`<path d="${a}" fill="none" stroke="${col}" stroke-width="${wd}"/><path d="${b}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-dasharray="5 5" opacity=".7"/>`};
- for(const[n,l,c]of CB){h+=curve(l,c,1.4);const v=Math.min(xm*0.97,l*1000/(2*Math.PI)*Math.sqrt(-Math.log(0.3)));h+=`<text class="lb" x="${X(v)+5}" y="${Y(Math.exp(-((2*Math.PI*v/(l*1000))**2)))-4}" style="fill:${c}">${n} ${l}</text>`}
+ const curve=(l,col,wd,op=1)=>{let a='';for(let i=0;i<=240;i++){const v=i/240*xm,S=Math.exp(-((2*Math.PI*v/(l*1000))**2));a+=(i?'L':'M')+X(v).toFixed(1)+','+Y(S).toFixed(1)}return`<path d="${a}" fill="none" stroke="${col}" stroke-width="${wd}" opacity="${op}"/>`};
+ for(const[n,l,c]of CB){h+=curve(l,c,1.3,0.4);const v=Math.min(xm*0.97,l*1000/(2*Math.PI)*Math.sqrt(-Math.log(0.3))),lf=n==='V';h+=`<text class="lb" x="${X(v)+(lf?-6:5)}" y="${Y(Math.exp(-((2*Math.PI*v/(l*1000))**2)))-4}" text-anchor="${lf?'end':'start'}" style="fill:${c};opacity:.75">${n} ${l}</text>`}
  h+=curve(P.lr,'var(--acc)',2.8)+curve(P.lt,'var(--blue)',2.8);
  const Sr=Sg(P.lr),St=Sg(P.lt);
  h+=`<line x1="${X(P.sig)}" x2="${X(P.sig)}" y1="${m.t}" y2="${H-m.b}" stroke="#fff" stroke-width="1" stroke-dasharray="3 3" opacity=".6"/>`;
  h+=`<circle class="hdl" data-p="t" cx="${X(P.sig)}" cy="${Y(St)}" r="8" fill="var(--blue)" stroke="#000" stroke-width="2"/><circle class="hdl" data-p="r" cx="${X(P.sig)}" cy="${Y(Sr)}" r="8" fill="var(--acc)" stroke="#000" stroke-width="2"/>`;
- const lx=X(P.sig)+12>W-200?'end':'start',dx=lx==='end'?-12:12;
- h+=`<text class="lb" x="${X(P.sig)+dx}" y="${Sr>=St?Y(Sr)-10:Y(Sr)+20}" text-anchor="${lx}" style="fill:var(--acc)">ref ${P.lr} µm: ${pS(Sr)}</text><text class="lb" x="${X(P.sig)+dx}" y="${St>Sr?Y(St)-10:Y(St)+20}" text-anchor="${lx}" style="fill:var(--blue)">target ${P.lt} µm: ${pS(St)}</text><text class="lb" x="${X(P.sig)+4}" y="${H-m.b-6}">${p3(P.sig)} nm</text>`;
+ const lx=X(P.sig)+12>W-360?'end':'start',dx=lx==='end'?-12:12;
+ const ls=`font-size:14.5px;paint-order:stroke;stroke:#000;stroke-width:4px`;h+=`<text class="lb" x="${X(P.sig)+dx}" y="${Sr>=St?Y(Sr)-12:Y(Sr)+24}" text-anchor="${lx}" style="fill:var(--acc);${ls}">λ = ${P.lr} µm ; Strehl = ${pS(Sr)} ; σ = ${p3(P.sig)} nm RMS</text><text class="lb" x="${X(P.sig)+dx}" y="${St>Sr?Y(St)-12:Y(St)+24}" text-anchor="${lx}" style="fill:var(--blue);${ls}">λ = ${P.lt} µm ; Strehl = ${pS(St)} ; σ = ${p3(P.sig)} nm RMS</text><text class="lb" x="${X(P.sig)+4}" y="${H-m.b-6}">${p3(P.sig)} nm</text>`;
  s.innerHTML=h}
 {const s=$('s-ch1');const pt=e=>{const b=s.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
  s.addEventListener('pointerdown',e=>{const t=e.target.closest('.hdl');if(!t||!G1)return;e.preventDefault();s.setPointerCapture(e.pointerId);s.classList.add('drag');G1.drag=t.dataset.p;G1.hold=true;G1.s0=P.sig;G1.l0=G1.drag==='r'?P.lr:P.lt});
@@ -1555,8 +1589,12 @@ function drawPsf(id,arr,norm){const c=$(id);if(!c.clientWidth)return;const{w,h,d
  for(let v=0;v<C;v++)for(let u=0;u<C;u++){const kx=(u-half+NF)%NF,ky=(v-half+NF)%NF,I=arr[ky*NF+kx]/norm,t=(Math.log10(Math.max(I,1e-7))+5)/5,cl=inf(t),q=4*(v*C+u);img.data[q]=cl[0];img.data[q+1]=cl[1];img.data[q+2]=cl[2];img.data[q+3]=255}
   ox.putImageData(img,0,0);x.imageSmoothingEnabled=true;x.drawImage(o,0,0,w,h);
  {const at=(a,b)=>arr[((b%NF)+NF)%NF*NF+((a%NF)+NF)%NF]/norm,smp=(u,v)=>{const fx=u*4,fy=-v*4,i0=Math.floor(fx),j0=Math.floor(fy),a=fx-i0,b=fy-j0;return(at(i0,j0)*(1-a)+at(i0+1,j0)*a)*(1-b)+(at(i0,j0+1)*(1-a)+at(i0+1,j0+1)*a)*b};
-  let pk=-1,pu=0,pv=0;for(let v=-half;v<half;v++)for(let u=-half;u<half;u++){const t=at(u,v);if(t>pk){pk=t;pu=u/4;pv=-v/4}}
-  PSFX.draw(c,{f:smp,half:half/4,unit:'λ/D',through:'through the peak',log:true,dec:5,cx:pu,cy:pv,rect:[0,0,w,h],dpr,ctx:x})}
+  let pk=-1,pu=0,pv=0,st=0,sx=0,sy=0;for(let v=-half;v<half;v++)for(let u=-half;u<half;u++){const t=at(u,v);st+=t;sx+=t*u;sy+=t*v;if(t>pk){pk=t;pu=u/4;pv=-v/4}}
+  PSFX.draw(c,{f:smp,half:half/4,unit:'λ/D',through:'through the peak',log:true,dec:5,cx:pu,cy:pv,rect:[0,0,w,h],dpr,ctx:x});
+  if(T.cog&&st>0){const gu=sx/st,gv=sy/st,X=u=>(u+half+0.5)/C*w,Y=v=>(v+half+0.5)/C*h,gx=X(gu),gy=Y(gv),r=8*dpr;
+   x.strokeStyle='#7fe0ff';x.lineWidth=2*dpr;x.beginPath();x.arc(gx,gy,r,0,7);x.moveTo(gx-1.8*r,gy);x.lineTo(gx+1.8*r,gy);x.moveTo(gx,gy-1.8*r);x.lineTo(gx,gy+1.8*r);x.stroke();
+   x.strokeStyle='#ffd21f';x.beginPath();x.rect(X(pu*4)-5*dpr,Y(-pv*4)-5*dpr,10*dpr,10*dpr);x.stroke();
+   x.font=`${12*dpr}px ${FONT}`;x.fillStyle='#7fe0ff';x.fillText(`COG (${(gu/4).toFixed(2)}, ${(-gv/4).toFixed(2)}) λ/D`,10*dpr,20*dpr);x.fillStyle='#ffd21f';x.fillText(`peak (${pu.toFixed(2)}, ${pv.toFixed(2)}) λ/D`,10*dpr,36*dpr)}}
  x.fillStyle='#fff';x.font=`${13*dpr}px ${FONT}`;x.fillText(`±${half/4} λ/D · log, 5 decades`,10*dpr,h-12*dpr)}
 function drawPhase(){const c=$('t-ph');if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),o=document.createElement('canvas');o.width=o.height=NP;const ox=o.getContext('2d'),img=ox.createImageData(NP,NP),Dr=T.D/r0l(),sg=Math.sqrt((T.tt?0.134:1.03)*Math.pow(Dr,5/3))||1;
  for(let q=0;q<NP*NP;q++){if(!MK[q])continue;const cl=DIV(PH[q]/(2.5*sg));img.data[4*q]=cl[0];img.data[4*q+1]=cl[1];img.data[4*q+2]=cl[2];img.data[4*q+3]=255}
@@ -1587,6 +1625,7 @@ let rgT=0;
 const lab=()=>{$('t-lv').textContent=`${lam().toFixed(2)} µm`;$('t-r0v').textContent=`${T.r0} cm`;$('t-vv').textContent=`${T.v} m/s`;$('t-L0v').textContent=`${T.L0} m`;$('t-Dv').textContent=`${T.D} m`;$('t-tsv').textContent=TS[T.ts]===1?'real time':`×${TS[T.ts]}`};
 for(const[id,k,regen,reset]of[['t-l','l',0,1],['t-r0','r0',0,1],['t-v','v',0,0],['t-L0','L0',1,1],['t-D','D',1,1],['t-ts','ts',0,0]]){$(id).value=T[k];$(id).addEventListener('input',e=>{T[k]=+e.target.value;lab();if(k==='L0'){ED=null}if(regen){clearTimeout(rgT);rgT=setTimeout(makeScreen,150)}else if(reset)resetLE();saveT()})}
 $('t-tt').checked=T.tt;$('t-tt').addEventListener('change',e=>{T.tt=e.target.checked;resetLE();saveT()});
+$('t-cog').checked=!!T.cog;$('t-cog').addEventListener('change',e=>{T.cog=e.target.checked;saveT()});
 $('t-play').addEventListener('click',()=>{playing=!playing;$('t-play').textContent=playing?'Pause':'Play'});
 $('t-rst').addEventListener('click',resetLE);
 let vis=false,last=0;const io=new IntersectionObserver(es=>{vis=es.some(e=>e.isIntersecting)});io.observe($('t-side'));
