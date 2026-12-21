@@ -120,19 +120,29 @@ $('t-cogt').value=T.cogt??1;$('t-cogt').addEventListener('input',e=>{const v=par
 $('t-play').addEventListener('click',()=>{playing=!playing;$('t-play').textContent=playing?'Pause':'Play'});
 $('t-rst').addEventListener('click',resetLE);
 let vis=false,last=0;const io=new IntersectionObserver(es=>{vis=es.some(e=>e.isIntersecting)});io.observe($('t-side'));
-function loop(t){requestAnimationFrame(loop);const dt=last?Math.min(0.1,(t-last)/1000):0;last=t;if(!vis||$('v-strehl').hidden)return;frame(dt);drawSide(dt);drawPhase();drawPsf('t-se',RE,npix*npix);if(leN)drawPsf('t-le',LE,leN*npix*npix);drawHist();drawRad();kf()}
+function loop(t){requestAnimationFrame(loop);const dt=last?Math.min(0.1,(t-last)/1000):0;last=t;if(!vis||$('v-turb').hidden)return;frame(dt);drawSide(dt);drawPhase();drawPsf('t-se',RE,npix*npix);if(leN)drawPsf('t-le',LE,leN*npix*npix);drawHist();drawRad();kf()}
 lab();makeScreen();requestAnimationFrame(loop);
 // ================= Error budget =================
-const EX=[{n:'Fitting',v:80,e:'fit'},{n:'Aliasing',v:45,e:'alias'},{n:'Servo lag (temporal)',v:60,e:'servo'},{n:'WFS noise',v:40},{n:'Anisoplanatism',v:50,e:'aniso'},{n:'NCPA',v:40},{n:'Telescope and calibration',v:50},{n:'Chromatic and differential refraction',v:20},{n:'Scintillation',v:10}];
-let BD={rows:EX.map(r=>({...r})),d:0.5,k:0.28,tau:2,th:1,j:2,l:2.2};
-try{const s=JSON.parse(localStorage.getItem('optBud2')||'null');if(s&&Array.isArray(s.rows))BD={...BD,...s}}catch(e){}
-const saveB=()=>{try{localStorage.setItem('optBud2',JSON.stringify(BD))}catch(e){}};
+const EX=[{n:'Fitting',v:120,e:'fit'},{n:'Aliasing',v:70,e:'alias'},{n:'Servo lag (temporal)',v:50,e:'servo'},{n:'WFS noise',v:60,e:'noise'},{n:'Anisoplanatism',v:30,e:'aniso'},{n:'Differential refraction (WFS vs science)',v:10,e:'dar'},{n:'NCPA',v:40},{n:'Telescope: segment phasing and static',v:50},{n:'Calibration and misregistration',v:20},{n:'Low-wind effect and island effect',v:20},{n:'Scintillation',v:10}];
+let BD={rows:EX.map(r=>({...r})),k:0.28,nd:2,g:0.4,ws:'sh',th:1,j:2,l:2.2,link:true};
+try{const s=JSON.parse(localStorage.getItem('optBud3')||'null');if(s&&Array.isArray(s.rows))BD={...BD,...s}}catch(e){}
+const saveB=()=>{try{localStorage.setItem('optBud3',JSON.stringify(BD))}catch(e){}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const atm=()=>{const g=id=>num($(id)?.value);const r0=(g('s-r0')||12.6)/100,z=(g('s-z')||0)*Math.PI/180,v=g('s-v')||10,hb=(g('s-h')||5)*1000,D=g('s-D')||38.5,rz=r0*Math.pow(Math.cos(z),0.6);return{rz,t0:0.314*rz/v,th0:0.314*Math.cos(z)*rz/hb,D}};
 const toNm=rad2=>Math.sqrt(Math.max(0,rad2))*500/TAU;
-function estimates(){const a=atm(),fitv=BD.k*Math.pow(BD.d/a.rz,5/3);return{fit:toNm(fitv),alias:toNm(fitv/3),servo:toNm(Math.pow(BD.tau*1e-3/a.t0,5/3)),aniso:toNm(Math.pow(BD.th*AS/a.th0,5/3))}}
+const PHR=()=>window.PHB&&window.PHB.R;
+const geomB=()=>{const R=PHR(),a=atm(),ns=R?Math.max(1,Math.round(window.PHB.P.ns)):80,f=R?window.PHB.P.f:1000;return{d:a.D/ns,f,tau:BD.nd/f}};
+const nref=l=>{const s2=1/(l*l);return 1e-6*(64.328+29498.1/(146-s2)+255.4/(41-s2))};
+// WFS noise in nm for a given SNR per subaperture and sensing wavelength (µm)
+function noiseNm(snr,lw){const a=atm(),g=geomB(),r0w=a.rz*Math.pow(lw/0.5,1.2),K2=BD.ws==='pyr'?1:1+(g.d/r0w)**2,gn=Math.min(1.99,Math.max(0.01,BD.g)),v=(Math.PI**2/2)*K2/Math.max(1e-9,snr)**2*gn/(2-gn);return Math.sqrt(v)*lw*1000/TAU}
+function estimates(){const a=atm(),g=geomB(),fitv=BD.k*Math.pow(g.d/a.rz,5/3),R=PHR();
+ const lw=R&&isFinite(R.leff)?R.leff:0.75,snr=R?R.snr:10,hp=R?(window.PHB.P.site==='cha'?5050:window.PHB.P.site==='par'?2635:3046):3046,z=R?R.z:30;
+ const dth=Math.abs(nref(lw)-nref(BD.l>0?BD.l:2.2))*Math.exp(-hp/8000)*Math.tan(Math.min(z,85)*Math.PI/180);
+ return{fit:toNm(fitv),alias:toNm(fitv/3),servo:toNm(Math.pow(g.tau/a.t0,5/3)),aniso:toNm(Math.pow(BD.th*AS/a.th0,5/3)),noise:noiseNm(snr,lw),dar:toNm(Math.pow(dth/a.th0,5/3)),dth,g,lw,snr}}
 function rowsHTML(){const E=estimates();$('b-rows').innerHTML=BD.rows.map((r,i)=>`<tr><td><input class="n" data-i="${i}" value="${esc(r.n)}" aria-label="Term name"></td><td class="r"><input class="v" data-i="${i}" inputmode="decimal" value="${esc(r.v)}" aria-label="Value in nm RMS"></td><td class="r num">${r.e?p3(E[r.e])+' nm':'—'}</td><td class="r num" id="b-s${i}"></td><td><button type="button" class="x" data-i="${i}" aria-label="Remove term">×</button></td></tr>`).join('');calc()}
-function calc(){const E=estimates();BD.rows.forEach((r,i)=>{const c=$('b-rows').rows[i]?.cells[2];if(c)c.textContent=r.e?p3(E[r.e])+' nm':'—'});
+function calc(){const E=estimates();BD.rows.forEach((r,i)=>{if(BD.link&&r.e&&isFinite(E[r.e]))r.v=+E[r.e].toFixed(1);const row=$('b-rows').rows[i];if(!row)return;const c=row.cells[2];if(c)c.textContent=r.e?p3(E[r.e])+' nm':'—';const inp=row.querySelector('input.v');if(inp){inp.disabled=!!(BD.link&&r.e);if(BD.link&&r.e)inp.value=r.v}});
+ $('b-d').value=p3(E.g.d);$('b-pinfo').textContent=`From the photon budget: d = ${p3(E.g.d*100)} cm, frame rate ${p3(E.g.f)} Hz, delay ${p3(E.g.tau*1e3)} ms, SNR ${p3(E.snr)} per subaperture at λ_WFS = ${p3(E.lw)} µm; differential refraction WFS–science ${p3(E.dth/AS*1000)} mas at the zenith angle above.`;
+ window.BUD={noise:noiseNm,strehl:null};
  const v2=BD.rows.reduce((s,r)=>s+(num(r.v)>0?num(r.v)**2:0),0),sig=Math.sqrt(v2),a=atm(),l=BD.l>0?BD.l:2.2,ld=l*1e-6/a.D/AS*1e3,jf=1/(1+Math.PI**2/2*(BD.j/ld)**2),sm=Math.exp(-((TAU*sig/(l*1000))**2));
  BD.rows.forEach((r,i)=>{const e=$('b-s'+i);if(e)e.textContent=v2?(100*(num(r.v)>0?num(r.v)**2:0)/v2).toFixed(1)+' %':'—'});
  $('b-sig').textContent=`${p3(sig)} nm RMS`;$('b-sig2').textContent=`${(sig/(l*1000)).toPrecision(3)} λ · ${(TAU*sig/(l*1000)).toPrecision(3)} rad at ${l} µm`;
@@ -140,13 +150,17 @@ function calc(){const E=estimates();BD.rows.forEach((r,i)=>{const c=$('b-rows').
  const srt=BD.rows.map(r=>({n:r.n,v:num(r.v)>0?num(r.v)**2:0})).sort((p,q)=>q.v-p.v);
  $('b-sh').innerHTML=srt.map(r=>`<div class="shr"><span>${esc(r.n)}</span><span class="tr"><i style="width:${v2?100*r.v/v2:0}%"></i></span><span class="num" style="text-align:right">${v2?(100*r.v/v2).toFixed(0):0} %</span></div>`).join('');
  const B=[['V',0.55],['R',0.64],['I',0.8],['J',1.25],['H',1.65],['K',2.2],['L',3.5],['M',4.8]];
- $('b-tab').innerHTML=B.map(([b,x])=>{const s=Math.exp(-((TAU*sig/(x*1000))**2)),ldx=x*1e-6/a.D/AS*1e3,j=1/(1+Math.PI**2/2*(BD.j/ldx)**2);return `<tr><td>${b}</td><td class="r num">${x}</td><td class="r num">${pc(s)}</td><td class="r num">${pc(s*j)}</td></tr>`}).join('');saveB()}
+ $('b-tab').innerHTML=B.map(([b,x])=>{const s=Math.exp(-((TAU*sig/(x*1000))**2)),ldx=x*1e-6/a.D/AS*1e3,j=1/(1+Math.PI**2/2*(BD.j/ldx)**2);return `<tr><td>${b}</td><td class="r num">${x}</td><td class="r num">${pc(s)}</td><td class="r num">${pc(s*j)}</td></tr>`}).join('');
+ window.BUD.strehl=x=>{const s=Math.exp(-((TAU*sig/(x*1000))**2)),ldx=x*1e-6/a.D/AS*1e3;return s/(1+Math.PI**2/2*(BD.j/ldx)**2)};window.BUD.sig=sig;saveB();document.dispatchEvent(new Event('bud-update'))}
 $('b-rows').addEventListener('input',e=>{const i=+e.target.dataset.i;if(!(i>=0))return;if(e.target.classList.contains('n'))BD.rows[i].n=e.target.value;else BD.rows[i].v=e.target.value;calc()});
 $('b-rows').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;BD.rows.splice(+b.dataset.i,1);rowsHTML()});
 $('b-add').addEventListener('click',()=>{BD.rows.push({n:'New term',v:0});rowsHTML()});
 $('b-est').addEventListener('click',()=>{const E=estimates();for(const r of BD.rows)if(r.e)r.v=+E[r.e].toFixed(1);rowsHTML()});
 $('b-rst').addEventListener('click',()=>{BD.rows=EX.map(r=>({...r}));rowsHTML()});
-for(const[id,k]of[['b-d','d'],['b-k','k'],['b-tau','tau'],['b-th','th'],['b-j','j'],['b-l','l']]){$(id).value=BD[k];$(id).addEventListener('input',e=>{const v=num(e.target.value);if(v>=0){BD[k]=v;calc()}})}
+for(const[id,k]of[['b-k','k'],['b-nd','nd'],['b-g','g'],['b-th','th'],['b-j','j'],['b-l','l']]){$(id).value=BD[k];$(id).addEventListener('input',e=>{const v=num(e.target.value);if(v>=0){BD[k]=v;calc()}})}
+$('b-ws').value=BD.ws;$('b-ws').addEventListener('change',e=>{BD.ws=e.target.value;calc()});
+$('b-link').checked=!!BD.link;$('b-link').addEventListener('change',e=>{BD.link=e.target.checked;rowsHTML()});
+document.addEventListener('phb-update',()=>{if($('b-rows').rows.length)calc()});
 for(const id of['s-r0','s-see','s-z','s-v','s-h','s-D'])$(id)?.addEventListener('input',()=>setTimeout(calc,0));
 rowsHTML();
 const ro=new ResizeObserver(()=>{ED=null});ro.observe($('t-side'));

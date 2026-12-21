@@ -32,15 +32,21 @@ $('s-ltR').addEventListener('input',e=>{P.lt=+(10**+e.target.value).toPrecision(
 $('s-SR').addEventListener('input',e=>{const v=Math.min(0.9999,Math.max(1e-3,+e.target.value/100));P.sig=P.lr*1000/(2*Math.PI)*Math.sqrt(-Math.log(v));fill();upd()});
 $('s-sigR').addEventListener('input',e=>{P.sig=+e.target.value;fill();upd()});
 $('s-lock').addEventListener('change',e=>{P.lock=e.target.value;save()});
-function upd(){
+function tabOnly(){upd(true)}
+document.addEventListener('bud-update',()=>{if(!$('v-strehl').hidden||true)upd(true)});
+function upd(lite){
  save();const l=P.lt;
  $('s-St').textContent=pS(Sg(l));
  $('s-St2').textContent=`σ = ${p3(P.sig)} nm = ${p3(P.sig/(l*1000))} λ = ${p3(2*Math.PI*P.sig/(l*1000))} rad at ${l} µm`;
- const k=[['r₀ at target λ',`${p3(r0(l)*100)} cm`,`z = ${P.z}°`],['Seeing at target λ',`${p3(fw(l))}″`,'FWHM, Kolmogorov'],['τ₀',`${p3(tau(l))} ms`,`v̄ = ${P.v} m/s`],['θ₀',`${p3(th0(l))}″`,`h̄ = ${P.h} km`],['Strehl AO',pS(SAO(l)),`J = ${P.J}, σ² = ${p3(sAO(l))} rad²`]];
+ {const l80=14*P.sig/1000,s50=l*1000/(2*Math.PI)*Math.sqrt(Math.log(2));$('s-Sx').innerHTML=[['Strehl at reference λ',pS(Sg(P.lr)),`λ = ${P.lr} µm`],['Diffraction limited (S ≥ 80 %)',`λ ≥ ${p3(l80)} µm`,`Maréchal criterion σ = λ/14`],['σ allowed at target λ',`${p3(l*1000/14)} nm`,`for S = 80 %; ${p3(s50)} nm for S = 50 %`]].map(x=>`<div><span>${x[0]}</span><b class="num">${x[1]}</b><span>${x[2]}</span></div>`).join('')}
+ const k=[['r₀ at target λ',`${p3(r0(l)*100)} cm`,`z = ${P.z}°`],['Seeing at target λ',`${p3(fw(l))}″`,'FWHM, Kolmogorov'],['τ₀',`${p3(tau(l))} ms`,`v̄ = ${P.v} m/s`],['θ₀',`${p3(th0(l))}″`,`h̄ = ${P.h} km`],['Strehl AO',pS(SAO(l)),`J = ${P.J}, σ² = ${p3(sAO(l))} rad²`],['D/r₀ at target λ',p3(P.D/r0(l)),`D = ${P.D} m, λ = ${l} µm`]];
  $('s-kf').innerHTML=k.map(x=>`<div><span>${x[0]}</span><b class="num">${x[1]}</b><span>${x[2]}</span></div>`).join('');
  let bi=0;BANDS.forEach((b,i)=>{if(Math.abs(Math.log(b[1]/l))<Math.abs(Math.log(BANDS[bi][1]/l)))bi=i});
- $('s-tab').tBodies[0].innerHTML=BANDS.map((b,i)=>{const x=b[1];return `<tr class="${i===bi?'hl':''}"><td>${b[0]}</td><td class="num">${x}</td><td class="num">${p3(r0(x)*100)}</td><td class="num">${p3(fw(x))}</td><td class="num">${p3(tau(x))}</td><td class="num">${p3(th0(x))}</td><td class="num">${p3(P.D/r0(x))}</td><td class="num">${p3(x*1e-6/P.D/AS*1e3)}</td><td class="num">${pS(Sg(x))}</td><td class="num">${pS(SAO(x))}</td></tr>`}).join('');
- draw1();draw2();
+ {const TB=[['U',0.36],['B',0.44],['V',0.55],['R',0.64],['I',0.79],['Y',1.02],['J',1.26],['H',1.60],['K',2.22],['L',3.5],['M',4.8]];let hi=0;TB.forEach((b,i)=>{if(Math.abs(Math.log(b[1]/l))<Math.abs(Math.log(TB[hi][1]/l)))hi=i});
+  const R=window.PHB&&window.PHB.R,P2=window.PHB&&window.PHB.P,nz=window.BUD&&window.BUD.noise,bs=window.BUD&&window.BUD.strehl,f=v=>v===0?'0':v>=1e6?v.toExponential(2).replace(/e\+?(-?\d+)/,(m,e)=>'×10'+[...e].map(c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]).join('')):v>=100?Math.round(v).toLocaleString('en-US').replace(/,/g,' '):p3(v);
+  $('s-tab').tBodies[0].innerHTML=TB.map((b,i)=>{const x=b[1],q=R&&R.bands.find(r=>r.b===b[0]),rf=P2&&P2.b0===b[0]?' ref':'',d='–';
+   return `<tr class="${i===hi?'hl':''}"><td>${b[0]}</td><td class="num">${x}</td><td class="num sep">${p3(r0(x)*100)}</td><td class="num">${p3(fw(x))}</td><td class="num">${p3(tau(x))}</td><td class="num">${p3(th0(x))}</td><td class="num">${p3(P.D/r0(x))}</td><td class="num">${p3(x*1e-6/P.D/AS*1e3)}</td><td class="num sep">${pS(Sg(x))}</td><td class="num">${pS(SAO(x))}</td><td class="num">${bs?pS(bs(x)):d}</td><td class="num sep${rf}">${q?q.mv.toFixed(2):d}</td><td class="num${rf}">${q?q.ma.toFixed(2):d}</td><td class="num">${q?f(q.top):d}</td><td class="num sep">${q?f(q.N):d}</td><td class="num">${q?(q.snr>0?p3(q.snr):'0'):d}</td><td class="num">${q&&q.N>0&&nz?p3(nz(q.snr,q.le)):d}</td></tr>`}).join('')}
+ if(lite)return;draw1();draw2();
 }
 const LX=[0.4,5],xs=(W,m)=>l=>m.l+(Math.log(l/LX[0])/Math.log(LX[1]/LX[0]))*(W-m.l-m.r);
 const TX=[0.4,0.5,0.7,1,1.5,2,3,4,5];
@@ -86,10 +92,15 @@ function draw2(){const s=$('s-ch2'),W=s.clientWidth,H=s.clientHeight;if(!W)retur
  const fmax=fw(LX[0])*1.08,Yf=v=>m.t+(1-v/fmax)*(H-m.t-m.b),tk=[];for(let t=0;t<rmax;t+=step)tk.push(t);
  let yr='';const fs=fmax>2?0.5:fmax>1?0.25:0.1;for(let t=0;t<fmax;t+=fs)yr+=`<text x="${W-m.r+6}" y="${Yf(t)+4}">${+t.toFixed(2)}″</text>`;
  let h=axes(W,H,m,X,tk,Yr,t=>t+' cm',yr);
+ {const PB=window.PHB,R=PB&&PB.R;if(R&&R.Tatm){const Yt=v=>m.t+(1-v)*(H-m.t-m.b),L0=0.30,DL=0.001,x0=X(LX[0]),pts=[];for(let i=0;i<R.Tatm.length;i+=2){const l=L0+i*DL;if(l<LX[0]||l>LX[1])continue;pts.push([X(l),Yt(R.Tatm[i])])}
+  if(pts.length){const xa=X(Math.max(LX[0],R.l1)),xb=X(Math.min(LX[1],R.l2));h+=`<rect x="${xa}" y="${m.t}" width="${Math.max(0,xb-xa)}" height="${H-m.t-m.b}" fill="rgba(255,210,31,.09)"/>`;
+   const d='M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');h+=`<path d="${d}L${pts[pts.length-1][0]},${Yt(0)}L${pts[0][0]},${Yt(0)}Z" fill="rgba(176,108,255,.16)"/><path d="${d}" fill="none" stroke="#b06cff" stroke-width="1.6"/>`;
+   if(R.T1){const q=[];for(let i=0;i<R.T1.length;i+=2){const l=L0+i*DL;if(l<LX[0]||l>LX[1])continue;q.push(X(l).toFixed(1)+','+Yt(R.T1[i]).toFixed(1))}h+=`<path d="M${q.join('L')}" fill="none" stroke="rgba(176,108,255,.55)" stroke-width="1.2" stroke-dasharray="2 3"/>`}
+   h+=`<line x1="${m.l}" x2="${pts[pts.length-1][0]}" y1="${Yt(1)}" y2="${Yt(1)}" stroke="#b06cff" stroke-opacity=".5" stroke-dasharray="2 4"/><text x="${pts[pts.length-1][0]+4}" y="${Yt(1)+4}" style="fill:#b06cff;font-size:12px">100 %</text><text x="${pts[pts.length-1][0]+4}" y="${Yt(0.5)+4}" style="fill:#b06cff;font-size:12px">50 %</text>`}}}
  h+=`<path d="${path(X,Yr,l=>r0(l)*100)}" fill="none" stroke="var(--acc)" stroke-width="2.5"/><path d="${path(X,Yf,fw)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 5"/>`;
  for(const b of BANDS)h+=`<circle cx="${X(b[1])}" cy="${Yr(r0(b[1])*100)}" r="3.5" fill="var(--acc)"/>`;
- h+=`<text class="lb" x="${X(3)}" y="${Yr(r0(3)*100)-10}" text-anchor="end">r₀</text><text class="lb" x="${X(0.6)}" y="${Yf(fw(0.6))-10}">seeing</text>`;
  s.innerHTML=h}
+document.addEventListener('phb-update',()=>draw2());
 const ro=new ResizeObserver(()=>{draw1();draw2()});ro.observe($('s-ch1'));ro.observe($('s-ch2'));
 fill();upd();
 }

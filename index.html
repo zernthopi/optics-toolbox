@@ -26,8 +26,8 @@ h1,h2,h3,.brand{font-family:var(--ft);font-weight:600;letter-spacing:-.01em;line
 input,select,textarea{font-family:var(--fs)!important;font-variant-numeric:tabular-nums}
 h2{font-size:20px;margin:0 0 6px}
 h3{font-size:15px!important}
-.band{padding:clamp(18px,3vw,36px) max(2.4vw,14px)}
-.wrap{max-width:1720px;margin:0 auto}
+.band{padding:clamp(16px,2.4vw,30px) max(1vw,10px)}
+.wrap{max-width:1920px;margin:0 auto}
 .pan{background:var(--pan);border:0;border-radius:8px}
 .fig{position:relative;min-height:300px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -39,11 +39,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 
 .view[hidden]{display:none!important}
 .hd2 h1{font-size:clamp(28px,3.6vw,42px);margin:0;text-wrap:balance}
-.hd2 p{margin:10px 0 0;color:var(--mut);max-width:70ch}
+.hd2 p{margin:10px 0 0;color:var(--mut);max-width:none}
 .stackc{display:grid;gap:20px}
 .big{font-family:var(--fm);font-size:clamp(28px,4vw,48px);letter-spacing:-.02em;line-height:1.05;font-weight:400;overflow-wrap:anywhere}
 .nav{background:#000;color:var(--ink);border-bottom:1px solid var(--line)}
-.navi{display:flex;align-items:center;gap:4px 24px;flex-wrap:wrap;padding:4px max(4vw,16px)}
+.navi{display:flex;align-items:center;gap:4px 24px;flex-wrap:wrap;padding:4px max(1vw,10px)}
 .brand{font-size:18px;white-space:nowrap;color:var(--acc);display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px;padding:4px 6px 4px 0;border-radius:6px}
 .brand .blogo{height:28px;width:auto;flex:none;display:block}.brand:hover span{text-decoration:underline;text-underline-offset:4px}
 .brand[aria-current=page] span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
@@ -54,7 +54,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .lede{font-size:clamp(16px,1.5vw,19px);color:var(--mut);max-width:62ch;margin:14px 0 0;line-height:1.5}
 .hmeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.hmeta span{font-size:13px;padding:5px 11px;border-radius:99px;background:var(--pan);color:var(--ink)}
 .hsec{font-size:15px!important;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 14px}
-.mods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media(max-width:1180px){.mods{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.mods{grid-template-columns:1fr}.herog{grid-template-columns:1fr}.hlogo{max-width:240px}}
 .mod{display:flex;flex-direction:column;gap:10px;background:var(--pan);border-radius:10px;padding:18px 18px 16px;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
@@ -107,15 +107,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .dk .dkf.dkoff{opacity:.55}.dk .dkb:disabled{opacity:.35;cursor:default;background:transparent;color:var(--mut)}
 .dk-ov{position:fixed;pointer-events:none;z-index:60;overflow:visible;display:none}
 </style></head><body>
-<nav class="nav"><div class="navi"><a class="brand" href="#home" title="Home"><svg class="blogo" viewBox="0 0 330 169" aria-hidden="true"><g transform="matrix(1,0,0,1.0829396,6.3639613,-317.60774)"><path fill="#ffd21f" d="m 28.911581,306.33609 c -1.355331,2.7026 -2.616352,5.4377 -3.794922,8.19921 l 84.519531,48.80079 -94.08789,-16.5879 c -0.190988,1.08657 -0.370769,2.17401 -0.537109,3.26368 v 5.78125 l 93.078119,16.41015 -93.078119,16.41016 v 5.78125 c 0.16634,1.08967 0.346121,2.1771 0.537109,3.26367 l 94.10937,-16.5918 -84.539058,48.81055 c 1.178794,2.76172 2.44129,5.49642 3.796875,8.19922 L 143.00142,372.20913 h 0.006 l -0.004,-0.002 0.008,-0.004 h -0.0137 z"/><path fill="#b06cff" d="m 285.79634,299.80288 c -3.72319,2.07488 -7.99931,4.50343 -12.20117,6.88281 20.51394,41.17896 20.55372,89.60951 0.11328,130.81446 4.17274,2.39577 8.44759,4.84316 12.14649,6.98633 22.86866,-45.4959 22.84929,-99.2018 -0.0586,-144.6836 z m -28.43359,16.1211 c -3.98974,2.28877 -8.0362,4.62039 -12.14453,6.99218 15.68089,30.9123 15.71621,67.44285 0.10156,98.37891 4.1176,2.33729 8.18022,4.64609 12.17774,6.92383 18.03615,-35.24581 17.99153,-77.0821 -0.13477,-112.29492 z m -28.35156,16.38281 c -4.37516,2.54253 -7.84199,4.58224 -12.08985,7.06054 10.77406,20.6353 10.74542,45.21519 -0.084,65.83008 4.28429,2.41643 7.77727,4.37544 12.19141,6.8711 13.24937,-24.93256 13.24301,-54.83338 -0.0176,-79.76172 z m -28.24414,16.49804 c -3.8975,2.28347 -8.58942,5.00449 -12.08985,7.06055 5.8082,10.19069 5.78173,22.67144 -0.0879,32.83789 l 12.12305,7 c 8.37079,-14.49863 8.38695,-32.38419 0.0547,-46.89844 z"/><circle cx="162.01114" cy="313.26334" r="7.7399998" fill="#6a3d9a"/><circle cx="162.01114" cy="336.23334" r="7.8000002" fill="#b06cff"/><circle cx="162.01114" cy="408.17334" r="7.8000002" fill="#b06cff"/><circle cx="162.01114" cy="431.14334" r="7.7399998" fill="#6a3d9a"/><circle cx="162.01114" cy="372.20334" r="18.790001" fill="#ffd21f"/></g></svg><span>Optics Toolbox</span></a><div class="tabs"><a href="#plate">Plane-parallel plate</a><a href="#defocus">Defocus</a><a href="#angles">Angles and sampling</a><a href="#strehl">Strehl and r₀</a><a href="#zernike">Modal bases</a><a href="#fourier">2D Fourier</a><a href="#talbot">Talbot</a><a href="#fibre">Fibre</a></div><a class="dl" id="dl" href="optics-toolbox-offline.html" download hidden>Download offline version</a></div></nav>
+<nav class="nav"><div class="navi"><a class="brand" href="#home" title="Home"><svg class="blogo" viewBox="0 0 330 169" aria-hidden="true"><g transform="matrix(1,0,0,1.0829396,6.3639613,-317.60774)"><path fill="#ffd21f" d="m 28.911581,306.33609 c -1.355331,2.7026 -2.616352,5.4377 -3.794922,8.19921 l 84.519531,48.80079 -94.08789,-16.5879 c -0.190988,1.08657 -0.370769,2.17401 -0.537109,3.26368 v 5.78125 l 93.078119,16.41015 -93.078119,16.41016 v 5.78125 c 0.16634,1.08967 0.346121,2.1771 0.537109,3.26367 l 94.10937,-16.5918 -84.539058,48.81055 c 1.178794,2.76172 2.44129,5.49642 3.796875,8.19922 L 143.00142,372.20913 h 0.006 l -0.004,-0.002 0.008,-0.004 h -0.0137 z"/><path fill="#b06cff" d="m 285.79634,299.80288 c -3.72319,2.07488 -7.99931,4.50343 -12.20117,6.88281 20.51394,41.17896 20.55372,89.60951 0.11328,130.81446 4.17274,2.39577 8.44759,4.84316 12.14649,6.98633 22.86866,-45.4959 22.84929,-99.2018 -0.0586,-144.6836 z m -28.43359,16.1211 c -3.98974,2.28877 -8.0362,4.62039 -12.14453,6.99218 15.68089,30.9123 15.71621,67.44285 0.10156,98.37891 4.1176,2.33729 8.18022,4.64609 12.17774,6.92383 18.03615,-35.24581 17.99153,-77.0821 -0.13477,-112.29492 z m -28.35156,16.38281 c -4.37516,2.54253 -7.84199,4.58224 -12.08985,7.06054 10.77406,20.6353 10.74542,45.21519 -0.084,65.83008 4.28429,2.41643 7.77727,4.37544 12.19141,6.8711 13.24937,-24.93256 13.24301,-54.83338 -0.0176,-79.76172 z m -28.24414,16.49804 c -3.8975,2.28347 -8.58942,5.00449 -12.08985,7.06055 5.8082,10.19069 5.78173,22.67144 -0.0879,32.83789 l 12.12305,7 c 8.37079,-14.49863 8.38695,-32.38419 0.0547,-46.89844 z"/><circle cx="162.01114" cy="313.26334" r="7.7399998" fill="#6a3d9a"/><circle cx="162.01114" cy="336.23334" r="7.8000002" fill="#b06cff"/><circle cx="162.01114" cy="408.17334" r="7.8000002" fill="#b06cff"/><circle cx="162.01114" cy="431.14334" r="7.7399998" fill="#6a3d9a"/><circle cx="162.01114" cy="372.20334" r="18.790001" fill="#ffd21f"/></g></svg><span>Optics Toolbox</span></a><div class="tabs"><a href="#plate">Plane-parallel plate</a><a href="#defocus">Defocus</a><a href="#angles">Angles and sampling</a><a href="#strehl">Strehl, r₀, photons</a><a href="#turb">Turbulence</a><a href="#zernike">Modal bases</a><a href="#fourier">2D Fourier</a><a href="#talbot">Talbot</a><a href="#fibre">Fibre</a></div><a class="dl" id="dl" href="optics-toolbox-offline.html" download hidden>Download offline version</a></div></nav>
 <section id="v-home" class="view">
 <div class="band hero"><div class="wrap herog">
 <div class="hlogo"><svg class="hl" viewBox="0 0 330 169" role="img" aria-label="Optics Toolbox logo: rays focusing to an Airy pattern, then spherical wavefronts"><g transform="matrix(1,0,0,1.0829396,6.3639613,-317.60774)"><path fill="#ffd21f" d="m 28.911581,306.33609 c -1.355331,2.7026 -2.616352,5.4377 -3.794922,8.19921 l 84.519531,48.80079 -94.08789,-16.5879 c -0.190988,1.08657 -0.370769,2.17401 -0.537109,3.26368 v 5.78125 l 93.078119,16.41015 -93.078119,16.41016 v 5.78125 c 0.16634,1.08967 0.346121,2.1771 0.537109,3.26367 l 94.10937,-16.5918 -84.539058,48.81055 c 1.178794,2.76172 2.44129,5.49642 3.796875,8.19922 L 143.00142,372.20913 h 0.006 l -0.004,-0.002 0.008,-0.004 h -0.0137 z"/><path fill="#b06cff" d="m 285.79634,299.80288 c -3.72319,2.07488 -7.99931,4.50343 -12.20117,6.88281 20.51394,41.17896 20.55372,89.60951 0.11328,130.81446 4.17274,2.39577 8.44759,4.84316 12.14649,6.98633 22.86866,-45.4959 22.84929,-99.2018 -0.0586,-144.6836 z m -28.43359,16.1211 c -3.98974,2.28877 -8.0362,4.62039 -12.14453,6.99218 15.68089,30.9123 15.71621,67.44285 0.10156,98.37891 4.1176,2.33729 8.18022,4.64609 12.17774,6.92383 18.03615,-35.24581 17.99153,-77.0821 -0.13477,-112.29492 z m -28.35156,16.38281 c -4.37516,2.54253 -7.84199,4.58224 -12.08985,7.06054 10.77406,20.6353 10.74542,45.21519 -0.084,65.83008 4.28429,2.41643 7.77727,4.37544 12.19141,6.8711 13.24937,-24.93256 13.24301,-54.83338 -0.0176,-79.76172 z m -28.24414,16.49804 c -3.8975,2.28347 -8.58942,5.00449 -12.08985,7.06055 5.8082,10.19069 5.78173,22.67144 -0.0879,32.83789 l 12.12305,7 c 8.37079,-14.49863 8.38695,-32.38419 0.0547,-46.89844 z"/><circle cx="162.01114" cy="313.26334" r="7.7399998" fill="#6a3d9a"/><circle cx="162.01114" cy="336.23334" r="7.8000002" fill="#b06cff"/><circle cx="162.01114" cy="408.17334" r="7.8000002" fill="#b06cff"/><circle cx="162.01114" cy="431.14334" r="7.7399998" fill="#6a3d9a"/><circle cx="162.01114" cy="372.20334" r="18.790001" fill="#ffd21f"/></g></svg></div>
 <div><h1>Optics Toolbox</h1>
-<p class="lede">Interactive calculators for optical design and astronomical instrumentation: aberrations, focus, sampling, wavefront error, modal bases, Fourier optics, diffraction and fibre injection.</p>
-<div class="hmeta"><span>8 modules</span><span>Runs in the browser</span><span>Offline single-file version</span></div></div>
+<p class="lede">Interactive calculators for optical design and astronomical instrumentation: aberrations, focus, sampling, wavefront error, modal bases, Fourier optics, diffraction, fibre injection and photon budgets.</p>
+<div class="hmeta"><span>9 modules</span><span>Runs in the browser</span><span>Offline single-file version</span></div></div>
 </div></div>
-<div class="band" style="padding-top:0"><div class="wrap"><h2 class="hsec">Modules</h2><div class="mods"><a class="mod" href="#plate"><span class="tg">Geometrical optics</span><svg class="ic" viewBox="0 0 64 48" aria-hidden="true"><rect x="24" y="5" width="12" height="38" rx="1" fill="#b06cff" fill-opacity=".22" stroke="#b06cff" stroke-width="1.5"/><path d="M4 10L24 15L36 17.6L58 24M4 38L24 33L36 30.4L58 24M4 24H58" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="58" cy="24" r="2.4" fill="currentColor"/></svg><h3>Plane-parallel plate</h3><p>Aberrations that a window, filter or dichroic adds to a converging beam: exact ray trace against third-order Seidel.</p><ul><li>Residual wavefront and Zernike decomposition</li><li>Spot diagram and FFT PSF with cuts</li><li>Glass presets and chromatism</li></ul><span class="go">Open <span aria-hidden="true">→</span></span></a><a class="mod" href="#defocus"><span class="tg">Geometrical optics</span><svg class="ic" viewBox="0 0 64 48" aria-hidden="true"><path d="M4 7C22 15 26 21 32 21S42 15 60 7M4 41C22 33 26 27 32 27S42 33 60 41" fill="none" stroke="currentColor" stroke-width="2"/><path d="M32 21V27" stroke="currentColor" stroke-width="2"/><path d="M46 5V43" stroke="#b06cff" stroke-width="2" stroke-dasharray="3 3"/><circle cx="46" cy="24" r="5" fill="#b06cff" fill-opacity=".35"/></svg><h3>Defocus</h3><p>Wavefront error, Strehl ratio and depth of focus of a beam at F/# focused Δz away from the detector, with the diffracted beam drawn around focus.</p><ul><li>Beam map with a scan plane and PSF cuts</li><li>λ/4 and blur-diameter criteria</li><li>Blur of a test image after defocus</li></ul><span class="go">Open <span aria-hidden="true">→</span></span></a><a class="mod" href="#angles"><span class="tg">Detectors and sampling</span><svg class="ic" viewBox="0 0 64 48" aria-hidden="true"><g fill="none" stroke="#5a5a56" stroke-width="1"><rect x="14" y="8" width="8" height="8"/><rect x="14" y="16" width="8" height="8"/><rect x="14" y="24" width="8" height="8"/><rect x="14" y="32" width="8" height="8"/><rect x="22" y="8" width="8" height="8"/><rect x="22" y="16" width="8" height="8"/><rect x="22" y="24" width="8" height="8"/><rect x="22" y="32" width="8" height="8"/><rect x="30" y="8" width="8" height="8"/><rect x="30" y="16" width="8" height="8"/><rect x="30" y="24" width="8" height="8"/><rect x="30" y="32" width="8" height="8"/><rect x="38" y="8" width="8" height="8"/><rect x="38" y="16" width="8" height="8"/><rect x="38" y="24" width="8" height="8"/><rect x="38" y="32" width="8" height="8"/></g><circle cx="30" cy="24" r="9" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.2"/><circle cx="30" cy="24" r="4" fill="currentColor"/><path d="M52 40L60 8M52 40H62" fill="none" stroke="#b06cff" stroke-width="1.8"/><path d="M58.5 40A6.5 6.5 0 0 0 53.6 33.7" fill="none" stroke="#b06cff" stroke-width="1.5"/></svg><h3>Angles and sampling</h3><p>Convert between angles, solid angles, plate scale, pixels and λ/D, and see the PSF on the detector grid.</p><ul><li>Linked unit converter</li><li>Nyquist sampling and pixel MTF</li><li>Radial profile and Airy radius</li></ul><span class="go">Open <span aria-hidden="true">→</span></span></a><a class="mod" href="#strehl"><span class="tg">Wavefront and AO</span><svg class="ic" viewBox="0 0 64 48" aria-hidden="true"><path d="M4 42H60" stroke="#5a5a56" stroke-width="1.5"/><path d="M8 42C22 42 26 6 32 6S42 42 56 42" fill="none" stroke="#b06cff" stroke-width="1.8" stroke-dasharray="3 2.5"/><path d="M8 42C20 41 25 21 32 21S44 41 56 42" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="2"/><path d="M32 7V20" stroke="currentColor" stroke-width="1.2"/><path d="M29 10L32 6L35 10" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><h3>Strehl and r₀</h3><p>Maréchal Strehl from a wavefront error, Kolmogorov r₀ and seeing versus wavelength, and a live turbulence simulator.</p><ul><li>Strehl versus σ for each band</li><li>Short and long exposure PSFs, FWHM, centroid</li><li>Wavefront error budget</li></ul><span class="go">Open <span aria-hidden="true">→</span></span></a><a class="mod" href="#zernike"><span class="tg">Wavefront and AO</span><svg class="ic" viewBox="0 0 64 48" aria-hidden="true"><path d="M32 6A18 18 0 0 0 32 42C24 33 40 15 32 6Z" fill="currentColor" fill-opacity=".45"/><path d="M32 6A18 18 0 0 1 32 42C24 33 40 15 32 6Z" fill="#b06cff" fill-opacity=".45"/><circle cx="32" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><h3>Modal bases</h3><p>Zernike polynomials, Fourier modes and Karhunen–Loève modes of a deformable mirror. Build a wavefront and fit it in all three bases.</p><ul><li>Linear combinations, 3D view and interferogram</li><li>DM influence functions and KL modes</li><li>Fitting error versus number of modes</li></ul><span class="go">Open <span aria-hidden="true">→</span></span></a><a class="mod" href="#fourier"><span class="tg">Fourier optics</span><svg class="ic" viewBox="0 0 64 48" aria-hidden="true"><rect x="4" y="13" width="22" height="22" fill="#111" stroke="#5a5a56"/><rect x="11" y="20" width="8" height="8" fill="currentColor"/><path d="M28 24H36M33 21L36 24L33 27" fill="none" stroke="#b06cff" stroke-width="1.8"/><rect x="38" y="13" width="22" height="22" fill="#111" stroke="#5a5a56"/><path d="M39 24H59M49 14V34" stroke="currentColor" stroke-width="1.6" stroke-dasharray="1.5 2"/><circle cx="49" cy="24" r="3.4" fill="currentColor"/></svg><h3>2D Fourier</h3><p>Draw on a pixel grid and watch its Fourier transform, a convolution played step by step, a cross-correlation and the OTF of a pupil.</p><ul><li>Brush, shapes, pen and subtract tools</li><li>Sliding-kernel animation</li><li>Pupil autocorrelation</li></ul><span class="go">Open <span aria-hidden="true">→</span></span></a><a class="mod" href="#talbot"><span class="tg">Diffraction</span><svg class="ic" viewBox="0 0 64 48" aria-hidden="true"><path d="M6 6V10M6 14V18M6 22V26M6 30V34M6 38V42" stroke="currentColor" stroke-width="3"/><circle cx="30" cy="8" r="2.2" fill="currentColor"/><circle cx="30" cy="16" r="2.2" fill="currentColor"/><circle cx="30" cy="24" r="2.2" fill="currentColor"/><circle cx="30" cy="32" r="2.2" fill="currentColor"/><circle cx="30" cy="40" r="2.2" fill="currentColor"/><circle cx="54" cy="8" r="2.2" fill="currentColor"/><circle cx="54" cy="16" r="2.2" fill="currentColor"/><circle cx="54" cy="24" r="2.2" fill="currentColor"/><circle cx="54" cy="32" r="2.2" fill="currentColor"/><circle cx="54" cy="40" r="2.2" fill="currentColor"/><circle cx="18" cy="12" r="1.6" fill="#b06cff"/><circle cx="18" cy="20" r="1.6" fill="#b06cff"/><circle cx="18" cy="28" r="1.6" fill="#b06cff"/><circle cx="18" cy="36" r="1.6" fill="#b06cff"/><circle cx="42" cy="12" r="1.6" fill="#b06cff"/><circle cx="42" cy="20" r="1.6" fill="#b06cff"/><circle cx="42" cy="28" r="1.6" fill="#b06cff"/><circle cx="42" cy="36" r="1.6" fill="#b06cff"/></svg><h3>Talbot</h3><p>Self-imaging of a grating every Talbot length, and how a phase ripple left in a pupil plane turns into intensity away from it.</p><ul><li>Talbot carpet</li><li>Deformable-mirror print-through</li><li>Distance at which a defect shows in intensity</li></ul><span class="go">Open <span aria-hidden="true">→</span></span></a><a class="mod" href="#fibre"><span class="tg">Fibres</span><svg class="ic" viewBox="0 0 64 48" aria-hidden="true"><path d="M4 12L20 24L4 36" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="20" y="20" width="24" height="8" rx="4" fill="#b06cff" fill-opacity=".3" stroke="#b06cff" stroke-width="1.5"/><path d="M44 24L60 7M44 24L60 41" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="58" cy="24" rx="3" ry="15" fill="none" stroke="#b06cff" stroke-width="1.8"/></svg><h3>Fibre</h3><p>Fibre feed from telescope to spectrograph: injection cones, azimuthal scrambling, FRD and the far field, with conversions between FRD metrics.</p><ul><li>Drawn near field and input pupil</li><li>Encircled energy and output F/#</li><li>Power-meter gate measurement</li></ul><span class="go">Open <span aria-hidden="true">→</span></span></a></div>
+<div class="band" style="padding-top:0"><div class="wrap"><h2 class="hsec">Modules</h2><div class="mods"><a class="mod" href="#plate"><span class="tg">Geometrical optics</span><svg class="ic" viewBox="0 0 64 48" aria-hidden="true"><rect x="24" y="5" width="12" height="38" rx="1" fill="#b06cff" fill-opacity=".22" stroke="#b06cff" stroke-width="1.5"/><path d="M4 10L24 15L36 17.6L58 24M4 38L24 33L36 30.4L58 24M4 24H58" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="58" cy="24" r="2.4" fill="currentColor"/></svg><h3>Plane-parallel plate</h3><p>Aberrations that a window, filter or dichroic adds to a converging beam: exact ray trace against third-order Seidel.</p><ul><li>Residual wavefront and Zernike decomposition</li><li>Spot diagram and FFT PSF with cuts</li><li>Glass presets and chromatism</li></ul><span class="go">Open <span aria-hidden="true">→</span></span></a><a class="mod" href="#defocus"><span class="tg">Geometrical optics</span><svg class="ic" viewBox="0 0 64 48" aria-hidden="true"><path d="M4 7C22 15 26 21 32 21S42 15 60 7M4 41C22 33 26 27 32 27S42 33 60 41" fill="none" stroke="currentColor" stroke-width="2"/><path d="M32 21V27" stroke="currentColor" stroke-width="2"/><path d="M46 5V43" stroke="#b06cff" stroke-width="2" stroke-dasharray="3 3"/><circle cx="46" cy="24" r="5" fill="#b06cff" fill-opacity=".35"/></svg><h3>Defocus</h3><p>Wavefront error, Strehl ratio and depth of focus of a beam at F/# focused Δz away from the detector, with the diffracted beam drawn around focus.</p><ul><li>Beam map with a scan plane and PSF cuts</li><li>λ/4 and blur-diameter criteria</li><li>Blur of a test image after defocus</li></ul><span class="go">Open <span aria-hidden="true">→</span></span></a><a class="mod" href="#angles"><span class="tg">Detectors and sampling</span><svg class="ic" viewBox="0 0 64 48" aria-hidden="true"><g fill="none" stroke="#5a5a56" stroke-width="1"><rect x="14" y="8" width="8" height="8"/><rect x="14" y="16" width="8" height="8"/><rect x="14" y="24" width="8" height="8"/><rect x="14" y="32" width="8" height="8"/><rect x="22" y="8" width="8" height="8"/><rect x="22" y="16" width="8" height="8"/><rect x="22" y="24" width="8" height="8"/><rect x="22" y="32" width="8" height="8"/><rect x="30" y="8" width="8" height="8"/><rect x="30" y="16" width="8" height="8"/><rect x="30" y="24" width="8" height="8"/><rect x="30" y="32" width="8" height="8"/><rect x="38" y="8" width="8" height="8"/><rect x="38" y="16" width="8" height="8"/><rect x="38" y="24" width="8" height="8"/><rect x="38" y="32" width="8" height="8"/></g><circle cx="30" cy="24" r="9" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.2"/><circle cx="30" cy="24" r="4" fill="currentColor"/><path d="M52 40L60 8M52 40H62" fill="none" stroke="#b06cff" stroke-width="1.8"/><path d="M58.5 40A6.5 6.5 0 0 0 53.6 33.7" fill="none" stroke="#b06cff" stroke-width="1.5"/></svg><h3>Angles and sampling</h3><p>Convert between angles, solid angles, plate scale, pixels and λ/D, and see the PSF on the detector grid.</p><ul><li>Linked unit converter</li><li>Nyquist sampling and pixel MTF</li><li>Radial profile and Airy radius</li></ul><span class="go">Open <span aria-hidden="true">→</span></span></a><a class="mod" href="#strehl"><span class="tg">Wavefront and AO</span><svg class="ic" viewBox="0 0 64 48" aria-hidden="true"><path d="M4 42H60" stroke="#5a5a56" stroke-width="1.5"/><path d="M8 42C22 42 26 6 32 6S42 42 56 42" fill="none" stroke="#b06cff" stroke-width="1.8" stroke-dasharray="3 2.5"/><path d="M8 42C20 41 25 21 32 21S44 41 56 42" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="2"/><path d="M32 7V20" stroke="currentColor" stroke-width="1.2"/><path d="M29 10L32 6L35 10" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><h3>Strehl, r₀ and photon budget</h3><p>Maréchal Strehl and Kolmogorov r₀ versus wavelength, the wavefront sensor photon budget and a full AO error budget, with one table of results band by band.</p><ul><li>Photons per subaperture and frame, Atacama atmosphere</li><li>DM and subaperture geometry</li><li>Error budget linked to the photon budget</li></ul><span class="go">Open <span aria-hidden="true">→</span></span></a><a class="mod" href="#turb"><span class="tg">Wavefront and AO</span><svg class="ic" viewBox="0 0 64 48" aria-hidden="true"><path d="M4 8C12 4 16 12 24 8S36 4 44 8" fill="none" stroke="#b06cff" stroke-width="1.6"/><path d="M4 16C12 12 16 20 24 16S36 12 44 16" fill="none" stroke="#b06cff" stroke-width="1.6" opacity=".7"/><path d="M4 24C10 20 18 28 24 24S38 20 44 24" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="54" cy="30" r="3.2" fill="currentColor" opacity="1"/><circle cx="49" cy="35" r="1.6" fill="currentColor" opacity="0.8"/><circle cx="59" cy="37" r="1.4" fill="currentColor" opacity="0.7"/><circle cx="52" cy="42" r="1.2" fill="currentColor" opacity="0.6"/><circle cx="60" cy="27" r="1.1" fill="currentColor" opacity="0.6"/><circle cx="47" cy="28" r="1" fill="currentColor" opacity="0.5"/></svg><h3>Turbulence simulator</h3><p>A plane wave through drifting turbulent cells, a moving von Kármán phase screen, and the short- and long-exposure PSFs that follow.</p><ul><li>Speckles, long exposure and Strehl over time</li><li>Tip-tilt correction and centre of gravity</li><li>Azimuthally averaged PSF and FWHM</li></ul><span class="go">Open <span aria-hidden="true">→</span></span></a><a class="mod" href="#zernike"><span class="tg">Wavefront and AO</span><svg class="ic" viewBox="0 0 64 48" aria-hidden="true"><path d="M32 6A18 18 0 0 0 32 42C24 33 40 15 32 6Z" fill="currentColor" fill-opacity=".45"/><path d="M32 6A18 18 0 0 1 32 42C24 33 40 15 32 6Z" fill="#b06cff" fill-opacity=".45"/><circle cx="32" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><h3>Modal bases</h3><p>Zernike polynomials, Fourier modes and Karhunen–Loève modes of a deformable mirror. Build a wavefront and fit it in all three bases.</p><ul><li>Linear combinations, 3D view and interferogram</li><li>DM influence functions and KL modes</li><li>Fitting error versus number of modes</li></ul><span class="go">Open <span aria-hidden="true">→</span></span></a><a class="mod" href="#fourier"><span class="tg">Fourier optics</span><svg class="ic" viewBox="0 0 64 48" aria-hidden="true"><rect x="4" y="13" width="22" height="22" fill="#111" stroke="#5a5a56"/><rect x="11" y="20" width="8" height="8" fill="currentColor"/><path d="M28 24H36M33 21L36 24L33 27" fill="none" stroke="#b06cff" stroke-width="1.8"/><rect x="38" y="13" width="22" height="22" fill="#111" stroke="#5a5a56"/><path d="M39 24H59M49 14V34" stroke="currentColor" stroke-width="1.6" stroke-dasharray="1.5 2"/><circle cx="49" cy="24" r="3.4" fill="currentColor"/></svg><h3>2D Fourier</h3><p>Draw on a pixel grid and watch its Fourier transform, a convolution played step by step, a cross-correlation and the OTF of a pupil.</p><ul><li>Brush, shapes, pen and subtract tools</li><li>Sliding-kernel animation</li><li>Pupil autocorrelation</li></ul><span class="go">Open <span aria-hidden="true">→</span></span></a><a class="mod" href="#talbot"><span class="tg">Diffraction</span><svg class="ic" viewBox="0 0 64 48" aria-hidden="true"><path d="M6 6V10M6 14V18M6 22V26M6 30V34M6 38V42" stroke="currentColor" stroke-width="3"/><circle cx="30" cy="8" r="2.2" fill="currentColor"/><circle cx="30" cy="16" r="2.2" fill="currentColor"/><circle cx="30" cy="24" r="2.2" fill="currentColor"/><circle cx="30" cy="32" r="2.2" fill="currentColor"/><circle cx="30" cy="40" r="2.2" fill="currentColor"/><circle cx="54" cy="8" r="2.2" fill="currentColor"/><circle cx="54" cy="16" r="2.2" fill="currentColor"/><circle cx="54" cy="24" r="2.2" fill="currentColor"/><circle cx="54" cy="32" r="2.2" fill="currentColor"/><circle cx="54" cy="40" r="2.2" fill="currentColor"/><circle cx="18" cy="12" r="1.6" fill="#b06cff"/><circle cx="18" cy="20" r="1.6" fill="#b06cff"/><circle cx="18" cy="28" r="1.6" fill="#b06cff"/><circle cx="18" cy="36" r="1.6" fill="#b06cff"/><circle cx="42" cy="12" r="1.6" fill="#b06cff"/><circle cx="42" cy="20" r="1.6" fill="#b06cff"/><circle cx="42" cy="28" r="1.6" fill="#b06cff"/><circle cx="42" cy="36" r="1.6" fill="#b06cff"/></svg><h3>Talbot</h3><p>Self-imaging of a grating every Talbot length, and how a phase ripple left in a pupil plane turns into intensity away from it.</p><ul><li>Talbot carpet</li><li>Deformable-mirror print-through</li><li>Distance at which a defect shows in intensity</li></ul><span class="go">Open <span aria-hidden="true">→</span></span></a><a class="mod" href="#fibre"><span class="tg">Fibres</span><svg class="ic" viewBox="0 0 64 48" aria-hidden="true"><path d="M4 12L20 24L4 36" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="20" y="20" width="24" height="8" rx="4" fill="#b06cff" fill-opacity=".3" stroke="#b06cff" stroke-width="1.5"/><path d="M44 24L60 7M44 24L60 41" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="58" cy="24" rx="3" ry="15" fill="none" stroke="#b06cff" stroke-width="1.8"/></svg><h3>Fibre</h3><p>Fibre feed from telescope to spectrograph: injection cones, azimuthal scrambling, FRD and the far field, with conversions between FRD metrics.</p><ul><li>Drawn near field and input pupil</li><li>Encircled energy and output F/#</li><li>Power-meter gate measurement</li></ul><span class="go">Open <span aria-hidden="true">→</span></span></a></div>
 <p class="hint hfoot">Starting values in each module are examples. Every module keeps its last settings in this browser.</p></div></div>
 </section>
 <section id="v-plate" class="view">
@@ -433,7 +433,25 @@ td.r,th.r{text-align:right}
 </section>
 <section id="v-strehl" class="view" hidden>
 <style>
-.st{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+.prm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:12px}
+.pg{display:grid;gap:10px;align-content:start}
+.pg h3{margin:0;color:var(--acc);font-size:13px!important;text-transform:uppercase;letter-spacing:.07em}
+.pf,.pf2 label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.pf2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pg input[type=text],.pg input[type=number],.pg select{font:inherit;font-size:15px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.pg input:disabled{opacity:.6}
+.pg .in input[type=number]{width:6.6em}
+.pg .sm{font-size:12px;color:var(--mut);margin:0}
+.pg .upl{display:flex;gap:8px;flex-wrap:wrap}.pg .upl button{min-height:34px;padding:4px 10px;font-size:13px}
+.tres{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.tres .kf{margin:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media(max-width:1200px){.prm{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.prm,.tres{grid-template-columns:minmax(0,1fr)}#s-kf{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(min-width:861px) and (max-width:1250px){#s-kf{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+.st{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr) minmax(0,300px);gap:18px;align-items:stretch}
+.st>.stackc>.pan{height:100%}
+.sres{display:grid;gap:12px;align-content:start}.sres .kf{margin:0;grid-template-columns:minmax(0,1fr)!important}.sres .kf b{font-size:clamp(18px,1.6vw,24px)}
+@media(max-width:1250px){.st{grid-template-columns:minmax(0,320px) minmax(0,1fr)}.st>.sres{grid-column:1/-1}.sres .kf{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 .st .ctl h2{margin-top:4px}
 .st .row input{width:100%;font:inherit;font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .res{background:var(--ink);color:var(--bg);border-radius:8px;padding:12px 14px}
@@ -448,6 +466,9 @@ td.r,th.r{text-align:right}
 #s-tab td,#s-tab th{text-align:right;white-space:nowrap}
 #s-tab td:first-child,#s-tab th:first-child{text-align:left}
 #s-tab tr.hl td{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+#s-tab tr.grp th{text-align:center!important;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);border-bottom:1px solid var(--line)}
+#s-tab td.ref{color:var(--acc)}
+#s-tab td.sep,#s-tab th.sep{border-left:1px solid var(--line)}
 @media(max-width:860px){.st{grid-template-columns:minmax(0,1fr)}.st>.stackc{order:-1}}
 .tb{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:18px;margin-top:14px;align-items:start}
 .tb .side{aspect-ratio:.82;min-height:0;background:#0b0b0b;border-radius:6px;overflow:hidden}
@@ -473,7 +494,7 @@ td.r,th.r{text-align:right}
 
 .tb4 .fig.trad{aspect-ratio:auto;height:clamp(260px,24vw,340px);background:transparent}
 </style>
-<header class="band hd2" style="padding-bottom:12px"><div class="wrap"><h1>Strehl ratio and r₀ versus wavelength</h1><p>Maréchal for the Strehl ratio of a given wavefront; Kolmogorov turbulence for r₀, seeing, τ₀, θ₀ and the residual after correcting the first J modes. Starting values are examples (ELT, 0.8″ seeing).</p></div></header>
+<header class="band hd2" style="padding-bottom:12px"><div class="wrap"><h1>Strehl ratio, r₀ and photon budget</h1><p>Maréchal for the Strehl ratio of a given wavefront; Kolmogorov turbulence for r₀, seeing, τ₀, θ₀ and the residual after correcting the first J modes; the wavefront sensor photon budget and a full AO error budget, with the results band by band. Starting values are examples (ELT, 0.8″ seeing).</p></div></header>
 <div class="band" style="padding-top:8px"><div class="wrap st">
  <form class="pan ctl" id="s-ctl" autocomplete="off">
   <h2>Wavefront</h2>
@@ -482,25 +503,180 @@ td.r,th.r{text-align:right}
   <div class="row sl"><label for="s-sig">WFE σ (nm RMS)</label><div class="in2"><input type="range" id="s-sigR" min="0" max="1000" step="0.5" aria-label="Wavefront error slider"><input type="text" inputmode="decimal" id="s-sig"></div></div>
   <div class="row sl"><label for="s-lt"><i class="dot" style="background:var(--blue)"></i>Target λ (µm)</label><div class="in2"><input type="range" id="s-ltR" min="-0.5" max="0.7" step="0.001" aria-label="Target wavelength slider"><input type="text" inputmode="decimal" id="s-lt"></div></div>
   <div class="row"><label for="s-lock">Locked while dragging on the graph</label><select id="s-lock"><option value="lam">Wavelengths: the points slide along their curves (σ changes)</option><option value="sig">σ: the points jump between curves (λ changes)</option><option value="S">Strehl of the dragged point: σ and its λ scale together</option></select></div>
-  <div class="res"><span class="hint">Strehl at target λ</span><div class="big num" id="s-St"></div><span class="hint num" id="s-St2"></span></div>
-  <h2 style="margin-top:8px">Turbulence</h2>
-  <div class="two"><div class="row" style="flex:1"><label for="s-see">Seeing at 500 nm (″)</label><input type="text" inputmode="decimal" id="s-see"></div><div class="row" style="flex:1"><label for="s-r0">r₀ at 500 nm (cm)</label><input type="text" inputmode="decimal" id="s-r0"></div></div>
-  <div class="row"><label for="s-z">Zenith angle z (°)</label><input type="text" inputmode="decimal" id="s-z"></div>
-  <div class="row"><label for="s-D">Diameter D (m)</label><input type="text" inputmode="decimal" id="s-D"></div>
-  <div class="two"><div class="row" style="flex:1"><label for="s-v">Wind v̄ (m/s)</label><input type="text" inputmode="decimal" id="s-v"></div><div class="row" style="flex:1"><label for="s-h">Height h̄ (km)</label><input type="text" inputmode="decimal" id="s-h"></div></div>
-  <div class="row"><label for="s-J">Corrected modes J (Noll)</label><input type="text" inputmode="numeric" id="s-J"><p class="hint">J = 1: no correction (piston only). J = 3: tip-tilt corrected. "AO J" assumes an ideal AO that removes the first J Zernike modes exactly: residual σ² = Δ<sub>J</sub>(D/r₀)<sup>5/3</sup> (Noll), so fitting error only, with no lag, noise or aliasing.</p></div>
  </form>
  <div class="stackc">
   <div class="pan"><div class="card" style="padding-bottom:0"><h2>Maréchal converter</h2><p class="hint"><span class="tex">S = \exp\!\left[-(2\pi\sigma/\lambda)^2\right]</span> for each photometric band. Drag the yellow (reference) or purple (target) point; the locked quantity stays fixed.</p></div><div class="fig chart"><svg id="s-ch1" class="sv" role="img" aria-label="Strehl ratio versus wavefront error for several wavelengths" style="touch-action:none"></svg></div></div>
-  <div class="kf" id="s-kf" style="margin-top:0"></div>
-  <div class="pan"><div class="card" style="padding-bottom:0"><h2>r₀ and seeing</h2><p class="hint"><span class="tex">r_0\propto\lambda^{6/5}</span> (solid, left axis); <span class="tex">\mathrm{FWHM}\propto\lambda^{-1/5}</span> (dashed, right axis)</p></div><div class="fig chart"><svg id="s-ch2" class="sv" role="img" aria-label="r0 and seeing versus wavelength"></svg></div></div>
  </div>
+ <div class="pan card sres"><div class="res"><span class="hint">Strehl at target λ</span><div class="big num" id="s-St"></div><span class="hint num" id="s-St2"></span></div><div class="kf" id="s-Sx"></div></div>
 </div></div>
-<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card"><h2>By photometric band</h2><p class="hint">Approximate central wavelengths; r₀, τ₀ and θ₀ at the chosen zenith angle. The highlighted row is the closest to the target λ.</p>
- <div class="scroll" style="margin-top:8px"><table id="s-tab"><thead><tr><th>Band</th><th>λ (µm)</th><th>r₀ (cm)</th><th>Seeing (″)</th><th>τ₀ (ms)</th><th>θ₀ (″)</th><th>D/r₀</th><th>λ/D (mas)</th><th>Strehl σ</th><th>Strehl AO J</th></tr></thead><tbody></tbody></table></div></div></div></div>
+<div class="band" style="padding-top:0" id="s-prm"><div class="wrap"><div class="pan card">
+ <h2>Parameters</h2><p class="hint" style="max-width:none">Shared by the turbulence results, the table by band, the photon budget and the estimated terms of the error budget. Starting values are examples (ELT-like, 0.8″ seeing).</p>
+ <div class="prm">
+  <div class="pg"><h3>Atmosphere and site</h3>
+   <div class="pf2"><label for="s-see">Seeing at 500 nm (″)<input type="text" inputmode="decimal" id="s-see"></label><label for="s-r0">r₀ at 500 nm (cm)<input type="text" inputmode="decimal" id="s-r0"></label></div>
+   <div class="pf2"><label for="s-z">Zenith angle z (°)<input type="text" inputmode="decimal" id="s-z"></label><p class="sm" id="ph-Xs" style="align-self:end;margin:0"></p></div>
+   <div class="pf2"><label for="s-v">Wind v̄ (m/s)<input type="text" inputmode="decimal" id="s-v"></label><label for="s-h">Turbulence height h̄ (km)<input type="text" inputmode="decimal" id="s-h"></label></div>
+   <label class="pf" for="ph-site">Site<select id="ph-site"><option value="arm">Cerro Armazones (ELT), 3046 m</option><option value="par">Cerro Paranal (VLT), 2635 m</option><option value="cha">Llano de Chajnantor (ALMA), 5050 m</option></select></label>
+   <div class="row"><label for="ph-wN">Precipitable water vapour (mm)</label><div class="in"><input type="range" id="ph-wR" min="0.1" max="20" step="0.1"><input type="number" id="ph-wN" min="0" max="50" step="0.1"></div></div>
+   <div class="row"><label for="ph-aN">Aerosol optical depth at 550 nm</label><div class="in"><input type="range" id="ph-aR" min="0" max="0.2" step="0.002"><input type="number" id="ph-aN" min="0" max="2" step="0.002"></div></div>
+   <div class="upl"><button type="button" id="ph-atmL">Load a transmission curve…</button><button type="button" id="ph-atmC" hidden>Use the model</button></div>
+   <p class="sm" id="ph-atmS">Two columns, λ and T (µm or nm, fraction or %), for example a curve saved from ESO SkyCalc. It replaces the model.</p>
+  </div>
+  <div class="pg"><h3>Telescope and science</h3>
+   <div class="pf2"><label for="s-D">M1 diameter D (m)<input type="text" inputmode="decimal" id="s-D"></label><label for="ph-eps">Central obstruction ε<input type="number" id="ph-eps" min="0" max="0.9" step="0.01"></label></div>
+   <label class="pf" for="ph-dm">DM pupil diameter (mm)<input type="number" id="ph-dm" min="0.1" step="any"></label>
+   <p class="sm">M1 sets the collecting area and the subaperture size on the sky side. The DM diameter is the size of the pupil image on the DM, used for the DM geometry.</p>
+   <div class="pf2"><label for="b-l">Science λ (µm)<input type="text" inputmode="decimal" id="b-l"></label><label for="b-th">Off-axis angle θ (″)<input type="text" inputmode="decimal" id="b-th"></label></div>
+   <label class="pf" for="b-j">Tip-tilt jitter (mas RMS per axis)<input type="text" inputmode="decimal" id="b-j"></label>
+  </div>
+  <div class="pg"><h3>Wavefront sensor</h3>
+   <label class="pf" for="b-ws">Type<select id="b-ws"><option value="sh">Shack–Hartmann (spot set by seeing)</option><option value="pyr">Pyramid (diffraction-limited spot)</option></select></label>
+   <div class="pf2"><label for="ph-ns">Subapertures across<input type="number" id="ph-ns" min="1" step="1"></label><label for="ph-np">Pixels per subaperture<input type="number" id="ph-np" min="1" step="1"></label></div>
+   <label class="pf" for="ph-vt">Valid subaperture: illuminated fraction ≥ (%)<input type="number" id="ph-vt" min="1" max="100" step="1"></label>
+   <div class="row"><label for="ph-fN">Frame rate (Hz)</label><div class="in"><input type="range" id="ph-fR" min="1" max="4" step="0.01" aria-label="Frame rate, logarithmic"><input type="number" id="ph-fN" min="0.01" step="any"></div></div>
+<h3 style="margin-top:10px">Loop and correction</h3>
+   <div class="pf2"><label for="b-nd">Loop delay (frames)<input type="text" inputmode="decimal" id="b-nd"></label><label for="b-g">Loop gain g<input type="text" inputmode="decimal" id="b-g"></label></div>
+   <div class="pf2"><label for="b-k">Fitting coefficient κ<input type="text" inputmode="decimal" id="b-k"></label><label for="b-d">Actuator pitch d (m)<input type="text" id="b-d" disabled title="D divided by the number of subapertures"></label></div>
+   <label class="pf" for="s-J">Corrected modes J (Noll), ideal AO<input type="text" inputmode="numeric" id="s-J"></label>
+   <p class="sm">Delay counts the frames from the start of integration to the DM command. d = D / subapertures (Fried geometry). J only drives the “AO J” column: an ideal AO removing the first J Zernike modes, residual Δ<sub>J</sub>(D/r₀)<sup>5/3</sup> (Noll).</p>
+  </div>
+  <div class="pg pgdm"><h3>DM and subapertures</h3>
+   <p class="sm" id="ph-gc" hidden></p>
+    <div class="fig sq phgeo" style="margin-top:8px"><canvas id="ph-geo" role="img" aria-label="Subaperture grid over the telescope pupil"></canvas></div>
+    <div class="kf" id="ph-gkf" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+  </div>
+ </div>
+</div></div></div>
+</div></div>
+<div class="band" style="padding-top:0"><div class="wrap">
+ <div class="kf" id="s-kf" style="margin:0 0 18px;grid-template-columns:repeat(6,minmax(0,1fr))"></div>
+ <div class="pan"><div class="card" style="padding-bottom:0"><h2>r₀, seeing and atmospheric transmission</h2><p class="hint"><span class="tex">r_0\propto\lambda^{6/5}</span> (yellow, left axis), <span class="tex">\mathrm{FWHM}\propto\lambda^{-1/5}</span> (dashed, right axis), and the transmission of the site, 0 to 100 % over the height of the plot (purple).</p><p class="hint" id="ph-ac" style="margin-top:2px"></p></div><div class="fig chart"><svg id="s-ch2" class="sv" role="img" aria-label="r0, seeing and atmospheric transmission versus wavelength"></svg></div><div class="phlg" style="padding:0 18px 14px"><span><i style="border-color:var(--acc);border-top-width:3px"></i>r₀</span><span><i style="border-color:#e8e8e2;border-top-style:dashed"></i>seeing</span><span><i style="border-color:#b06cff;border-top-width:3px"></i>transmission at the zenith angle</span><span><i style="border-color:rgba(176,108,255,.55);border-top-style:dotted"></i>at the zenith (X = 1)</span><span><i style="border-color:rgba(255,210,31,.35);border-top-width:8px"></i>wavefront sensor band</span></div></div>
+</div></div>
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card"><h2>By photometric band</h2><p class="hint" style="max-width:none">One row per band: turbulence at the zenith angle, Strehl ratios (Maréchal for σ above, ideal AO correcting J modes, and the full error budget below), the source magnitude and photon flux, and what the wavefront sensor would get if it worked in that band with the photon-budget optics, detector and frame rate. Band centres and widths from Bessell; magnitudes at the band centre. Highlighted: the band closest to the target λ; in yellow, the magnitude reference band.</p>
+ <div class="scroll" style="margin-top:8px"><table id="s-tab"><thead><tr class="grp"><th></th><th></th><th colspan="6" class="sep">Turbulence</th><th colspan="3" class="sep">Strehl ratio</th><th colspan="3" class="sep">Source</th><th colspan="3" class="sep">WFS in this band</th></tr><tr><th>Band</th><th>λ (µm)</th><th class="sep">r₀ (cm)</th><th>Seeing (″)</th><th>τ₀ (ms)</th><th>θ₀ (″)</th><th>D/r₀</th><th>λ/D (mas)</th><th class="sep">σ above</th><th>AO J</th><th>Budget</th><th class="sep">m Vega</th><th>m AB</th><th>ph s⁻¹ m⁻²</th><th class="sep">ph / subap / frame</th><th>SNR</th><th>Noise (nm)</th></tr></thead><tbody></tbody></table></div></div></div></div>
+
+
+<style>
+.prm{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr)!important}
+.pgdm .phgeo{margin-top:0!important;max-height:none!important;width:100%}
+.pgdm #ph-gkf{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin-top:4px}.pgdm #ph-gkf b{font-size:clamp(15px,1.25vw,18px);margin:2px 0}.pgdm #ph-gkf div{padding:7px 9px}.pgdm #ph-gkf span{font-size:11px;line-height:1.3}
+.phtop{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.phr .phtop .kf{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin:0}.phr .phtop .kf div{padding:8px 10px}.phr .phtop .kf span{font-size:11.5px;line-height:1.3}.phr .phtop .kf b{font-size:clamp(16px,1.3vw,20px)!important;margin:2px 0}
+@media(max-width:1200px){.prm{grid-template-columns:repeat(2,minmax(0,1fr))!important}.phtop{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.prm{grid-template-columns:minmax(0,1fr)!important}}
+.pha{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+.phc{padding:16px;display:grid;gap:12px}
+.phc h3{margin:8px 0 0;color:var(--acc);font-size:13px!important;text-transform:uppercase;letter-spacing:.07em}
+.phc h3:first-child{margin-top:0}
+.phc .in input[type=number]{width:6.6em}
+.phc select,.phc input[type=text]{font:inherit;font-size:15px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.phc .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.phc .two label,.phc .lab{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.phc .two input[type=number]{width:100%;font:inherit;font-size:15px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.phc .sm{font-size:12px;color:var(--mut);margin:0}
+.phc .upl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.phc .upl button{min-height:34px;padding:4px 10px;font-size:13px}
+.oprow{display:grid;grid-template-columns:minmax(0,1fr) 3.6em 4.6em 30px;gap:6px;align-items:center}
+.oprow select,.oprow input{font:inherit;font-size:14px;padding:6px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.oprow input:disabled{opacity:.35}
+.oprow button{min-height:32px;padding:0;font-size:16px;line-height:1}
+.ophd{display:grid;grid-template-columns:minmax(0,1fr) 3.6em 4.6em 30px;gap:6px;font-size:12px;color:var(--mut)}
+.phr{display:grid;gap:18px}
+.phr .kf{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin:0}
+.phr .kf b{font-size:clamp(20px,2vw,28px)}
+.phfig{height:clamp(240px,24vw,330px);min-height:0}
+.phlg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);padding-top:6px}.phlg i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.phb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.phgeo{aspect-ratio:1;min-height:0;background:#000;border-radius:6px;overflow:hidden}.phgeo canvas{position:absolute;inset:0;width:100%;height:100%}
+#ph-gkf{margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))!important}.phgeo{margin-left:auto!important;margin-right:auto!important;max-height:440px!important}#ph-gkf b{font-size:clamp(18px,1.7vw,24px)}
+.casc{display:grid;gap:8px;margin-top:10px}
+.casc .cr{display:grid;grid-template-columns:11em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px}
+.casc .cb{height:16px;background:#1a1a1a;border-radius:3px;position:relative;overflow:hidden}.casc .cb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.casc .cv{text-align:right;font-family:var(--fm)}.casc small{display:block;color:var(--mut);font-size:12px}
+.mtab td,.mtab th{padding:6px 7px;font-size:13.5px}
+.mtab tr.ref td{color:var(--acc)}
+@media(max-width:1100px){.pha,.phb{grid-template-columns:minmax(0,1fr)}.phr .kf{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+<div class="band" style="padding-top:0" id="ph-sec"><div class="wrap"><div class="pan card" style="background:transparent;padding:0"><h2 style="font-size:24px;margin:8px 0 4px">Wavefront sensor photon budget</h2><p class="hint" style="margin-bottom:14px;max-width:none">Photons per subaperture and per frame: source magnitude, atmosphere above the Atacama sites at the zenith angle above, optical train, detector QE and frame rate. The WFS noise, servo-lag and fitting terms of the error budget below are computed from it. Starting values are examples.</p></div><div class="pha">
+ <form class="pan phc" id="ph-ctl" autocomplete="off" onsubmit="return false">
+  <h3>Source</h3>
+  <div class="two"><label>Magnitude<input type="number" id="ph-m" step="0.1"></label><label>In band<select id="ph-b0"></select></label></div>
+  <div class="two"><label>System<select id="ph-sys"><option value="vega">Vega</option><option value="ab">AB</option></select></label><label>Spectrum<select id="ph-sp"><option value="vega">A0 V (Vega)</option><option value="flat">Flat in F<sub>ν</sub> (AB colour 0)</option><option value="bb">Blackbody</option></select></label></div>
+  <div class="row" id="ph-Trow"><label for="ph-TN">Blackbody temperature (K)</label><div class="in"><input type="range" id="ph-TR" min="2500" max="30000" step="100"><input type="number" id="ph-TN" min="1000" max="100000" step="100"></div></div>
+  <h3>Optical train</h3>
+  <div class="ophd"><span>Element</span><span>Count</span><span>T, R (%)</span><span></span></div>
+  <div id="ph-opt" style="display:grid;gap:6px"></div>
+  <div class="upl"><button type="button" id="ph-oadd">Add an element</button><button type="button" id="ph-optL">Load a measured curve…</button><button type="button" id="ph-optC" hidden>Remove the curve</button></div>
+  <p class="sm" id="ph-optS"></p>
+  <h3>Detector</h3>
+  <label class="lab">Quantum efficiency<select id="ph-qe"><option value="ccd">Back-illuminated CCD</option><option value="emccd">Back-illuminated EMCCD</option><option value="cmos">sCMOS</option><option value="hgcdte">HgCdTe e-APD, cut-off 2.5 µm</option><option value="ingaas">InGaAs</option><option value="const">Constant</option></select></label>
+  <div class="row" id="ph-qcrow"><label for="ph-qcN">Constant QE (%)</label><div class="in"><input type="range" id="ph-qcR" min="1" max="100" step="1"><input type="number" id="ph-qcN" min="0.1" max="100" step="0.1"></div></div>
+  <div class="upl"><button type="button" id="ph-qeL">Load a QE curve…</button><button type="button" id="ph-qeC" hidden>Use the preset</button></div>
+  <p class="sm" id="ph-qeS"></p>
+  <div class="two"><label>Read noise (e⁻ RMS)<input type="number" id="ph-ron" min="0" step="0.1"></label><label>Excess noise<select id="ph-F"><option value="1">None (F = 1)</option><option value="1.4142">EM gain (F = √2)</option></select></label></div>
+  <h3>Wavefront sensor band</h3>
+  <label class="lab">Spectral band<select id="ph-band"></select></label>
+  <div class="two"><label>λ min (µm)<input type="number" id="ph-l1" min="0.3" max="2.55" step="0.01"></label><label>λ max (µm)<input type="number" id="ph-l2" min="0.3" max="2.55" step="0.01"></label></div>
+  <label class="lab">Photons wanted per subaperture and frame (for the limiting magnitude)<input type="number" id="ph-tg" min="0.1" step="any" style="font:inherit;font-size:15px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"></label>
+  <button type="button" id="ph-rst" style="justify-self:start;min-height:36px;padding:4px 12px;font-size:14px">Reset to the example</button>
+  <input type="file" id="ph-file" accept=".csv,.txt,.dat,.tsv,text/*" hidden>
+ </form>
+
+ <div class="phr">
+  <div class="phtop"><div class="kf" id="ph-kf"></div>
+   <div class="pan card"><h2>Budget</h2><p class="hint">Per subaperture and per frame, in the wavefront sensor band.</p><div class="casc" id="ph-cas"></div><p class="hint" id="ph-snr" style="margin-top:12px"></p></div>
+  </div>
+  <div class="pan card"><h2>Transmissions</h2><p class="hint" id="ph-tc"></p>
+   <div class="fig phfig" style="margin-top:8px"><svg id="ph-tr" class="sv" role="img" aria-label="Atmosphere, optics, detector and total transmission versus wavelength"></svg></div>
+   <div class="phlg"><span><i style="border-color:#b06cff"></i>atmosphere</span><span><i style="border-color:#e8e8e2"></i>optical train</span><span><i style="border-color:#7fe0ff"></i>detector QE</span><span><i style="border-color:var(--acc);border-top-width:3px"></i>product</span><span><i style="border-color:rgba(255,210,31,.35);border-top-width:8px"></i>wavefront sensor band</span></div></div>
+  <div class="pan card"><h2>Photon spectrum per subaperture and frame</h2><p class="hint" id="ph-sc"></p>
+   <div class="fig phfig" style="margin-top:8px"><svg id="ph-sp2" class="sv" role="img" aria-label="Photons per subaperture, frame and nanometre, at the top of the atmosphere and detected"></svg></div>
+   <div class="phlg"><span><i style="border-color:#e8e8e2;border-top-style:dashed"></i>top of the atmosphere</span><span><i style="border-color:var(--acc);border-top-width:3px"></i>detected in the band (area = photons per subaperture and frame)</span><span><i style="border-color:var(--acc);border-top-style:dotted"></i>detected outside the band</span></div></div>
+ </div>
+</div></div></div>
+
 <div class="band" style="padding-top:0"><div class="wrap"><div class="pan card">
+ <h2>Wavefront error budget</h2>
+ <p class="hint" style="max-width:86ch">Each term in nm RMS, as in a TIPTOP-style AO budget. Independent terms add in quadrature (RSS); Maréchal turns the total into a Strehl ratio, multiplied by the tip-tilt jitter term. Fitting, aliasing, servo lag, WFS noise, anisoplanatism and differential refraction are estimated from the turbulence inputs at the top, the zenith angle and the photon budget above; the other terms are examples to replace with your own values.</p>
+ <div class="bud">
+  <div><div class="scroll"><table class="bt"><thead><tr><th>Term</th><th class="r">nm RMS</th><th class="r">Estimate</th><th class="r">Share</th><th></th></tr></thead><tbody id="b-rows"></tbody></table></div>
+   <div class="btns" style="margin-top:10px"><button type="button" id="b-add">Add a term</button><button type="button" id="b-est">Use the estimates</button><button type="button" id="b-rst">Reset example</button></div>
+   <p class="hint" id="b-pinfo" style="margin-top:8px"></p>
+   <label class="chk" style="margin-top:6px"><input type="checkbox" id="b-link"> Estimated terms follow the inputs (WFS, photon budget, turbulence, zenith)</label></div>
+  <div><div class="res"><span class="hint">Total wavefront error (RSS)</span><div class="big num" id="b-sig"></div><span class="hint num" id="b-sig2"></span></div>
+   <div class="kf" id="b-kf" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+   <h3 style="margin-top:16px">Variance shares</h3><div id="b-sh"></div>
+   <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Band</th><th class="r">λ (µm)</th><th class="r">Maréchal</th><th class="r">with jitter</th></tr></thead><tbody id="b-tab"></tbody></table></div></div>
+ </div>
+</div></div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+ <div class="pan card fm"><h2>Formulas and methods</h2>
+  <p>Maréchal approximation, valid above <span class="tex">S\approx10\,\%</span>, and its wavelength scaling at constant σ:</p>
+  <span class="tex texd">S = \exp\!\left[-\left(\frac{2\pi\sigma}{\lambda}\right)^{2}\right],\qquad S(\lambda_2)=S(\lambda_1)^{(\lambda_1/\lambda_2)^2}</span>
+  <p>Fried parameter, seeing (infinite outer scale; a finite outer scale lowers the FWHM), coherence time and isoplanatic angle:</p>
+  <span class="tex texd">r_0(\lambda,z)=r_0(500\,\text{nm})\left(\frac{\lambda}{0.5\,\mu\text{m}}\right)^{6/5}(\cos z)^{3/5},\qquad \mathrm{FWHM}\approx0.98\,\frac{\lambda}{r_0}</span>
+  <span class="tex texd">\tau_0=0.314\,\frac{r_0}{\bar v},\qquad \theta_0=0.314\,\cos z\,\frac{r_0}{\bar h}</span>
+  <p>Noll (1976) residual after correcting the first J modes, with <span class="tex">\Delta_1=1.0299</span>, <span class="tex">\Delta_3=0.134</span>, <span class="tex">\Delta_{11}=0.0377</span>; the AO Strehl <span class="tex">e^{-\sigma^2}</span> is only indicative once <span class="tex">\sigma^2</span> exceeds 1 to 2 rad²:</p>
+  <span class="tex texd">\sigma^2=\Delta_J\left(\frac{D}{r_0}\right)^{5/3}\ \text{rad}^2,\qquad \Delta_J\approx0.2944\,J^{-\sqrt3/2}\quad (J>21)</span>
+  <p>Error budget: independent terms add in quadrature, and a Gaussian tip-tilt jitter of σ<sub>j</sub> per axis widens the core, which divides the peak by the factor on the right (TIPTOP-style):</p>
+  <span class="tex texd">\sigma_{\text{tot}}=\sqrt{\textstyle\sum_i\sigma_i^2},\qquad S\approx e^{-(2\pi\sigma_{\text{tot}}/\lambda)^2}\times\frac{1}{1+\frac{\pi^2}{2}\left(\frac{\sigma_j}{\lambda/D}\right)^2}</span>
+  <p>Estimates, at 500 nm then converted to nm of wavefront: fitting <span class="tex">\kappa\,(d/r_0)^{5/3}</span> (κ ≈ 0.28 for a continuous face-sheet mirror), servo lag <span class="tex">(\tau/\tau_0)^{5/3}</span>, anisoplanatism <span class="tex">(\theta/\theta_0)^{5/3}</span>, and aliasing taken as a third of the fitting variance (a common rule of thumb for Shack–Hartmann sensing).</p>
+<h3 style="margin-top:18px">Photon budget</h3>
+ <p>The source is set by one magnitude in one band. Its spectral flux density <span class="tex">F_\nu(\lambda)</span> follows the chosen shape: Vega-like (the Vega zero points, interpolated in log–log between the band centres), flat in <span class="tex">F_\nu</span>, or a blackbody <span class="tex">B_\nu(T)</span>. Magnitudes in the other bands are read at the band centres. The photon spectral density above the atmosphere is</p>
+ <span class="tex texd">n_\lambda\,[\text{ph s}^{-1}\,\text{m}^{-2}\,\mu\text{m}^{-1}] = \frac{F_\nu}{h\,\lambda} = 1.509\times10^{7}\;\frac{F_\nu\,[\text{Jy}]}{\lambda\,[\mu\text{m}]},\qquad F_\nu = F_0\,10^{-0.4\,m}</span>
+ <p>with <span class="tex">F_0</span> the zero point of the band (Vega system) or 3631 Jy (AB system). Photons per subaperture and per frame:</p>
+ <span class="tex texd">N = \left(\frac{D}{n_{\text{sub}}}\right)^2 \frac{1}{f}\int_{\lambda_1}^{\lambda_2} n_\lambda\,T_{\text{atm}}(\lambda,X)\,T_{\text{opt}}(\lambda)\,\mathrm{QE}(\lambda)\,d\lambda,\qquad \mathrm{SNR}=\frac{N}{\sqrt{F^2 N + n_{\text{pix}}\,\sigma_{\text{RON}}^2}}</span>
+ <p>The subaperture is taken as fully illuminated. Limiting magnitude for <span class="tex">N_0</span> photons: <span class="tex">m_{\lim} = m + 2.5\log_{10}(N/N_0)</span>.</p>
+ <p>The atmosphere is a low-resolution model, close to what a broadband sensor sees, not a line-by-line spectrum: Rayleigh scattering <span class="tex">\tau_R = 0.0088\,\lambda^{-4.05}\,P/P_0</span> with <span class="tex">P/P_0 = e^{-h/8\,\text{km}}</span>, aerosols <span class="tex">\tau_a(\lambda)=\tau_{a,550}(\lambda/0.55)^{-1.3}</span>, ozone (Hartley–Huggins below 0.34 µm, Chappuis around 0.6 µm), and band-averaged absorption by O₂ (A and B bands, 1.27 µm), H₂O (0.72 to 2.7 µm) and CO₂ (1.6, 2.0 µm). The water bands scale as <span class="tex">\sqrt{\text{PWV}\cdot X}</span>, as for saturated bands. <span class="tex">T_{\text{atm}} = e^{-X(\tau_R+\tau_a+\tau_{O_3})}\,e^{-\tau_{\text{mol}}}</span>. With the defaults, the V-band extinction is about 0.11 mag per airmass. For real data load a transmission curve, for example from ESO SkyCalc.</p>
+ <p>Mirror reflectances (aluminium, protected silver, gold) and detector QE curves are typical shapes, not a particular product: check them against your coating and detector data, or load your own curves. Sky background, dark current and the wavefront sensor's own optics (pyramid, lenslets) beyond the listed elements are not included.</p>
+</div>
+</div></div>
+</section>
+<section id="v-turb" class="view" hidden>
+<header class="band hd2" style="padding-bottom:12px"><div class="wrap"><h1>Turbulence simulator</h1><p>A plane wave crosses drifting turbulent cells and reaches the pupil corrugated, as in the side view. On the right, a von Kármán phase screen moves across the pupil with the wind (frozen flow), giving the instantaneous speckle PSF, the long-exposure PSF that builds up, and their Strehl ratios.</p></div></header>
+<div class="band" style="padding-top:8px"><div class="wrap"><div class="pan card">
  <h2>Turbulence, live</h2>
- <p class="hint" style="max-width:86ch">A plane wave crosses drifting turbulent cells and reaches the pupil corrugated, as in the side view. On the right, a von Kármán phase screen moves across the pupil with the wind (frozen flow), giving the instantaneous speckle PSF, the long-exposure PSF that builds up, and their Strehl ratios.</p>
  <div class="tbar">
   <label for="t-l">λ <span class="num" id="t-lv"></span><input type="range" id="t-l" min="0" max="1" step="0.001"></label>
   <label for="t-r0">r₀ at 500 nm <span class="num" id="t-r0v"></span><input type="range" id="t-r0" min="3" max="40" step="0.5"></label>
@@ -526,45 +702,10 @@ td.r,th.r{text-align:right}
  </div>
  <p class="hint" id="t-warn" style="margin-top:8px"></p>
 </div></div></div>
-
-<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card">
- <h2>Wavefront error budget</h2>
- <p class="hint" style="max-width:86ch">Enter each term in nm RMS, as in a TIPTOP-style AO budget. Independent terms add in quadrature (RSS); Maréchal then turns the total into a Strehl ratio, multiplied by the tip-tilt jitter term. The values shown are examples. Estimates use the turbulence inputs at the top of this page.</p>
- <div class="bud">
-  <div><div class="scroll"><table class="bt"><thead><tr><th>Term</th><th class="r">nm RMS</th><th class="r">Estimate</th><th class="r">Share</th><th></th></tr></thead><tbody id="b-rows"></tbody></table></div>
-   <div class="btns" style="margin-top:10px"><button type="button" id="b-add">Add a term</button><button type="button" id="b-est">Use the estimates</button><button type="button" id="b-rst">Reset example</button></div>
-   <h3 style="margin-top:16px">Parameters for the estimates</h3>
-   <div class="bp">
-    <label for="b-d">Actuator pitch d (m)<input type="text" inputmode="decimal" id="b-d"></label>
-    <label for="b-k">Fitting coefficient κ<input type="text" inputmode="decimal" id="b-k"></label>
-    <label for="b-tau">Loop delay τ (ms)<input type="text" inputmode="decimal" id="b-tau"></label>
-    <label for="b-th">Off-axis angle θ (″)<input type="text" inputmode="decimal" id="b-th"></label>
-    <label for="b-j">Tip-tilt jitter (mas RMS per axis)<input type="text" inputmode="decimal" id="b-j"></label>
-    <label for="b-l">Target λ (µm)<input type="text" inputmode="decimal" id="b-l"></label>
-   </div></div>
-  <div><div class="res"><span class="hint">Total wavefront error (RSS)</span><div class="big num" id="b-sig"></div><span class="hint num" id="b-sig2"></span></div>
-   <div class="kf" id="b-kf" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
-   <h3 style="margin-top:16px">Variance shares</h3><div id="b-sh"></div>
-   <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Band</th><th class="r">λ (µm)</th><th class="r">Maréchal</th><th class="r">with jitter</th></tr></thead><tbody id="b-tab"></tbody></table></div></div>
- </div>
-</div></div></div>
-
-<div class="band" style="padding-top:0"><div class="wrap">
- <div class="pan card fm"><h2>Formulas</h2>
-  <p>Maréchal approximation, valid above <span class="tex">S\approx10\,\%</span>, and its wavelength scaling at constant σ:</p>
-  <span class="tex texd">S = \exp\!\left[-\left(\frac{2\pi\sigma}{\lambda}\right)^{2}\right],\qquad S(\lambda_2)=S(\lambda_1)^{(\lambda_1/\lambda_2)^2}</span>
-  <p>Fried parameter, seeing (infinite outer scale; a finite outer scale lowers the FWHM), coherence time and isoplanatic angle:</p>
-  <span class="tex texd">r_0(\lambda,z)=r_0(500\,\text{nm})\left(\frac{\lambda}{0.5\,\mu\text{m}}\right)^{6/5}(\cos z)^{3/5},\qquad \mathrm{FWHM}\approx0.98\,\frac{\lambda}{r_0}</span>
-  <span class="tex texd">\tau_0=0.314\,\frac{r_0}{\bar v},\qquad \theta_0=0.314\,\cos z\,\frac{r_0}{\bar h}</span>
-  <p>Noll (1976) residual after correcting the first J modes, with <span class="tex">\Delta_1=1.0299</span>, <span class="tex">\Delta_3=0.134</span>, <span class="tex">\Delta_{11}=0.0377</span>; the AO Strehl <span class="tex">e^{-\sigma^2}</span> is only indicative once <span class="tex">\sigma^2</span> exceeds 1 to 2 rad²:</p>
-  <span class="tex texd">\sigma^2=\Delta_J\left(\frac{D}{r_0}\right)^{5/3}\ \text{rad}^2,\qquad \Delta_J\approx0.2944\,J^{-\sqrt3/2}\quad (J>21)</span>
-  <p>Error budget: independent terms add in quadrature, and a Gaussian tip-tilt jitter of σ<sub>j</sub> per axis widens the core, which divides the peak by the factor on the right (TIPTOP-style):</p>
-  <span class="tex texd">\sigma_{\text{tot}}=\sqrt{\textstyle\sum_i\sigma_i^2},\qquad S\approx e^{-(2\pi\sigma_{\text{tot}}/\lambda)^2}\times\frac{1}{1+\frac{\pi^2}{2}\left(\frac{\sigma_j}{\lambda/D}\right)^2}</span>
-  <p>Estimates, at 500 nm then converted to nm of wavefront: fitting <span class="tex">\kappa\,(d/r_0)^{5/3}</span> (κ ≈ 0.28 for a continuous face-sheet mirror), servo lag <span class="tex">(\tau/\tau_0)^{5/3}</span>, anisoplanatism <span class="tex">(\theta/\theta_0)^{5/3}</span>, and aliasing taken as a third of the fitting variance (a common rule of thumb for Shack–Hartmann sensing).</p>
+<div class="band" style="padding-top:0"><div class="wrap"><div class="pan card fm"><h2>Formulas</h2>
   <p>Live turbulence: von Kármán phase spectrum, frozen flow at speed v, pupil sampled with 64 pixels and PSF computed by FFT. The screen is 8 pupils long and periodic, so the sequence repeats every 8D/v.</p>
   <span class="tex texd">\Phi_\varphi(f)=0.023\,r_0^{-5/3}\left(f^2+L_0^{-2}\right)^{-11/6},\qquad S_{\text{LE}}\approx\left(\frac{r_0}{D}\right)^2\ \text{when}\ D\gg r_0</span>
-</div>
-</div></div>
+</div></div></div>
 </section>
 <section id="v-zernike" class="view" hidden>
 <style>
@@ -633,7 +774,7 @@ td.r,th.r{text-align:right}
   <div><h3>Variance per mode</h3><div class="fig spec"><svg id="kl-sp" class="sv" role="img" aria-label="Turbulent variance of each KL mode and residual after correcting the first n modes"></svg></div><p class="hint" id="kl-spc" style="margin-top:6px"></p></div>
  </div>
 </div></div></div>
-<div class="wrap" id="mb-zer" style="padding:0 max(2.4vw,14px)"><h2 style="margin:6px 0 0" id="mb-title">Zernike polynomials, first 200 modes</h2><p class="hint" id="mb-sub">Tick modes and give their amplitudes: the composite wavefront is drawn in 2D and 3D with its PV, RMS, PSF and Strehl ratio. Clicking a mode makes it the current mode, with its formula, unit conversions, an amplitude slider and its Strehl curve.</p></div>
+<div class="wrap" id="mb-zer" style="padding:0 max(1vw,10px)"><h2 style="margin:6px 0 0" id="mb-title">Zernike polynomials, first 200 modes</h2><p class="hint" id="mb-sub">Tick modes and give their amplitudes: the composite wavefront is drawn in 2D and 3D with its PV, RMS, PSF and Strehl ratio. Clicking a mode makes it the current mode, with its formula, unit conversions, an amplitude slider and its Strehl curve.</p></div>
 <div class="band" style="padding-top:8px;padding-bottom:16px"><div class="wrap"><div class="pan zbar">
  <label for="z-lam">λ (µm)<input type="text" inputmode="decimal" id="z-lam"></label>
  <label for="z-unit">Amplitude unit<select id="z-unit"><option value="nm">nm RMS</option><option value="nmpv">nm PV</option><option value="rad">rad RMS</option><option value="wv">λ RMS</option></select></label>
@@ -1131,7 +1272,7 @@ td.r,th.r{text-align:right}
 
 <span id="cProbe" style="display:none"></span>
 <script>
-{const V=['home','plate','defocus','angles','strehl','zernike','fourier','talbot','fibre'];const go=()=>{let h=location.hash.slice(1);if(h==='lame')h='plate';if(h==='bases'||h==='modes')h='zernike';const v=V.includes(h)?h:'home';document.querySelector('.brand').setAttribute('aria-current',v==='home'?'page':'false');document.title=v==='home'?'Optics Toolbox':(document.querySelector('.tabs a[href="#'+v+'"]')||{}).textContent+' · Optics Toolbox';for(const x of V)document.getElementById('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false')};addEventListener('hashchange',()=>{go();try{scrollTo(0,0)}catch(e){}});go();
+{const V=['home','plate','defocus','angles','strehl','turb','zernike','fourier','talbot','fibre'];const go=()=>{let h=location.hash.slice(1);if(h==='lame')h='plate';if(h==='bases'||h==='modes')h='zernike';if(h==='turbulence')h='turb';let jump=null;if(h==='photons'||h==='budget'){jump=h==='photons'?'ph-sec':'b-rows';h='strehl'}if(jump)setTimeout(()=>{const e=document.getElementById(jump);if(e)e.scrollIntoView()},60);const v=V.includes(h)?h:'home';document.querySelector('.brand').setAttribute('aria-current',v==='home'?'page':'false');document.title=v==='home'?'Optics Toolbox':(document.querySelector('.tabs a[href="#'+v+'"]')||{}).textContent+' · Optics Toolbox';for(const x of V)document.getElementById('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false')};addEventListener('hashchange',()=>{go();try{scrollTo(0,0)}catch(e){}});go();
 try{if(window.top===window.self&&!window.OFFLINE)document.getElementById('dl').hidden=false}catch(e){}}
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -1151,4 +1292,5 @@ try{if(window.top===window.self&&!window.OFFLINE)document.getElementById('dl').h
 <script src="fourier.js"></script>
 <script src="talbot.js"></script>
 <script src="fibre.js"></script>
+<script src="photons.js"></script>
 </body></html>
