@@ -150,7 +150,7 @@ function calc(){const E=estimates();BD.rows.forEach((r,i)=>{if(BD.link&&r.e&&isF
  const srt=BD.rows.map(r=>({n:r.n,v:num(r.v)>0?num(r.v)**2:0})).sort((p,q)=>q.v-p.v);
  $('b-sh').innerHTML=srt.map(r=>`<div class="shr"><span>${esc(r.n)}</span><span class="tr"><i style="width:${v2?100*r.v/v2:0}%"></i></span><span class="num" style="text-align:right">${v2?(100*r.v/v2).toFixed(0):0} %</span></div>`).join('');
  const B=[['V',0.55],['R',0.64],['I',0.8],['J',1.25],['H',1.65],['K',2.2],['L',3.5],['M',4.8]];
- $('b-tab').innerHTML=B.map(([b,x])=>{const s=Math.exp(-((TAU*sig/(x*1000))**2)),ldx=x*1e-6/a.D/AS*1e3,j=1/(1+Math.PI**2/2*(BD.j/ldx)**2);return `<tr><td>${b}</td><td class="r num">${x}</td><td class="r num">${pc(s)}</td><td class="r num">${pc(s*j)}</td></tr>`}).join('');
+ if($('b-tab'))$('b-tab').innerHTML=B.map(([b,x])=>{const s=Math.exp(-((TAU*sig/(x*1000))**2)),ldx=x*1e-6/a.D/AS*1e3,j=1/(1+Math.PI**2/2*(BD.j/ldx)**2);return `<tr><td>${b}</td><td class="r num">${x}</td><td class="r num">${pc(s)}</td><td class="r num">${pc(s*j)}</td></tr>`}).join('');
  window.BUD.strehl=x=>{const s=Math.exp(-((TAU*sig/(x*1000))**2)),ldx=x*1e-6/a.D/AS*1e3;return s/(1+Math.PI**2/2*(BD.j/ldx)**2)};window.BUD.sig=sig;saveB();document.dispatchEvent(new Event('bud-update'))}
 $('b-rows').addEventListener('input',e=>{const i=+e.target.dataset.i;if(!(i>=0))return;if(e.target.classList.contains('n'))BD.rows[i].n=e.target.value;else BD.rows[i].v=e.target.value;calc()});
 $('b-rows').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;BD.rows.splice(+b.dataset.i,1);rowsHTML()});
