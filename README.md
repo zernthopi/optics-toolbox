@@ -1,16 +1,17 @@
 # Optics Toolbox
 
-A static web app (HTML + JavaScript, no build step) for optical engineering and astronomical instrumentation.
+<p align="center"><img src="logo.svg" alt="Optics Toolbox logo" width="300"></p>
 
-- **Plane-parallel plate**: exact aberrations of a plate in a converging beam (all-order wavefront, Zernike decomposition, spot diagram, chromatic effects, comparison with third-order Seidel theory).
-- **Angles and sampling**: rad, °, ′, ″, mas, µas, h m s, λ/D, focal-plane and pixel units from D and F/#, solid angle; Airy PSF on the pixel grid, detected image, radial profile, encircled energy and optical/pixel/system MTF.
-- **Strehl and r₀**: Maréchal approximation and wavelength scaling, r₀, seeing, τ₀, θ₀, Noll residual after J corrected modes; live turbulence (side view of a wavefront through turbulent cells, moving von Kármán phase screen, short- and long-exposure PSF and Strehl); TIPTOP-style wavefront error budget (RSS, Maréchal, jitter).
-- **Zernike**: first 200 Noll modes with thumbnails and LaTeX formulas, PV/RMS ratios, 2D map, 3D surface, interferogram with tilt fringes, surface PSD, FFT PSF and Strehl ratio.
-- **2D Fourier**: draw on a pixel grid (or start from a hexagon, segmented mirror, pupil, slits, grating) and see its 2D Fourier transform live; draw a digit and a kernel and watch the convolution run pixel by pixel; cross-correlate two drawn signals with cuts along x and y; slide a pupil over itself to build its autocorrelation, the OTF.
+A static web app (HTML + JavaScript, no build step) for optical engineering and astronomical instrumentation. The home page (`#home`, the default) presents the modules; the logo in the top bar always leads back to it.
 
-- **Fibre**: injection sizing (aperture on the sky, cones, NA, coupling, étendue, output beam and collimated pupil), far-field response to a drawn input image and pupil after azimuthal scrambling, FRD and NA losses (telecentricity tilt), and FRD equivalences between FWHM, %EE and output F/#.
-
-Each tool has a direct link: `#plate`, `#angles`, `#strehl`, `#zernike`, `#fourier`, `#fibre`.
+- **Plane-parallel plate** (`#plate`): exact aberrations of a plate in a converging beam (all-order wavefront, Zernike decomposition, spot diagram, FFT PSF, chromatic effects, comparison with third-order Seidel theory).
+- **Defocus** (`#defocus`): wavefront error, Strehl ratio and depth of focus of a beam at F/# focused Δz from the detector; diffracted beam around focus with a scan plane, PSF cuts and the blur of a test image.
+- **Angles and sampling** (`#angles`): rad, °, ′, ″, mas, µas, h m s, λ/D, focal-plane and pixel units from D and F/#, solid angle; Airy PSF on the pixel grid, radial profile, encircled energy and optical/pixel/system MTF.
+- **Strehl and r₀** (`#strehl`): Maréchal approximation and wavelength scaling, r₀, seeing, τ₀, θ₀, Noll residual after J corrected modes; live turbulence with short- and long-exposure PSFs, azimuthal profile, FWHM and centroid; wavefront error budget.
+- **Modal bases** (`#zernike`): Zernike polynomials (first 200 Noll modes), Fourier modes and Karhunen–Loève modes of a deformable mirror; linear combinations, 2D map, 3D surface, interferogram, PSF; one wavefront fitted in the three bases with fitting errors.
+- **2D Fourier** (`#fourier`): draw on a pixel grid (brush, rectangle, ellipse, triangle, pen, subtract mode) and see its 2D Fourier transform live; convolution played pixel by pixel; cross-correlation; pupil autocorrelation (OTF).
+- **Talbot** (`#talbot`): Talbot carpet of a grating, and propagation of a phase defect (deformable-mirror print-through) out of the pupil plane.
+- **Fibre** (`#fibre`): injection sizing, far-field response to a drawn input image and pupil after azimuthal scrambling, FRD and NA losses, and FRD equivalences between FWHM, %EE and output F/#.
 
 ## Offline use
 
