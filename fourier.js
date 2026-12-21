@@ -65,8 +65,7 @@ for(const[id,k,cv]of ctl){$(id).value=String(F[k]);$(id).addEventListener('chang
 padFix();$('f-pre').value=F.pre==='custom'?'blank':F.pre;A=shape($('f-pre').value,F.N);
 $('f-pre').addEventListener('change',e=>{F.pre=e.target.value;A=shape(F.pre,F.N);saveF();ftUpd()});
 $('f-br').value=F.br;$('f-brv').textContent=F.br+' px';$('f-br').addEventListener('input',e=>{F.br=+e.target.value;$('f-brv').textContent=F.br+' px';saveF()});
-const segF=er=>{F.erase=er;$('f-draw').setAttribute('aria-pressed',String(!er));$('f-erase').setAttribute('aria-pressed',String(er))};segF(false);
-$('f-draw').addEventListener('click',()=>segF(false));$('f-erase').addEventListener('click',()=>segF(true));
+DK.toolbar($('f-tools'),F,()=>{saveF();shF&&shF.cur()});let shF=null;
 $('f-clr').addEventListener('click',()=>{A.fill(0);F.pre='custom';ftUpd()});
 $('f-inv').addEventListener('click',()=>{for(let k=0;k<A.length;k++)A[k]=1-A[k];F.pre='custom';ftUpd()});
 function paintF(cx,cy,erase){const N=F.N,r=F.br/2;for(let j=Math.floor(cy-r-1);j<=cy+r+1;j++)for(let i=Math.floor(cx-r-1);i<=cx+r+1;i++){if(i<0||j<0||i>=N||j>=N)continue;if(Math.hypot(i+0.5-cx,j+0.5-cy)<=Math.max(0.5,r))A[j*N+i]=erase?0:1}}
@@ -75,6 +74,7 @@ function bindDraw(c,N,paint,done){let last=null,er=false;const pos=e=>{const b=c
  c.addEventListener('pointerdown',e=>{er=e.button===2;c.setPointerCapture(e.pointerId);last=pos(e);paint(last[0],last[1],er);done()});
  c.addEventListener('pointermove',e=>{if(!last)return;const p=pos(e),d=Math.hypot(p[0]-last[0],p[1]-last[1]),n=Math.max(1,Math.ceil(d/0.5));for(let s=1;s<=n;s++)paint(last[0]+(p[0]-last[0])*s/n,last[1]+(p[1]-last[1])*s/n,er);last=p;done()});
  const up=()=>{if(last){last=null;done(true)}};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
+shF=DK.bindShapes($('f-in'),{n:()=>F.N,arr:()=>A,st:F,thick:()=>F.br,brush:()=>F.br,pos:(e,N=()=>F.N)=>{const b=e.target.getBoundingClientRect();return[(e.clientX-b.left)/b.width*N(),(e.clientY-b.top)/b.height*N()]},done:fin=>{F.pre='custom';if(fin||F.N*F.pad<=1024)ftUpd();else drawIn()}});
 bindDraw($('f-in'),()=>F.N,(x,y,er)=>paintF(x,y,er||F.erase),fin=>{F.pre='custom';if(fin||F.N*F.pad<=1024)ftUpd();else drawIn()});
 // ---------- Part 2: convolution ----------
 const CN=32;const CV={k:5,kp:'edge',val:1,flip:true,sp:2,loop:true,erase:false,dig:'3'};
@@ -120,8 +120,7 @@ $('c-dig').value=CV.dig;$('c-ks').value=String(CV.k);$('c-kp').value=CV.kp;$('c-
 const spL=()=>{const r=SPEEDS[CV.sp];$('c-spv').textContent=!isFinite(r)?'instant':r>=60?`${r} px/s (${r/60} px/frame)`:`${r} px/s`};spL();
 $('c-dig').addEventListener('change',e=>{CV.dig=e.target.value;digit(CV.dig);restart();saveC()});
 $('c-clr').addEventListener('click',()=>{I.fill(0);restart()});
-const segC=er=>{CV.erase=er;$('c-draw').setAttribute('aria-pressed',String(!er));$('c-erase').setAttribute('aria-pressed',String(er))};segC(false);
-$('c-draw').addEventListener('click',()=>segC(false));$('c-erase').addEventListener('click',()=>segC(true));
+DK.toolbar($('c-tools'),CV,()=>{saveC();for(const h of shC)h.cur()});const shC=[];
 $('c-ks').addEventListener('change',e=>{const nk=+e.target.value,old=K,ok=CV.k;CV.k=nk;if(CV.kp==='custom'){K=new Float32Array(nk*nk);const d=(nk-ok)/2;for(let j=0;j<ok;j++)for(let i=0;i<ok;i++){const jj=j+d,ii=i+d;if(jj>=0&&ii>=0&&jj<nk&&ii<nk)K[jj*nk+ii]=old[j*ok+i]}}else K=kernel(CV.kp,nk);restart();saveC()});
 $('c-kp').addEventListener('change',e=>{CV.kp=e.target.value;if(CV.kp!=='custom')K=kernel(CV.kp,CV.k);restart();saveC()});
 $('c-kv').addEventListener('input',e=>{CV.val=+e.target.value;$('c-kvv').textContent=CV.val;saveC()});
@@ -133,8 +132,10 @@ $('c-play').addEventListener('click',()=>{playing=!playing;if(playing&&pos>=CN*C
 $('c-step').addEventListener('click',()=>{playing=false;$('c-play').textContent='Play';pos=pos>=CN*CN?0:pos+1});
 $('c-rst').addEventListener('click',()=>{pos=0;hold=0});
 $('c-all').addEventListener('click',()=>{pos=CN*CN;hold=0;playing=false;$('c-play').textContent='Play'});
+shC.push(DK.bindShapes($('c-in'),{n:()=>CN,arr:()=>I,st:CV,thick:()=>2,brush:()=>3,pos:(e)=>{const b=e.target.getBoundingClientRect();return[(e.clientX-b.left)/b.width*CN,(e.clientY-b.top)/b.height*CN]},done:()=>restart()}));
+shC.push(DK.bindShapes($('c-k'),{n:()=>CV.k,arr:()=>K,st:CV,val:()=>CV.val,thick:()=>1,brush:()=>1,pos:(e)=>{const b=e.target.getBoundingClientRect();return[(e.clientX-b.left)/b.width*CV.k,(e.clientY-b.top)/b.height*CV.k]},done:()=>{CV.kp='custom';$('c-kp').value='custom';restart()}}));
 bindDraw($('c-in'),()=>CN,(x,y,er)=>{const e=er||CV.erase,r=1.1;for(let j=Math.floor(y-2);j<=y+2;j++)for(let i=Math.floor(x-2);i<=x+2;i++){if(i<0||j<0||i>=CN||j>=CN)continue;const d=Math.hypot(i+0.5-x,j+0.5-y),q=j*CN+i;if(e){if(d<=r+0.3)I[q]=0}else if(d<=r)I[q]=1;else if(d<=r+0.8)I[q]=Math.max(I[q],0.5)}},()=>restart());
-bindDraw($('c-k'),()=>CV.k,(x,y,er)=>{const i=Math.floor(x),j=Math.floor(y),k=CV.k;if(i<0||j<0||i>=k||j>=k)return;K[j*k+i]=er?0:CV.val},()=>{CV.kp='custom';$('c-kp').value='custom';restart()});
+bindDraw($('c-k'),()=>CV.k,(x,y,er)=>{const i=Math.floor(x),j=Math.floor(y),k=CV.k;if(i<0||j<0||i>=k||j>=k)return;K[j*k+i]=(er||CV.erase)?0:CV.val},()=>{CV.kp='custom';$('c-kp').value='custom';restart()});
 // ---------- Shared correlation engine ----------
 const QN=64,QM=128,QS=2*QN-1;
 function corr(fa,ga,rm,out){let mf=0,mg=0;if(rm){for(let k=0;k<QN*QN;k++){mf+=fa[k];mg+=ga[k]}mf/=QN*QN;mg/=QN*QN}
@@ -191,12 +192,12 @@ $('x-pf').value=XV.pf==='custom'?'blank':XV.pf;$('x-pg').value=XV.pg==='custom'?
 $('x-pf').addEventListener('change',e=>{XV.pf=e.target.value;Xf=sig(XV.pf);xcur=null;saveX();xUpd()});
 $('x-pg').addEventListener('change',e=>{XV.pg=e.target.value;Xg=sig(XV.pg);xcur=null;saveX();xUpd()});
 $('x-br').addEventListener('input',e=>{XV.br=+e.target.value;$('x-brv').textContent=XV.br+' px';saveX()});
-const segX=er=>{XV.erase=er;$('x-draw').setAttribute('aria-pressed',String(!er));$('x-erase').setAttribute('aria-pressed',String(er))};segX(false);
-$('x-draw').addEventListener('click',()=>segX(false));$('x-erase').addEventListener('click',()=>segX(true));
+DK.toolbar($('x-tools'),XV,()=>{saveX();for(const h of shX)h.cur()});const shX=[];
 $('x-swap').addEventListener('click',()=>{[Xf,Xg]=[Xg,Xf];[XV.pf,XV.pg]=[XV.pg,XV.pf];$('x-pf').value=XV.pf==='custom'?'blank':XV.pf;$('x-pg').value=XV.pg==='custom'?'blank':XV.pg;xcur=null;saveX();xUpd()});
 $('x-rm').addEventListener('change',e=>{XV.rm=e.target.checked;saveX();xUpd()});
 $('x-pk').addEventListener('click',()=>{xcur=null;xDraw()});
 const paintX=(arr,x,y,er)=>{const r=XV.br/2;for(let j=Math.floor(y-r-1);j<=y+r+1;j++)for(let i=Math.floor(x-r-1);i<=x+r+1;i++){if(i<0||j<0||i>=QN||j>=QN)continue;if(Math.hypot(i+0.5-x,j+0.5-y)<=Math.max(0.5,r))arr[j*QN+i]=er?0:1}};
+for(const[id,get,key]of[['x-f',()=>Xf,'pf'],['x-g',()=>Xg,'pg']])shX.push(DK.bindShapes($(id),{n:()=>QN,arr:get,st:XV,thick:()=>XV.br,brush:()=>XV.br,pos:(e)=>{const b=e.target.getBoundingClientRect();return[(e.clientX-b.left)/b.width*QN,(e.clientY-b.top)/b.height*QN]},done:()=>{XV[key]='custom';xUpd()}}));
 bindDraw($('x-f'),()=>QN,(x,y,er)=>paintX(Xf,x,y,er||XV.erase),()=>{XV.pf='custom';xUpd()});
 bindDraw($('x-g'),()=>QN,(x,y,er)=>paintX(Xg,x,y,er||XV.erase),()=>{XV.pg='custom';xUpd()});
 {const c=$('x-map');let dn=false;const set=e=>{const b=c.getBoundingClientRect();const sx=Math.max(-(QN-1),Math.min(QN-1,Math.floor((e.clientX-b.left)/b.width*QS)-(QN-1))),sy=Math.max(-(QN-1),Math.min(QN-1,(QN-1)-Math.floor((e.clientY-b.top)/b.height*QS)));xcur=[sx,sy];xDraw()};

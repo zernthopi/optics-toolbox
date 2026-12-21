@@ -73,6 +73,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .psfx-hh{grid-column:1;grid-row:2;cursor:row-resize}.psfx-hh::after{top:4px;height:2px;left:30%;width:40%}
 .psfx-hd{grid-column:2;grid-row:2;cursor:nwse-resize}.psfx-hd::after{left:2px;top:2px;width:6px;height:6px;border-radius:50%}
 [hidden]{display:none!important}
+.dkw{display:inline-flex;flex-direction:column;gap:4px;align-items:flex-start}
+.dk{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:8px;background:#141414}
+.dk .dkb{width:32px;height:30px;min-height:0;padding:0;display:inline-grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--mut)}
+.dk .dkb:hover{color:var(--ink);background:#262626}.dk .dkb[aria-pressed="true"]{color:#000;background:var(--acc)}
+.dk .dkt{width:auto;height:26px;display:inline-flex;align-items:center;gap:6px;padding:0 9px 0 6px;font-size:12px}
+.dk .dkt svg{width:16px;height:16px}
+.dk .dke[aria-pressed="true"]{background:var(--acc2,#b06cff);color:#000}
+.dk .dkf[aria-pressed="true"]{color:var(--acc);background:transparent}
+.dk .dkf.dkoff{opacity:.55}.dk .dkb:disabled{opacity:.35;cursor:default;background:transparent;color:var(--mut)}
+.dk-ov{position:fixed;pointer-events:none;z-index:60;overflow:visible;display:none}
 </style></head><body>
 <nav class="nav"><div class="navi"><span class="brand">Optics Toolbox</span><div class="tabs"><a href="#plate">Plane-parallel plate</a><a href="#defocus">Defocus</a><a href="#angles">Angles and sampling</a><a href="#strehl">Strehl and r₀</a><a href="#zernike">Modal bases</a><a href="#fourier">2D Fourier</a><a href="#talbot">Talbot</a><a href="#fibre">Fibre</a></div><a class="dl" id="dl" href="optics-toolbox-offline.html" download hidden>Download offline version</a></div></nav>
 <section id="v-plate" class="view">
@@ -781,7 +791,7 @@ td.r,th.r{text-align:right}
   <label for="f-dyn">Range<select id="f-dyn"><option value="2">2 decades</option><option value="3">3 decades</option><option value="4" selected>4 decades</option><option value="5">5 decades</option><option value="6">6 decades</option></select></label>
   <label for="f-zoom">Zoom<select id="f-zoom"><option value="1">×1</option><option value="2" selected>×2</option><option value="4">×4</option><option value="8">×8</option><option value="16">×16</option><option value="32">×32</option></select></label>
   <label for="f-br">Brush <span class="num" id="f-brv"></span><input type="range" id="f-br" min="1" max="40" step="1"></label>
-  <div class="seg" role="group" aria-label="Brush mode"><button type="button" id="f-draw" aria-pressed="true">Draw</button><button type="button" id="f-erase" aria-pressed="false">Erase</button></div>
+  <div id="f-tools"></div>
   <button type="button" id="f-inv">Invert</button><button type="button" id="f-clr">Clear</button>
  </div>
  <div class="ft2">
@@ -796,7 +806,7 @@ td.r,th.r{text-align:right}
  <h2>Convolution, step by step</h2>
  <div class="ftbar" style="margin-top:10px">
   <label for="c-dig">Digit<select id="c-dig"><option>0</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label>
-  <div class="seg" role="group" aria-label="Input brush mode"><button type="button" id="c-draw" aria-pressed="true">Draw</button><button type="button" id="c-erase" aria-pressed="false">Erase</button></div>
+  <div id="c-tools"></div>
   <button type="button" id="c-clr">Clear input</button>
   <label for="c-ks">Kernel size<select id="c-ks"><option>3</option><option selected>5</option><option>7</option><option>9</option><option>11</option></select></label>
   <label for="c-kp">Kernel<select id="c-kp"><option value="edge">Edge (outline)</option><option value="sobx">Sobel X</option><option value="soby">Sobel Y</option><option value="gauss">Gaussian blur</option><option value="box">Box blur</option><option value="sharp">Sharpen</option><option value="emb">Emboss</option><option value="mot">Motion blur</option><option value="id">Identity</option><option value="custom">Custom</option></select></label>
@@ -826,7 +836,7 @@ td.r,th.r{text-align:right}
   <label for="x-pf">Signal f<select id="x-pf"><option value="scene">Scene of shapes</option><option value="digit">Digit 3</option><option value="circ">Circle</option><option value="circo">Circle, off-centre</option><option value="hex">Hexagon</option><option value="sq">Square</option><option value="ring">Ring</option><option value="gauss">Gaussian spot</option><option value="holes">Random holes</option><option value="dslit">Double slit</option><option value="blank">Blank</option></select></label>
   <label for="x-pg">Signal g<select id="x-pg"><option value="circs">Small circle</option><option value="scene">Scene of shapes</option><option value="digit">Digit 3</option><option value="circ">Circle</option><option value="circo">Circle, off-centre</option><option value="hex">Hexagon</option><option value="sq">Square</option><option value="ring">Ring</option><option value="gauss">Gaussian spot</option><option value="holes">Random holes</option><option value="dslit">Double slit</option><option value="blank">Blank</option></select></label>
   <label for="x-br">Brush <span class="num" id="x-brv"></span><input type="range" id="x-br" min="1" max="12" step="1"></label>
-  <div class="seg" role="group" aria-label="Signal brush mode"><button type="button" id="x-draw" aria-pressed="true">Draw</button><button type="button" id="x-erase" aria-pressed="false">Erase</button></div>
+  <div id="x-tools"></div>
   <button type="button" id="x-swap">Swap f and g</button>
   <label class="chk"><input type="checkbox" id="x-rm"> Remove the means</label>
  </div>
@@ -1002,7 +1012,7 @@ td.r,th.r{text-align:right}
   <label for="fb-tilt">Input tilt <span class="num" id="fb-tiltv"></span><input type="range" id="fb-tilt" min="0" max="10" step="0.1"></label>
   <label for="fb-rs">Radial scrambling <span class="num" id="fb-rsv"></span><input type="range" id="fb-rs" min="0" max="1" step="0.05"></label>
   <label for="fb-br">Brush <span class="num" id="fb-brv"></span><input type="range" id="fb-br" min="1" max="16" step="1"></label>
-  <div class="seg" role="group" aria-label="Brush mode"><button type="button" id="fb-dr" aria-pressed="true">Draw</button><button type="button" id="fb-er" aria-pressed="false">Erase</button></div>
+  <div id="fb-tools"></div>
  </div>
  <div class="ff4">
   <div><h3>Input image (near field)</h3><div class="fig"><canvas id="fb-ni" role="img" aria-label="Drawable image on the fibre face, core outlined"></canvas></div></div>
@@ -1170,6 +1180,121 @@ window.PSFX=(()=>{
  // o: {f:(u,v)=>value 0..1 as displayed, half, halfY, unit, log, dec, cx, cy (default cut), rect:[x0,y0,w,h] image rectangle in canvas device px, through, note, off}
  function draw(c,o){const g=wrap(c);g._c=c;g._o=o;if(g._cut&&!o.off){const hx=o.half,hy=o.halfY||o.half;g._cut={u:Math.max(-hx,Math.min(hx,g._cut.u)),v:Math.max(-hy,Math.min(hy,g._cut.v))}}render(g)}
  return{wrap,draw}})();
+
+</script>
+<script>
+// Shared drawing tools for the pixel grids.
+// Row 1: brush, rectangle, ellipse, triangle, pen (polygon by clicks).
+// Row 2: Subtract toggle (every tool then removes instead of adding), filled / outline toggle.
+// Hover overlay: brush footprint ("scope") and the polygon being built.
+window.DK=(()=>{
+ const NS='http://www.w3.org/2000/svg';
+ const I={
+  brush:'<path d="M20.7 3.3a1.6 1.6 0 0 0-2.3 0l-8.6 8.6 2.3 2.3 8.6-8.6a1.6 1.6 0 0 0 0-2.3z"/><path d="M9.1 12.6c-1.9 0-3.4 1.5-3.4 3.4 0 1.3-.9 2.3-2.2 2.6.9 1.3 2.5 2 4.1 2 2.8 0 4.9-2.1 4.9-4.6"/>',
+  eraser:'<path d="M15.4 4.6l4 4a1.8 1.8 0 0 1 0 2.5L11 19.5H6.8l-2.4-2.4a1.8 1.8 0 0 1 0-2.5L12.9 4.6a1.8 1.8 0 0 1 2.5 0z"/><path d="M8.2 10.9l5.9 5.9M11 19.5h9"/>',
+  rect:'<rect x="4" y="6" width="16" height="12" rx="1"/>',
+  ellipse:'<circle cx="12" cy="12" r="8"/>',
+  tri:'<path d="M12 4.5l8.5 15h-17z"/>',
+  pen:'<path d="M5 18.5L8 6l8.5 3.5L19.5 18z"/><rect x="3.3" y="16.8" width="3.4" height="3.4" fill="currentColor" fill-opacity="1"/><rect x="6.3" y="4.3" width="3.4" height="3.4" fill="currentColor" fill-opacity="1"/><rect x="14.8" y="7.8" width="3.4" height="3.4" fill="currentColor" fill-opacity="1"/><rect x="17.8" y="16.3" width="3.4" height="3.4" fill="currentColor" fill-opacity="1"/>',
+  fill:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 20L20 4M4 12l8-8M12 20l8-8"/>'};
+ const TOOLS={brush:'Brush (freehand)',rect:'Rectangle (Shift: square)',ellipse:'Ellipse (Shift: circle)',tri:'Triangle (Shift: equilateral)',
+  pen:'Pen: click to place nodes. Close with a click on the first node, a double-click, a right-click or Enter. Backspace removes the last node, Esc cancels, Shift snaps segments to 45°'};
+ const SH={rect:1,ellipse:1,tri:1};
+ const svg=(k,fill)=>`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="${fill?'currentColor':'none'}" fill-opacity="${fill?0.35:0}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+
+ // ---------- tool bar ----------
+ // st: tool state saved by the caller; o.ek = name of the subtract flag in st (default 'erase')
+ function toolbar(host,st,onChange,o={}){const ek=o.ek||'erase';
+  if(st.tool==='eraser'){st.tool='brush';st[ek]=true}
+  if(!(st.tool in TOOLS))st.tool='brush';st[ek]=!!st[ek];st.fill=true;
+  host.classList.add('dkw');
+  host.innerHTML=`<div class="dk" role="toolbar" aria-label="Drawing tools">${Object.keys(TOOLS).map(k=>`<button type="button" class="dkb" data-t="${k}" title="${TOOLS[k]}" aria-label="${TOOLS[k].split(':')[0].split(' (')[0]}" aria-pressed="false">${svg(k,k in SH)}</button>`).join('')}</div>`+
+   `<div class="dk dk2" role="group" aria-label="Drawing modes"><button type="button" class="dkb dkt dke" title="Subtract: every tool removes instead of adding (right-click also subtracts)" aria-pressed="false">${svg('eraser')}<span>Subtract</span></button>`+
+   `<button type="button" class="dkb dkt dkf" aria-pressed="false"></button></div>`;
+  const sync=()=>{for(const b of host.querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',String(b.dataset.t===st.tool));
+   host.querySelector('.dke').setAttribute('aria-pressed',String(!!st[ek]));
+   const f=host.querySelector('.dkf'),on=st.fill!==false;f.setAttribute('aria-pressed',String(on));
+   f.innerHTML=svg(on?'fill':'rect',on)+`<span>${on?'Filled':'Outline'}</span>`;
+   f.title=on?'Shapes are filled (click for outlines, line width = brush size)':'Shapes are outlined, line width = brush size (click for filled)';f.classList.toggle('dkoff',st.tool==='brush')};
+  host.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+   if(b.dataset.t)st.tool=b.dataset.t;else if(b.classList.contains('dke'))st[ek]=!st[ek];else if(b.classList.contains('dkf'))st.fill=st.fill===false;
+   sync();onChange&&onChange()});
+  sync();return{sync}}
+
+ // ---------- rasterisers (grid units, pixel centres at i+0.5) ----------
+ function shape(arr,n,tool,x0,y0,x1,y1,val,fill,thick,shift){let ax=Math.min(x0,x1),bx=Math.max(x0,x1),ay=Math.min(y0,y1),by=Math.max(y0,y1);
+  if(shift){if(tool==='tri'){const w=bx-ax,h=w*Math.sqrt(3)/2;if(y1>=y0){ay=y0;by=y0+h}else{by=y0;ay=y0-h}}else{const s=Math.max(bx-ax,by-ay);if(x1<x0)ax=x0-s;bx=ax+s;if(y1<y0)ay=y0-s;by=ay+s}}
+  const t=Math.max(0.75,thick||1),cx=(ax+bx)/2,cy=(ay+by)/2,rx=Math.max(0.5,(bx-ax)/2),ry=Math.max(0.5,(by-ay)/2);
+  const tp=[cx,ay],tl=[ax,by],tr=[bx,by],edge=(p,q,x,y)=>{const vx=q[0]-p[0],vy=q[1]-p[1],L=Math.hypot(vx,vy)||1;return((x-p[0])*vy-(y-p[1])*vx)/L};
+  const sgn=edge(tp,tr,tl[0],tl[1])>0?1:-1;
+  const inside=(x,y,sh)=>{if(tool==='rect')return x>=ax+sh&&x<=bx-sh&&y>=ay+sh&&y<=by-sh;
+   if(tool==='ellipse'){const a=rx-sh,b=ry-sh;if(a<=0||b<=0)return false;return((x-cx)/a)**2+((y-cy)/b)**2<=1}
+   return sgn*edge(tp,tr,x,y)>=sh&&sgn*edge(tr,tl,x,y)>=sh&&sgn*edge(tl,tp,x,y)>=sh};
+  const i0=Math.max(0,Math.floor(ax)-1),i1=Math.min(n-1,Math.ceil(bx)+1),j0=Math.max(0,Math.floor(ay)-1),j1=Math.min(n-1,Math.ceil(by)+1);
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=i+0.5,y=j+0.5;if(!inside(x,y,0))continue;if(fill!==false||!inside(x,y,t))arr[j*n+i]=val}}
+ function segD(x,y,a,b){const vx=b[0]-a[0],vy=b[1]-a[1],L2=vx*vx+vy*vy;let u=L2?((x-a[0])*vx+(y-a[1])*vy)/L2:0;u=Math.max(0,Math.min(1,u));return Math.hypot(x-a[0]-u*vx,y-a[1]-u*vy)}
+ function polygon(arr,n,P,val,fill,thick){if(P.length<2)return;const t=Math.max(0.75,thick||1),m=fill!==false?0.5:t/2;
+  let ax=1e9,bx=-1e9,ay=1e9,by=-1e9;for(const p of P){ax=Math.min(ax,p[0]);bx=Math.max(bx,p[0]);ay=Math.min(ay,p[1]);by=Math.max(by,p[1])}
+  const i0=Math.max(0,Math.floor(ax-m)-1),i1=Math.min(n-1,Math.ceil(bx+m)+1),j0=Math.max(0,Math.floor(ay-m)-1),j1=Math.min(n-1,Math.ceil(by+m)+1),K=P.length;
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=i+0.5,y=j+0.5;let d=1e9,inn=false;
+   for(let k=0,l=K-1;k<K;l=k++){const a=P[l],b=P[k];d=Math.min(d,segD(x,y,a,b));if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inn=!inn}
+   if(fill!==false?(inn||d<=0.5):d<=t/2)arr[j*n+i]=val}}
+
+ // ---------- overlay shared by all canvases ----------
+ let OV=null,ACT=null,PEN=null;
+ const ov=()=>{if(!OV){OV=document.createElementNS(NS,'svg');OV.setAttribute('class','dk-ov');document.body.appendChild(OV)}return OV};
+ addEventListener('scroll',()=>{if(ACT)ACT.render()},true);addEventListener('resize',()=>{if(ACT)ACT.render()});
+ document.addEventListener('keydown',e=>{if(!PEN||!PEN.active())return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'))return;
+  if(e.key==='Enter'){e.preventDefault();PEN.commit()}else if(e.key==='Escape'){e.preventDefault();PEN.cancel()}else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();PEN.pop()}});
+
+ // ---------- canvas binding: shapes, pen and hover preview (brush strokes stay with the caller) ----------
+ // o = {n, arr, st, pos(e), done(final), val?, thick?, brush?, ek?}
+ function bindShapes(c,o){const ek=o.ek||'erase',val=()=>o.val?o.val():1,thick=()=>o.thick?o.thick():1,brush=()=>o.brush?o.brush():thick();
+  let s=null,poly=null,hov=null;
+  const fake=(x,y)=>({clientX:x,clientY:y,target:c,button:0});
+  const snap=(x,y,sh)=>{if(!sh||!poly||!poly.length)return[x,y];const b=c.getBoundingClientRect(),l=poly[poly.length-1],lx=b.left+l.fx*b.width,ly=b.top+l.fy*b.height,
+   dx=x-lx,dy=y-ly,r=Math.hypot(dx,dy),a=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*Math.PI/4;return[lx+r*Math.cos(a),ly+r*Math.sin(a)]};
+  const inst={active:()=>!!poly,
+   render(){const v=ov();if(!hov&&!poly){if(ACT===inst){v.innerHTML='';v.style.display='none';ACT=null}return}
+    ACT=inst;const b=c.getBoundingClientRect(),W=b.width,H=b.height;v.style.cssText=`left:${b.left}px;top:${b.top}px;width:${W}px;height:${H}px;display:block`;v.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    const sc=W/o.n(),er=!!o.st[ek],col=er?'#b06cff':'#ffd21f',dash=er?' stroke-dasharray="4 3"':'';let h='';
+    if(poly){const pts=poly.map(p=>[p.fx*W,p.fy*H]);let cur=null,near=false;
+     if(hov){const q=snap(hov.x,hov.y,hov.sh);cur=[q[0]-b.left,q[1]-b.top];near=pts.length>=3&&Math.hypot(cur[0]-pts[0][0],cur[1]-pts[0][1])<9;if(near)cur=pts[0]}
+     const all=cur?pts.concat([cur]):pts,ps=all.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+     if(o.st.fill!==false&&all.length>=3)h+=`<polygon points="${ps}" fill="${col}" fill-opacity="0.18" stroke="none"/>`;
+     h+=`<polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="3.5"/><polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="1.5"${dash}/>`;
+     if(cur){const l=pts[pts.length-1];h+=`<line x1="${l[0]}" y1="${l[1]}" x2="${cur[0]}" y2="${cur[1]}" stroke="${col}" stroke-width="1.2" stroke-dasharray="5 4"/>`;
+      if(pts.length>=2)h+=`<line x1="${cur[0]}" y1="${cur[1]}" x2="${pts[0][0]}" y2="${pts[0][1]}" stroke="${col}" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 4"/>`}
+     pts.forEach((p,k)=>{h+=k===0?`<circle cx="${p[0]}" cy="${p[1]}" r="${near?7:5}" fill="${near?col:'#000'}" stroke="${col}" stroke-width="1.5"/>`:`<rect x="${p[0]-3.5}" y="${p[1]-3.5}" width="7" height="7" fill="#000" stroke="${col}" stroke-width="1.4"/>`});
+     h+=`<text x="6" y="${H-7}" fill="${col}" font-size="11" font-family="system-ui,sans-serif" paint-order="stroke" stroke="#000" stroke-width="3">${poly.length} node${poly.length>1?'s':''}${pts.length>=3?' · Enter or click the first node to close':''} · Esc cancels</text>`}
+    if(hov&&o.st.tool==='brush'&&hov.x>=b.left&&hov.x<=b.right&&hov.y>=b.top&&hov.y<=b.bottom){const x=hov.x-b.left,y=hov.y-b.top,r=Math.max(0.5,brush()/2)*sc;
+     h+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity="${er?0.08:0.12}" stroke="#000" stroke-opacity=".65" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${col}" stroke-width="1.3"${dash}/>`}
+    v.innerHTML=h},
+   commit(){if(!poly)return;const P=poly.map(p=>[p.gx,p.gy]);const er=poly.er;poly=null;if(PEN===inst)PEN=null;
+    if(P.length>=3||(P.length===2&&o.st.fill===false))polygon(o.arr(),o.n(),P,er?0:val(),P.length>=3?o.st.fill:false,thick());inst.render();o.done(true)},
+   cancel(){poly=null;if(PEN===inst)PEN=null;inst.render()},
+   pop(){if(!poly)return;poly.pop();if(!poly.length)inst.cancel();else inst.render()},
+   cur(){c.style.cursor='crosshair';if(o.st.tool!=='pen'&&poly)inst.cancel();else inst.render()}};
+  c.addEventListener('pointerdown',e=>{const t=o.st.tool;
+   if(t==='pen'){e.stopImmediatePropagation();e.preventDefault();
+    if(e.button===2){if(poly&&poly.length>=3)inst.commit();else inst.cancel();return}
+    if(PEN&&PEN!==inst)PEN.cancel();
+    const q=snap(e.clientX,e.clientY,e.shiftKey),b=c.getBoundingClientRect();
+    if(poly&&poly.length>=3){const f=poly[0];if(e.detail>=2||Math.hypot(q[0]-(b.left+f.fx*b.width),q[1]-(b.top+f.fy*b.height))<9){inst.commit();return}}
+    if(!poly){poly=[];poly.er=!!o.st[ek];PEN=inst}
+    poly.er=!!o.st[ek];
+    const l=poly[poly.length-1];if(l&&Math.hypot(q[0]-(b.left+l.fx*b.width),q[1]-(b.top+l.fy*b.height))<3)return;
+    const g=o.pos(fake(q[0],q[1]));poly.push({gx:g[0],gy:g[1],fx:(q[0]-b.left)/b.width,fy:(q[1]-b.top)/b.height});inst.render();return}
+   if(!(t in SH))return;e.stopImmediatePropagation();e.preventDefault();c.setPointerCapture(e.pointerId);
+   s={p:o.pos(e),snap:o.arr().slice(),er:e.button===2||!!o.st[ek]}},true);
+  c.addEventListener('pointermove',e=>{hov={x:e.clientX,y:e.clientY,sh:e.shiftKey};
+   if(s){e.stopImmediatePropagation();const a=o.arr(),p=o.pos(e);a.set(s.snap);shape(a,o.n(),o.st.tool,s.p[0],s.p[1],p[0],p[1],s.er?0:val(),o.st.fill,thick(),e.shiftKey);o.done(false)}
+   inst.render()},true);
+  c.addEventListener('pointerleave',()=>{if(s)return;hov=null;inst.render()});
+  const up=e=>{if(!s)return;e.stopImmediatePropagation();s=null;o.done(true)};c.addEventListener('pointerup',up,true);c.addEventListener('pointercancel',up,true);
+  c.addEventListener('dblclick',e=>e.preventDefault());
+  inst.cur();return inst}
+ return{toolbar,bindShapes,shape,polygon}})();
 
 </script>
 <script>
@@ -2587,8 +2712,7 @@ for(const[id,k,cv]of ctl){$(id).value=String(F[k]);$(id).addEventListener('chang
 padFix();$('f-pre').value=F.pre==='custom'?'blank':F.pre;A=shape($('f-pre').value,F.N);
 $('f-pre').addEventListener('change',e=>{F.pre=e.target.value;A=shape(F.pre,F.N);saveF();ftUpd()});
 $('f-br').value=F.br;$('f-brv').textContent=F.br+' px';$('f-br').addEventListener('input',e=>{F.br=+e.target.value;$('f-brv').textContent=F.br+' px';saveF()});
-const segF=er=>{F.erase=er;$('f-draw').setAttribute('aria-pressed',String(!er));$('f-erase').setAttribute('aria-pressed',String(er))};segF(false);
-$('f-draw').addEventListener('click',()=>segF(false));$('f-erase').addEventListener('click',()=>segF(true));
+DK.toolbar($('f-tools'),F,()=>{saveF();shF&&shF.cur()});let shF=null;
 $('f-clr').addEventListener('click',()=>{A.fill(0);F.pre='custom';ftUpd()});
 $('f-inv').addEventListener('click',()=>{for(let k=0;k<A.length;k++)A[k]=1-A[k];F.pre='custom';ftUpd()});
 function paintF(cx,cy,erase){const N=F.N,r=F.br/2;for(let j=Math.floor(cy-r-1);j<=cy+r+1;j++)for(let i=Math.floor(cx-r-1);i<=cx+r+1;i++){if(i<0||j<0||i>=N||j>=N)continue;if(Math.hypot(i+0.5-cx,j+0.5-cy)<=Math.max(0.5,r))A[j*N+i]=erase?0:1}}
@@ -2597,6 +2721,7 @@ function bindDraw(c,N,paint,done){let last=null,er=false;const pos=e=>{const b=c
  c.addEventListener('pointerdown',e=>{er=e.button===2;c.setPointerCapture(e.pointerId);last=pos(e);paint(last[0],last[1],er);done()});
  c.addEventListener('pointermove',e=>{if(!last)return;const p=pos(e),d=Math.hypot(p[0]-last[0],p[1]-last[1]),n=Math.max(1,Math.ceil(d/0.5));for(let s=1;s<=n;s++)paint(last[0]+(p[0]-last[0])*s/n,last[1]+(p[1]-last[1])*s/n,er);last=p;done()});
  const up=()=>{if(last){last=null;done(true)}};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
+shF=DK.bindShapes($('f-in'),{n:()=>F.N,arr:()=>A,st:F,thick:()=>F.br,brush:()=>F.br,pos:(e,N=()=>F.N)=>{const b=e.target.getBoundingClientRect();return[(e.clientX-b.left)/b.width*N(),(e.clientY-b.top)/b.height*N()]},done:fin=>{F.pre='custom';if(fin||F.N*F.pad<=1024)ftUpd();else drawIn()}});
 bindDraw($('f-in'),()=>F.N,(x,y,er)=>paintF(x,y,er||F.erase),fin=>{F.pre='custom';if(fin||F.N*F.pad<=1024)ftUpd();else drawIn()});
 // ---------- Part 2: convolution ----------
 const CN=32;const CV={k:5,kp:'edge',val:1,flip:true,sp:2,loop:true,erase:false,dig:'3'};
@@ -2642,8 +2767,7 @@ $('c-dig').value=CV.dig;$('c-ks').value=String(CV.k);$('c-kp').value=CV.kp;$('c-
 const spL=()=>{const r=SPEEDS[CV.sp];$('c-spv').textContent=!isFinite(r)?'instant':r>=60?`${r} px/s (${r/60} px/frame)`:`${r} px/s`};spL();
 $('c-dig').addEventListener('change',e=>{CV.dig=e.target.value;digit(CV.dig);restart();saveC()});
 $('c-clr').addEventListener('click',()=>{I.fill(0);restart()});
-const segC=er=>{CV.erase=er;$('c-draw').setAttribute('aria-pressed',String(!er));$('c-erase').setAttribute('aria-pressed',String(er))};segC(false);
-$('c-draw').addEventListener('click',()=>segC(false));$('c-erase').addEventListener('click',()=>segC(true));
+DK.toolbar($('c-tools'),CV,()=>{saveC();for(const h of shC)h.cur()});const shC=[];
 $('c-ks').addEventListener('change',e=>{const nk=+e.target.value,old=K,ok=CV.k;CV.k=nk;if(CV.kp==='custom'){K=new Float32Array(nk*nk);const d=(nk-ok)/2;for(let j=0;j<ok;j++)for(let i=0;i<ok;i++){const jj=j+d,ii=i+d;if(jj>=0&&ii>=0&&jj<nk&&ii<nk)K[jj*nk+ii]=old[j*ok+i]}}else K=kernel(CV.kp,nk);restart();saveC()});
 $('c-kp').addEventListener('change',e=>{CV.kp=e.target.value;if(CV.kp!=='custom')K=kernel(CV.kp,CV.k);restart();saveC()});
 $('c-kv').addEventListener('input',e=>{CV.val=+e.target.value;$('c-kvv').textContent=CV.val;saveC()});
@@ -2655,8 +2779,10 @@ $('c-play').addEventListener('click',()=>{playing=!playing;if(playing&&pos>=CN*C
 $('c-step').addEventListener('click',()=>{playing=false;$('c-play').textContent='Play';pos=pos>=CN*CN?0:pos+1});
 $('c-rst').addEventListener('click',()=>{pos=0;hold=0});
 $('c-all').addEventListener('click',()=>{pos=CN*CN;hold=0;playing=false;$('c-play').textContent='Play'});
+shC.push(DK.bindShapes($('c-in'),{n:()=>CN,arr:()=>I,st:CV,thick:()=>2,brush:()=>3,pos:(e)=>{const b=e.target.getBoundingClientRect();return[(e.clientX-b.left)/b.width*CN,(e.clientY-b.top)/b.height*CN]},done:()=>restart()}));
+shC.push(DK.bindShapes($('c-k'),{n:()=>CV.k,arr:()=>K,st:CV,val:()=>CV.val,thick:()=>1,brush:()=>1,pos:(e)=>{const b=e.target.getBoundingClientRect();return[(e.clientX-b.left)/b.width*CV.k,(e.clientY-b.top)/b.height*CV.k]},done:()=>{CV.kp='custom';$('c-kp').value='custom';restart()}}));
 bindDraw($('c-in'),()=>CN,(x,y,er)=>{const e=er||CV.erase,r=1.1;for(let j=Math.floor(y-2);j<=y+2;j++)for(let i=Math.floor(x-2);i<=x+2;i++){if(i<0||j<0||i>=CN||j>=CN)continue;const d=Math.hypot(i+0.5-x,j+0.5-y),q=j*CN+i;if(e){if(d<=r+0.3)I[q]=0}else if(d<=r)I[q]=1;else if(d<=r+0.8)I[q]=Math.max(I[q],0.5)}},()=>restart());
-bindDraw($('c-k'),()=>CV.k,(x,y,er)=>{const i=Math.floor(x),j=Math.floor(y),k=CV.k;if(i<0||j<0||i>=k||j>=k)return;K[j*k+i]=er?0:CV.val},()=>{CV.kp='custom';$('c-kp').value='custom';restart()});
+bindDraw($('c-k'),()=>CV.k,(x,y,er)=>{const i=Math.floor(x),j=Math.floor(y),k=CV.k;if(i<0||j<0||i>=k||j>=k)return;K[j*k+i]=(er||CV.erase)?0:CV.val},()=>{CV.kp='custom';$('c-kp').value='custom';restart()});
 // ---------- Shared correlation engine ----------
 const QN=64,QM=128,QS=2*QN-1;
 function corr(fa,ga,rm,out){let mf=0,mg=0;if(rm){for(let k=0;k<QN*QN;k++){mf+=fa[k];mg+=ga[k]}mf/=QN*QN;mg/=QN*QN}
@@ -2713,12 +2839,12 @@ $('x-pf').value=XV.pf==='custom'?'blank':XV.pf;$('x-pg').value=XV.pg==='custom'?
 $('x-pf').addEventListener('change',e=>{XV.pf=e.target.value;Xf=sig(XV.pf);xcur=null;saveX();xUpd()});
 $('x-pg').addEventListener('change',e=>{XV.pg=e.target.value;Xg=sig(XV.pg);xcur=null;saveX();xUpd()});
 $('x-br').addEventListener('input',e=>{XV.br=+e.target.value;$('x-brv').textContent=XV.br+' px';saveX()});
-const segX=er=>{XV.erase=er;$('x-draw').setAttribute('aria-pressed',String(!er));$('x-erase').setAttribute('aria-pressed',String(er))};segX(false);
-$('x-draw').addEventListener('click',()=>segX(false));$('x-erase').addEventListener('click',()=>segX(true));
+DK.toolbar($('x-tools'),XV,()=>{saveX();for(const h of shX)h.cur()});const shX=[];
 $('x-swap').addEventListener('click',()=>{[Xf,Xg]=[Xg,Xf];[XV.pf,XV.pg]=[XV.pg,XV.pf];$('x-pf').value=XV.pf==='custom'?'blank':XV.pf;$('x-pg').value=XV.pg==='custom'?'blank':XV.pg;xcur=null;saveX();xUpd()});
 $('x-rm').addEventListener('change',e=>{XV.rm=e.target.checked;saveX();xUpd()});
 $('x-pk').addEventListener('click',()=>{xcur=null;xDraw()});
 const paintX=(arr,x,y,er)=>{const r=XV.br/2;for(let j=Math.floor(y-r-1);j<=y+r+1;j++)for(let i=Math.floor(x-r-1);i<=x+r+1;i++){if(i<0||j<0||i>=QN||j>=QN)continue;if(Math.hypot(i+0.5-x,j+0.5-y)<=Math.max(0.5,r))arr[j*QN+i]=er?0:1}};
+for(const[id,get,key]of[['x-f',()=>Xf,'pf'],['x-g',()=>Xg,'pg']])shX.push(DK.bindShapes($(id),{n:()=>QN,arr:get,st:XV,thick:()=>XV.br,brush:()=>XV.br,pos:(e)=>{const b=e.target.getBoundingClientRect();return[(e.clientX-b.left)/b.width*QN,(e.clientY-b.top)/b.height*QN]},done:()=>{XV[key]='custom';xUpd()}}));
 bindDraw($('x-f'),()=>QN,(x,y,er)=>paintX(Xf,x,y,er||XV.erase),()=>{XV.pf='custom';xUpd()});
 bindDraw($('x-g'),()=>QN,(x,y,er)=>paintX(Xg,x,y,er||XV.erase),()=>{XV.pg='custom';xUpd()});
 {const c=$('x-map');let dn=false;const set=e=>{const b=c.getBoundingClientRect();const sx=Math.max(-(QN-1),Math.min(QN-1,Math.floor((e.clientX-b.left)/b.width*QS)-(QN-1))),sy=Math.max(-(QN-1),Math.min(QN-1,(QN-1)-Math.floor((e.clientY-b.top)/b.height*QS)));xcur=[sx,sy];xDraw()};
@@ -3097,7 +3223,8 @@ function profile(){const i=ffInfo;if(!i.pin)return;const tm=i.sc*G/2,tin=th(P.F)
   let h=axesP(W,H,m,X,Y,tm,v=>Math.round(v*100)+'%')+mk(X,H,m);h+=`<path d="${path(eI)}" fill="none" stroke="var(--mut)" stroke-width="1.8"/><path d="${path(eO)}" fill="none" stroke="var(--acc)" stroke-width="2.6"/>`;
   const e=P.eeT/100,tO=atR(eO,e)*i.sc;h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(e)}" y2="${Y(e)}" stroke="var(--acc)" stroke-dasharray="3 3"/><circle cx="${X(tO)}" cy="${Y(e)}" r="4.5" fill="var(--acc)"/><text class="lb" x="${X(tO)+8}" y="${Y(e)+20}" style="fill:var(--acc)">EE${P.eeT}: ${p3(tO)}° · F/${p3(Ff(tO))}</text>`;s.innerHTML=h}}}
 // ---------- drawing ----------
-function bind(c,arr,key,R){let last=null,er=false;const pos=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)/b.width*G-(key==='np'?P.tilt/ffScale():0),(e.clientY-b.top)/b.height*G]};
+const SHB=[];
+function bind(c,arr,key,R){SHB.push(DK.bindShapes(c,{n:()=>G,arr,st:P,ek:'er',thick:()=>P.br,brush:()=>P.br,pos:e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)/b.width*G-(key==='np'?P.tilt/ffScale():0),(e.clientY-b.top)/b.height*G]},done:()=>{if(key==='ni')NItot=null;P[key]='custom';q()}}));let last=null,er=false;const pos=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)/b.width*G-(key==='np'?P.tilt/ffScale():0),(e.clientY-b.top)/b.height*G]};
  const paint=(x,y,e)=>{const a=arr(),r=P.br/2;for(let j=Math.floor(y-r-1);j<=y+r+1;j++)for(let i=Math.floor(x-r-1);i<=x+r+1;i++){if(i<0||j<0||i>=G||j>=G)continue;if(Math.hypot(i+0.5-x,j+0.5-y)<=Math.max(0.5,r))a[j*G+i]=e?0:1}};
  c.addEventListener('contextmenu',e=>e.preventDefault());
  c.addEventListener('pointerdown',e=>{if(key==='ni')NItot=null;er=e.button===2||P.er;c.setPointerCapture(e.pointerId);last=pos(e);paint(last[0],last[1],er);P[key]='custom';q()});
@@ -3110,8 +3237,7 @@ $('fb-ni-p').addEventListener('change',e=>{P.ni=e.target.value;regen();ffAll();s
 $('fb-np-p').addEventListener('change',e=>{P.np=e.target.value;regen();ffAll();save()});
 const sl=[['fb-frd2','frd',v=>`${v}°`],['fb-tilt','tilt',v=>`${v}°`],['fb-rs','rs',v=>`${Math.round(v*100)} %`],['fb-br','br',v=>`${v} px`]];
 for(const[id,k,f]of sl){$(id).value=P[k];$(id+'v').textContent=f(P[k]);$(id).addEventListener('input',e=>{P[k]=+e.target.value;$(id+'v').textContent=f(P[k]);if(k==='frd'){$('fb-frd').value=P.frd;upd()}else if(k!=='br')q();save()})}
-const seg=er=>{P.er=er;$('fb-dr').setAttribute('aria-pressed',String(!er));$('fb-er').setAttribute('aria-pressed',String(er))};seg(false);
-$('fb-dr').addEventListener('click',()=>seg(false));$('fb-er').addEventListener('click',()=>seg(true));
+DK.toolbar($('fb-tools'),P,()=>{save();for(const h of SHB)h.cur()},{ek:'er'});
 $('fb-kern').value=P.kern;$('fb-kern').addEventListener('change',e=>{P.kern=e.target.value;lwCache=null;upd();qFill();save()});
 $('fb-conv').value=P.conv;$('fb-conv').addEventListener('change',e=>{P.conv=e.target.value;lwCache=null;regen();upd();qFill();save()});
 regen();upd();qFill();

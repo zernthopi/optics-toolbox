@@ -210,7 +210,8 @@ function profile(){const i=ffInfo;if(!i.pin)return;const tm=i.sc*G/2,tin=th(P.F)
   let h=axesP(W,H,m,X,Y,tm,v=>Math.round(v*100)+'%')+mk(X,H,m);h+=`<path d="${path(eI)}" fill="none" stroke="var(--mut)" stroke-width="1.8"/><path d="${path(eO)}" fill="none" stroke="var(--acc)" stroke-width="2.6"/>`;
   const e=P.eeT/100,tO=atR(eO,e)*i.sc;h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(e)}" y2="${Y(e)}" stroke="var(--acc)" stroke-dasharray="3 3"/><circle cx="${X(tO)}" cy="${Y(e)}" r="4.5" fill="var(--acc)"/><text class="lb" x="${X(tO)+8}" y="${Y(e)+20}" style="fill:var(--acc)">EE${P.eeT}: ${p3(tO)}° · F/${p3(Ff(tO))}</text>`;s.innerHTML=h}}}
 // ---------- drawing ----------
-function bind(c,arr,key,R){let last=null,er=false;const pos=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)/b.width*G-(key==='np'?P.tilt/ffScale():0),(e.clientY-b.top)/b.height*G]};
+const SHB=[];
+function bind(c,arr,key,R){SHB.push(DK.bindShapes(c,{n:()=>G,arr,st:P,ek:'er',thick:()=>P.br,brush:()=>P.br,pos:e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)/b.width*G-(key==='np'?P.tilt/ffScale():0),(e.clientY-b.top)/b.height*G]},done:()=>{if(key==='ni')NItot=null;P[key]='custom';q()}}));let last=null,er=false;const pos=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)/b.width*G-(key==='np'?P.tilt/ffScale():0),(e.clientY-b.top)/b.height*G]};
  const paint=(x,y,e)=>{const a=arr(),r=P.br/2;for(let j=Math.floor(y-r-1);j<=y+r+1;j++)for(let i=Math.floor(x-r-1);i<=x+r+1;i++){if(i<0||j<0||i>=G||j>=G)continue;if(Math.hypot(i+0.5-x,j+0.5-y)<=Math.max(0.5,r))a[j*G+i]=e?0:1}};
  c.addEventListener('contextmenu',e=>e.preventDefault());
  c.addEventListener('pointerdown',e=>{if(key==='ni')NItot=null;er=e.button===2||P.er;c.setPointerCapture(e.pointerId);last=pos(e);paint(last[0],last[1],er);P[key]='custom';q()});
@@ -223,8 +224,7 @@ $('fb-ni-p').addEventListener('change',e=>{P.ni=e.target.value;regen();ffAll();s
 $('fb-np-p').addEventListener('change',e=>{P.np=e.target.value;regen();ffAll();save()});
 const sl=[['fb-frd2','frd',v=>`${v}°`],['fb-tilt','tilt',v=>`${v}°`],['fb-rs','rs',v=>`${Math.round(v*100)} %`],['fb-br','br',v=>`${v} px`]];
 for(const[id,k,f]of sl){$(id).value=P[k];$(id+'v').textContent=f(P[k]);$(id).addEventListener('input',e=>{P[k]=+e.target.value;$(id+'v').textContent=f(P[k]);if(k==='frd'){$('fb-frd').value=P.frd;upd()}else if(k!=='br')q();save()})}
-const seg=er=>{P.er=er;$('fb-dr').setAttribute('aria-pressed',String(!er));$('fb-er').setAttribute('aria-pressed',String(er))};seg(false);
-$('fb-dr').addEventListener('click',()=>seg(false));$('fb-er').addEventListener('click',()=>seg(true));
+DK.toolbar($('fb-tools'),P,()=>{save();for(const h of SHB)h.cur()},{ek:'er'});
 $('fb-kern').value=P.kern;$('fb-kern').addEventListener('change',e=>{P.kern=e.target.value;lwCache=null;upd();qFill();save()});
 $('fb-conv').value=P.conv;$('fb-conv').addEventListener('change',e=>{P.conv=e.target.value;lwCache=null;regen();upd();qFill();save()});
 regen();upd();qFill();

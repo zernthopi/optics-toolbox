@@ -72,6 +72,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .psfx-hh{grid-column:1;grid-row:2;cursor:row-resize}.psfx-hh::after{top:4px;height:2px;left:30%;width:40%}
 .psfx-hd{grid-column:2;grid-row:2;cursor:nwse-resize}.psfx-hd::after{left:2px;top:2px;width:6px;height:6px;border-radius:50%}
 [hidden]{display:none!important}
+.dkw{display:inline-flex;flex-direction:column;gap:4px;align-items:flex-start}
+.dk{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:8px;background:#141414}
+.dk .dkb{width:32px;height:30px;min-height:0;padding:0;display:inline-grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--mut)}
+.dk .dkb:hover{color:var(--ink);background:#262626}.dk .dkb[aria-pressed="true"]{color:#000;background:var(--acc)}
+.dk .dkt{width:auto;height:26px;display:inline-flex;align-items:center;gap:6px;padding:0 9px 0 6px;font-size:12px}
+.dk .dkt svg{width:16px;height:16px}
+.dk .dke[aria-pressed="true"]{background:var(--acc2,#b06cff);color:#000}
+.dk .dkf[aria-pressed="true"]{color:var(--acc);background:transparent}
+.dk .dkf.dkoff{opacity:.55}.dk .dkb:disabled{opacity:.35;cursor:default;background:transparent;color:var(--mut)}
+.dk-ov{position:fixed;pointer-events:none;z-index:60;overflow:visible;display:none}
 </style></head><body>
 <nav class="nav"><div class="navi"><span class="brand">Optics Toolbox</span><div class="tabs"><a href="#plate">Plane-parallel plate</a><a href="#defocus">Defocus</a><a href="#angles">Angles and sampling</a><a href="#strehl">Strehl and r₀</a><a href="#zernike">Modal bases</a><a href="#fourier">2D Fourier</a><a href="#talbot">Talbot</a><a href="#fibre">Fibre</a></div><a class="dl" id="dl" href="optics-toolbox-offline.html" download hidden>Download offline version</a></div></nav>
 <section id="v-plate" class="view">
@@ -780,7 +790,7 @@ td.r,th.r{text-align:right}
   <label for="f-dyn">Range<select id="f-dyn"><option value="2">2 decades</option><option value="3">3 decades</option><option value="4" selected>4 decades</option><option value="5">5 decades</option><option value="6">6 decades</option></select></label>
   <label for="f-zoom">Zoom<select id="f-zoom"><option value="1">×1</option><option value="2" selected>×2</option><option value="4">×4</option><option value="8">×8</option><option value="16">×16</option><option value="32">×32</option></select></label>
   <label for="f-br">Brush <span class="num" id="f-brv"></span><input type="range" id="f-br" min="1" max="40" step="1"></label>
-  <div class="seg" role="group" aria-label="Brush mode"><button type="button" id="f-draw" aria-pressed="true">Draw</button><button type="button" id="f-erase" aria-pressed="false">Erase</button></div>
+  <div id="f-tools"></div>
   <button type="button" id="f-inv">Invert</button><button type="button" id="f-clr">Clear</button>
  </div>
  <div class="ft2">
@@ -795,7 +805,7 @@ td.r,th.r{text-align:right}
  <h2>Convolution, step by step</h2>
  <div class="ftbar" style="margin-top:10px">
   <label for="c-dig">Digit<select id="c-dig"><option>0</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label>
-  <div class="seg" role="group" aria-label="Input brush mode"><button type="button" id="c-draw" aria-pressed="true">Draw</button><button type="button" id="c-erase" aria-pressed="false">Erase</button></div>
+  <div id="c-tools"></div>
   <button type="button" id="c-clr">Clear input</button>
   <label for="c-ks">Kernel size<select id="c-ks"><option>3</option><option selected>5</option><option>7</option><option>9</option><option>11</option></select></label>
   <label for="c-kp">Kernel<select id="c-kp"><option value="edge">Edge (outline)</option><option value="sobx">Sobel X</option><option value="soby">Sobel Y</option><option value="gauss">Gaussian blur</option><option value="box">Box blur</option><option value="sharp">Sharpen</option><option value="emb">Emboss</option><option value="mot">Motion blur</option><option value="id">Identity</option><option value="custom">Custom</option></select></label>
@@ -825,7 +835,7 @@ td.r,th.r{text-align:right}
   <label for="x-pf">Signal f<select id="x-pf"><option value="scene">Scene of shapes</option><option value="digit">Digit 3</option><option value="circ">Circle</option><option value="circo">Circle, off-centre</option><option value="hex">Hexagon</option><option value="sq">Square</option><option value="ring">Ring</option><option value="gauss">Gaussian spot</option><option value="holes">Random holes</option><option value="dslit">Double slit</option><option value="blank">Blank</option></select></label>
   <label for="x-pg">Signal g<select id="x-pg"><option value="circs">Small circle</option><option value="scene">Scene of shapes</option><option value="digit">Digit 3</option><option value="circ">Circle</option><option value="circo">Circle, off-centre</option><option value="hex">Hexagon</option><option value="sq">Square</option><option value="ring">Ring</option><option value="gauss">Gaussian spot</option><option value="holes">Random holes</option><option value="dslit">Double slit</option><option value="blank">Blank</option></select></label>
   <label for="x-br">Brush <span class="num" id="x-brv"></span><input type="range" id="x-br" min="1" max="12" step="1"></label>
-  <div class="seg" role="group" aria-label="Signal brush mode"><button type="button" id="x-draw" aria-pressed="true">Draw</button><button type="button" id="x-erase" aria-pressed="false">Erase</button></div>
+  <div id="x-tools"></div>
   <button type="button" id="x-swap">Swap f and g</button>
   <label class="chk"><input type="checkbox" id="x-rm"> Remove the means</label>
  </div>
@@ -1001,7 +1011,7 @@ td.r,th.r{text-align:right}
   <label for="fb-tilt">Input tilt <span class="num" id="fb-tiltv"></span><input type="range" id="fb-tilt" min="0" max="10" step="0.1"></label>
   <label for="fb-rs">Radial scrambling <span class="num" id="fb-rsv"></span><input type="range" id="fb-rs" min="0" max="1" step="0.05"></label>
   <label for="fb-br">Brush <span class="num" id="fb-brv"></span><input type="range" id="fb-br" min="1" max="16" step="1"></label>
-  <div class="seg" role="group" aria-label="Brush mode"><button type="button" id="fb-dr" aria-pressed="true">Draw</button><button type="button" id="fb-er" aria-pressed="false">Erase</button></div>
+  <div id="fb-tools"></div>
  </div>
  <div class="ff4">
   <div><h3>Input image (near field)</h3><div class="fig"><canvas id="fb-ni" role="img" aria-label="Drawable image on the fibre face, core outlined"></canvas></div></div>
@@ -1080,6 +1090,7 @@ try{if(window.top===window.self&&!window.OFFLINE)document.getElementById('dl').h
 {try{if(window.katex)for(const el of document.querySelectorAll('.tex'))katex.render(el.textContent,el,{throwOnError:false,displayMode:el.classList.contains('texd')})}catch(e){}}
 </script>
 <script src="psfx.js"></script>
+<script src="drawkit.js"></script>
 <script src="lame.js"></script>
 <script src="defocus.js"></script>
 <script src="angles.js"></script>
