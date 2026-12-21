@@ -75,12 +75,20 @@ for(const[k,r,nb]of pairs){for(const id of[r,nb])$(id).addEventListener('input',
 $('mat').addEventListener('change',e=>{S.mat=e.target.value;sync();update()});
 for(const id of['l1','l2'])$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>0){S[id]=v;update()}});
 $('exag').addEventListener('change',e=>{S.exag=e.target.checked;update()});
+{const zc=$('zb').closest('.card'),zr=new ResizeObserver(()=>requestAnimationFrame(zFit));for(const c of zc.parentElement.children)if(c!==zc)for(const e of c.children)zr.observe(e)}
 $('plog').checked=!!S.log;$('plog').addEventListener('change',e=>{S.log=e.target.checked;save();drawPsfP()});
 $('reset').addEventListener('click',()=>{S={...DEF};sync();update()});
 $('ctl').addEventListener('submit',e=>e.preventDefault());
 
 const f3=v=>{const a=Math.abs(v);return a===0?'0':a>=100?v.toFixed(0):a>=10?v.toFixed(1):a>=1?v.toFixed(2):a>=0.01?v.toFixed(3):v.toPrecision(2)};
 const nmS=mm=>{const v=mm*1e6;return Math.abs(v)>=1e4?f3(v/1000)+' µm':f3(v)+' nm'};
+const ZN=j=>{if(j<=NAMES.length)return NAMES[j-1];const{n,m}=noll(j),base=m===0?4:m===1?3:m,k=(n-base)/2+1,ord=k<=4?['','2nd ','3rd ','4th '][k-1]:k+'th ',fam=['spherical','coma','astig.','trefoil',k>1?'quadraf.':'quadrafoil','pentafoil','hexafoil','heptafoil','octafoil'][m],ev=j%2===0,sf=m===0?'':(m===2||m===4)?(ev?' 0°':' 45°'):(ev?' X':' Y'),s=ord+fam+sf;return s[0].toUpperCase()+s.slice(1)};
+function zFit(){const sc=$('zsc');if(!sc)return;const card=sc.closest('.card'),cr=card.getBoundingClientRect();if(!cr.width)return;
+ const sib=[...card.parentElement.children].filter(c=>c!==card&&Math.abs(c.getBoundingClientRect().top-cr.top)<2);
+ let h=480;if(sib.length){const nat=c=>c.lastElementChild.getBoundingClientRect().bottom-c.getBoundingClientRect().top+parseFloat(getComputedStyle(c).paddingBottom);
+  h=Math.max(...sib.map(nat))-(sc.getBoundingClientRect().top-cr.top)-parseFloat(getComputedStyle(card).paddingBottom)}
+ sc.style.maxHeight=Math.max(150,Math.floor(h))+'px';zFade()}
+function zFade(){const sc=$('zsc');if(sc)sc.classList.toggle('fade',sc.scrollTop+sc.clientHeight<sc.scrollHeight-2)}
 const lenS=mm=>Math.abs(mm)>=1?f3(mm)+' mm':f3(mm*1000)+' µm';
 const NAMES=['Piston','Tilt X','Tilt Y','Defocus','Astig. 45°','Astig. 0°','Coma Y','Coma X','Trefoil Y','Trefoil X','Spherical','2nd astig. 0°','2nd astig. 45°','Quadrafoil 0°','Quadrafoil 45°','2nd coma X','2nd coma Y','2nd trefoil X','2nd trefoil Y','Pentafoil X','Pentafoil Y','2nd spherical'];
 let R=null,Tgt=null,Disp=null,anim=0;
@@ -104,13 +112,13 @@ function update(){
  if(sig>0.25)w.push('WFE > λ/4: the Maréchal approximation is no longer reliable.');
  $('warn').textContent=w.join(' ');
  // Zernike bars
- const z=R.z.map(v=>v*1e6),mx=Math.max(1e-12,...z.slice(4,22).map(Math.abs));
+ const z=R.z.map(v=>v*1e6),mx=Math.max(1e-12,...z.slice(4,36).map(Math.abs));
  const grp=(f)=>Math.sqrt(z.reduce((s,v,i)=>{const q=noll(i+1);return s+(i>=4&&f(q.n,q.m)?v*v:0)},0));
  const G=[['Spherical',grp((n,m)=>m===0)],['Coma',grp((n,m)=>m===1)],['Astigmatism',grp((n,m)=>m===2)],['Trefoil and higher',grp((n,m)=>m>=3)]];
  const gm=Math.max(1e-12,...G.map(x=>x[1]));
  const bar=(v,m,c)=>`<i style="left:0;width:${Math.min(100,Math.abs(v)/m*100)}%;background:${c}"></i>`;
  $('zb').innerHTML=G.map(x=>`<div class="zr gp"><span>${x[0]}</span><span class="tr">${bar(x[1],gm,'var(--acc)')}</span><span class="v num">${f3(x[1])}</span></div>`).join('')+'<div class="zsep"></div>'+
-  z.slice(4,22).map((v,i)=>`<div class="zr"><span>Z${i+5} ${NAMES[i+4]}</span><span class="tr">${bar(v,mx,v<0?'var(--blue)':'var(--ink)')}</span><span class="v num">${Math.abs(v)<1e-6*mx?'≈ 0':f3(v)}</span></div>`).join('');
+  '<div class="zsc" id="zsc" tabindex="0" aria-label="Zernike coefficients Z5 to Z36">'+z.slice(4,36).map((v,i)=>`<div class="zr" data-j="${i+5}"><span>Z${i+5} ${ZN(i+5)}</span><span class="tr">${bar(v,mx,v<0?'var(--blue)':'var(--ink)')}</span><span class="v num">${Math.abs(v)<1e-6*mx?'≈ 0':f3(v)}</span></div>`).join('')+'</div>';$('zsc').addEventListener('scroll',zFade,{passive:true});zFit();
  // Seidel table
  const sd=R.seid,ex={sph:Math.abs(z[10]),coma:Math.abs(z[6]),ast:Math.abs(z[5])};
  const dev=(a,b)=>b<1e-9&&a<1e-9?'—':((a-b)/Math.max(b,1e-12)*100).toFixed(1)+' %';
@@ -126,6 +134,13 @@ function update(){
   $('chCap').textContent=`Band ${S.l1}–${S.l2} µm, ${GLASS[S.mat].name} dispersion`}
  else $('chCap').textContent='Pick a catalogue glass to get chromatic effects.';
  $('geo').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="r num" style="white-space:normal">${r[1]}</td></tr>`).join('');
+ {const t=p.t,n=p.n,th=p.th*Math.PI/180,N=p.N,K=t*(n*n-1)/n**3,W222=K*th*th/(8*N*N),W131=K*th/(16*N**3),W040=K/(128*N**4),dz=t*(n-1)/n,st=Math.sin(th),ct=Math.cos(th);
+  const set=(id,h)=>{$(id).innerHTML=h};
+  set('rt-dz',lenS(dz));set('rt-dy',p.th>0?lenS(t*st*(1-ct/Math.sqrt(n*n-st*st))):'0 (not tilted)');set('rt-ast',p.th>0?lenS(t*th*th*(n*n-1)/n**3):'0');
+  set('rt-w222',`${nmS(W222/(2*Math.sqrt(6)))} RMS<br><small>W₂₂₂ ${nmS(W222)}</small>`);set('rt-w131',`${nmS(W131/(6*Math.sqrt(2)))} RMS<br><small>W₁₃₁ ${nmS(W131)}</small>`);set('rt-w040',`${nmS(W040/(6*Math.sqrt(5)))} RMS<br><small>W₀₄₀ ${nmS(W040)}</small>`);
+  set('rt-def',`${nmS(dz/(16*Math.sqrt(3)*N*N))} RMS`);
+  if(S.mat!=='man'){const a=nGlass(S.mat,S.l1),b=nGlass(S.mat,S.l2),D=m=>t*st*(1-ct/Math.sqrt(m*m-st*st));set('rt-cz',`${lenS(Math.abs(t*(1/b-1/a)))}<br><small>${S.l1}–${S.l2} µm</small>`);set('rt-cy',p.th>0?lenS(Math.abs(D(a)-D(b))):'0 (not tilted)')}
+  else{set('rt-cz','pick a catalogue glass');set('rt-cy','—')}}
  $('sCap').textContent=`At the plane of smallest spot. Circle: Airy radius ${f3(airy)} µm.`;
  Tgt={t:p.t,th:p.th,d:S.d,n:p.n,Nd:S.exag?Math.min(p.N,4):p.N};
  if(!Disp||matchMedia('(prefers-reduced-motion: reduce)').matches)Disp={...Tgt};

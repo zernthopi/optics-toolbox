@@ -191,7 +191,10 @@ select{width:100%}
 .sq{aspect-ratio:1;min-height:0;margin-top:10px;max-height:340px}
 .cbar{height:10px;border-radius:5px;margin-top:10px}
 .cl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
-.zr{display:grid;grid-template-columns:8.6em minmax(0,1fr) 5.4em;gap:8px;align-items:center;font-size:13px;padding:2px 0}
+.zsc{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding-right:6px;margin-right:-6px}
+.zsc.fade{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+.rot td{vertical-align:middle}.rot td:first-child{color:var(--mut);font-size:13px}.rot .katex{font-size:1.02em}
+.zr{display:grid;grid-template-columns:10.8em minmax(0,1fr) 5.4em;gap:8px;align-items:center;font-size:13px;padding:2px 0}
 .zr.gp{font-weight:600;font-size:14px}
 .zr .tr{height:10px;position:relative;background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:2px}
 .zr .tr i{position:absolute;top:0;bottom:0;border-radius:2px}
@@ -206,7 +209,8 @@ select{width:100%}
  <div class="pan card"><h2>System PSF</h2><p class="hint" id="pCap"></p>
   <div class="fig sq"><canvas id="ppsf" role="img" aria-label="Point spread function at best focus with the plate"></canvas></div>
   <label class="chk"><input type="checkbox" id="plog"> Log scale</label></div>
- <div class="pan card"><h2>Zernike decomposition</h2><p class="hint">Noll coefficients in nm RMS at best focus</p><div id="zb" style="margin-top:10px"></div></div>
+ <div class="pan card"><h2>Zernike decomposition</h2><p class="hint">Noll coefficients in nm RMS at best focus. Groups: RMS sum over Z5–Z37. Scroll the list for Z5–Z36.</p>
+  <div id="zb" style="margin-top:8px"></div></div>
 </div></section>
 
 <style>
@@ -227,6 +231,13 @@ td.r,th.r{text-align:right}
   <div class="scroll" style="margin-top:8px"><table><thead><tr><th>Term</th><th class="r">Seidel</th><th class="r">Exact</th><th class="r">Deviation</th></tr></thead><tbody id="sei"></tbody></table></div></div>
  <div class="pan card"><h2>Geometry and chromatism</h2><p class="hint" id="chCap"></p>
   <div class="scroll" style="margin-top:8px"><table><tbody id="geo"></tbody></table></div></div>
+ <div class="pan card rot" style="grid-column:1/-1"><h2>Rules of thumb</h2>
+  <p class="hint">Plate of thickness <span class="tex">t</span> and index <span class="tex">n</span> in a beam at <span class="tex">F_\#</span>, tilted by <span class="tex">\theta</span> in radians (1° = 17.45 mrad). With <span class="tex">n\approx1.5</span>: <span class="tex">(n-1)/n\approx 1/3</span> and <span class="tex">(n^2-1)/n^3\approx 0.37</span>. Third order, small angles; σ is the RMS of the matching Zernike term.</p>
+  <div class="scroll" style="margin-top:8px"><table><thead><tr><th>Effect</th><th>Formula</th><th>n ≈ 1.5</th><th class="r">This plate</th></tr></thead><tbody><tr><td>Focus shift</td><td><span class="tex">\Delta z=\dfrac{t\,(n-1)}{n}</span></td><td><span class="tex">\approx t/3</span></td><td class="r num" id="rt-dz"></td></tr><tr><td>Lateral image shift, tilted plate</td><td><span class="tex">\Delta y\approx t\,\theta\,\dfrac{n-1}{n}</span></td><td><span class="tex">\approx t\theta/3</span></td><td class="r num" id="rt-dy"></td></tr><tr><td>Astigmatic focal separation</td><td><span class="tex">\Delta z_{s}-\Delta z_{t}\approx t\,\theta^2\,\dfrac{n^2-1}{n^3}</span></td><td><span class="tex">\approx \tfrac{3}{8}\,t\theta^2</span></td><td class="r num" id="rt-ast"></td></tr><tr><td>Astigmatism, wavefront</td><td><span class="tex">W_{222}=\dfrac{t\,\theta^2 (n^2-1)}{8\,n^3 F_\#^2},\quad \sigma=\dfrac{W_{222}}{2\sqrt6}</span></td><td><span class="tex">\sigma\approx \dfrac{t\theta^2}{106\,F_\#^2}</span></td><td class="r num" id="rt-w222"></td></tr><tr><td>Coma, wavefront</td><td><span class="tex">W_{131}=\dfrac{t\,\theta\,(n^2-1)}{16\,n^3 F_\#^3},\quad \sigma=\dfrac{W_{131}}{6\sqrt2}</span></td><td><span class="tex">\sigma\approx \dfrac{t\theta}{367\,F_\#^3}</span></td><td class="r num" id="rt-w131"></td></tr><tr><td>Spherical, wavefront</td><td><span class="tex">W_{040}=\dfrac{t\,(n^2-1)}{128\,n^3 F_\#^4},\quad \sigma=\dfrac{W_{040}}{6\sqrt5}</span></td><td><span class="tex">\sigma\approx \dfrac{t}{4600\,F_\#^4}</span></td><td class="r num" id="rt-w040"></td></tr><tr><td>Defocus if the detector is not moved</td><td><span class="tex">\sigma=\dfrac{\Delta z}{16\sqrt3\,F_\#^2}</span></td><td><span class="tex">\sigma\approx \dfrac{t}{83\,F_\#^2}</span></td><td class="r num" id="rt-def"></td></tr><tr><td>Axial colour over the band</td><td><span class="tex">\delta(\Delta z)=\dfrac{t\,\delta n}{n^2}\approx\dfrac{t\,(n-1)}{n^2 V}</span></td><td><span class="tex">\approx 0.22\,t/V</span></td><td class="r num" id="rt-cz"></td></tr><tr><td>Lateral colour, tilted plate</td><td><span class="tex">\delta(\Delta y)\approx\dfrac{t\,\theta\,\delta n}{n^2}</span></td><td><span class="tex">\approx 0.22\,t\theta/V</span></td><td class="r num" id="rt-cy"></td></tr></tbody></table></div>
+  <h3 style="margin:22px 0 4px">Index factors of common materials</h3>
+  <p class="hint">(n−1)/n sets the focus and lateral shifts. (n²−1)/n³ sets every aberration; it peaks at 2/(3√3) ≈ 0.385 for n = √3 and stays between 0.34 and 0.385 for 1.4 ≤ n ≤ 2.4, so a plate's aberrations hardly depend on the material while its focus shift does.</p>
+  <div class="scroll" style="margin-top:8px"><table class="nidx"><thead><tr><th>Material</th><th class="r">n</th><th class="r">at λ (µm)</th><th class="r">(n−1)/n</th><th class="r">(n²−1)/n³</th><th class="r">V<sub>d</sub></th></tr></thead><tbody><tr><td>N-BK7</td><td class="r num">1.5168</td><td class="r num">0.588</td><td class="r num">0.341</td><td class="r num">0.373</td><td class="r num">64.2</td></tr><tr><td>Fused silica (Suprasil)</td><td class="r num">1.4585</td><td class="r num">0.588</td><td class="r num">0.314</td><td class="r num">0.363</td><td class="r num">67.8</td></tr><tr><td>CaF₂</td><td class="r num">1.4338</td><td class="r num">0.588</td><td class="r num">0.303</td><td class="r num">0.358</td><td class="r num">95.0</td></tr><tr><td>Sapphire (ordinary)</td><td class="r num">1.7680</td><td class="r num">0.588</td><td class="r num">0.434</td><td class="r num">0.385</td><td class="r num">72.2</td></tr><tr><td>N-SF11</td><td class="r num">1.7847</td><td class="r num">0.588</td><td class="r num">0.440</td><td class="r num">0.384</td><td class="r num">25.7</td></tr><tr><td>ZnSe</td><td class="r num">2.4030</td><td class="r num">10.6</td><td class="r num">0.584</td><td class="r num">0.344</td><td class="r num">—</td></tr><tr><td>Silicon</td><td class="r num">3.4250</td><td class="r num">4</td><td class="r num">0.708</td><td class="r num">0.267</td><td class="r num">—</td></tr><tr><td>Germanium</td><td class="r num">4.0030</td><td class="r num">10</td><td class="r num">0.750</td><td class="r num">0.234</td><td class="r num">—</td></tr></tbody></table></div>
+ </div>
  <div class="pan card fm" style="grid-column:1/-1"><h2>Method</h2>
   <p>Each plane-wave component of the beam, with direction <span class="tex">\mathbf{k}</span>, crosses the plate in place of a slab of air of the same thickness. The optical path it gains is exactly</p>
   <span class="tex texd">W(\mathbf{k}) = t\left[\sqrt{n^2-1+c^2}\;-\;c\right],\qquad c=\mathbf{k}\cdot\mathbf{m}</span>
@@ -276,6 +287,8 @@ td.r,th.r{text-align:right}
 .dskf{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:0!important}.dskf div{padding:8px 10px!important}.dskf b{font-size:clamp(16px,1.4vw,20px)!important}.dskf span{font-size:12px!important}
 .dsleft .dib{margin-top:0}
 .dthumb{max-width:240px}
+.dload{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:5px 12px;font-size:14px;border-color:var(--acc);color:var(--acc);background:transparent}.dload:hover{background:var(--acc);color:#000}
+.ddrop{position:relative;cursor:pointer}.ddrop .dtip{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--acc);background:rgba(0,0,0,.6);border:2px dashed var(--acc);border-radius:6px;opacity:0;transition:opacity .15s;pointer-events:none}.ddrop:hover .dtip,.ddrop.over .dtip{opacity:1}
 @media(max-width:1250px){.dft{grid-template-columns:minmax(0,300px) minmax(0,1fr)}.dft .dfk{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 @media(max-width:1100px){.dsc3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dsleft{grid-column:1/-1}}
 @media(max-width:860px){.dft{grid-template-columns:minmax(0,1fr)}.dft .dfk{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
@@ -296,23 +309,23 @@ td.r,th.r{text-align:right}
  </form>
  <div class="pan card dmap"><h2>The beam around focus</h2><p class="hint" id="df-cap"></p>
   <div class="dcau" style="margin-top:10px"><canvas id="df-cau" role="img" aria-label="Intensity of the converging beam versus defocus and radius, with depth-of-focus limits"></canvas></div>
-  <div class="dlg"><span><i style="border-color:#fff;border-top-style:dashed"></i>geometric cone, blur 2Δz·tan u</span><span><i style="border-color:var(--acc)"></i>λ/4 PV depth of focus</span><span><i style="border-color:var(--blue)"></i>accepted blur c and its depth of focus</span><span><i style="border-color:#7fe0ff"></i>your Δz</span><span><i style="border-color:#fff"></i>scan plane: click or drag on the map</span></div>
-  <div class="dsl" style="margin-top:12px"><label for="df-SR">Scan plane z (µm)</label><input type="range" id="df-SR" step="any" aria-label="Scan plane position"><input type="number" id="df-SN" step="any"><button type="button" id="df-S0">Focus</button><button type="button" id="df-SZ">Δz</button></div>
+  <div class="dlg"><span><i style="border-color:#fff;border-top-style:dashed"></i>geometric cone, blur 2Δz·tan u</span><span><i style="border-color:var(--acc)"></i>λ/4 PV depth of focus</span><span><i style="border-color:var(--blue)"></i>accepted blur c and its depth of focus</span><span><i style="border-color:#7fe0ff;border-top-width:3px"></i>Δz plane: drag on the map or set Δz</span></div>
  </div>
  <div class="kf dfk" id="df-kf"></div>
 </div></div>
 <div class="band" style="padding-top:0"><div class="wrap"><div class="pan card">
- <h2 id="df-sh">Scan plane</h2><p class="hint">Click or drag on the map, or use the scan slider under it. The image is a clean scene convolved with the PSF of this plane (incoherent imaging); energy is conserved, so a blurred point source gets dimmer.</p>
+ <h2 id="df-sh">Image at Δz</h2><p class="hint">Set Δz in the controls or drag on the map above. The image is a clean scene convolved with the PSF of this plane (incoherent imaging); energy is conserved, so a blurred point source gets dimmer.</p>
  <div class="dsc3">
   <div class="dsleft">
    <div class="kf dskf" id="df-skf"></div>
    <div class="dib">
     <label for="df-img">Input image<select id="df-img"><option value="usaf">Resolution bars</option><option value="star">Siemens star</option><option value="pts">Point sources</option><option value="text">Text</option><option value="fib">Fibre cores (Ø c)</option><option value="up">Your image…</option></select></label>
+    <button type="button" id="df-load" class="dload"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>Load an image…</button>
     <input type="file" id="df-up" accept="image/*" hidden>
     <label for="df-fov">Image width (µm)<input type="number" id="df-fov" min="1" max="100000" step="any"></label>
     <label class="chk"><input type="checkbox" id="df-str2"> Stretch output to its own maximum</label>
    </div>
-   <div class="dthumb"><h3>Input image</h3><div class="fig dimg"><canvas id="df-in" role="img" aria-label="Clean input image"></canvas></div></div>
+   <div class="dthumb"><h3>Input image</h3><div class="fig dimg ddrop" id="df-drop" title="Drop an image here"><canvas id="df-in" role="img" aria-label="Clean input image"></canvas><span class="dtip">Drop an image</span></div><p class="hint" id="df-iname" style="margin-top:6px;font-size:12px"></p></div>
   </div>
   <div><h3>PSF</h3><div class="fig dpsf"><canvas id="df-psf" role="img" aria-label="Point spread function in the scan plane"></canvas></div></div>
   <div><h3 id="df-oh">Image after defocus</h3><div class="fig dimg"><canvas id="df-out" role="img" aria-label="Input image blurred by the defocused PSF"></canvas></div><p class="hint" id="df-icap" style="margin-top:8px"></p></div>
@@ -1408,12 +1421,20 @@ for(const[k,r,nb]of pairs){for(const id of[r,nb])$(id).addEventListener('input',
 $('mat').addEventListener('change',e=>{S.mat=e.target.value;sync();update()});
 for(const id of['l1','l2'])$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>0){S[id]=v;update()}});
 $('exag').addEventListener('change',e=>{S.exag=e.target.checked;update()});
+{const zc=$('zb').closest('.card'),zr=new ResizeObserver(()=>requestAnimationFrame(zFit));for(const c of zc.parentElement.children)if(c!==zc)for(const e of c.children)zr.observe(e)}
 $('plog').checked=!!S.log;$('plog').addEventListener('change',e=>{S.log=e.target.checked;save();drawPsfP()});
 $('reset').addEventListener('click',()=>{S={...DEF};sync();update()});
 $('ctl').addEventListener('submit',e=>e.preventDefault());
 
 const f3=v=>{const a=Math.abs(v);return a===0?'0':a>=100?v.toFixed(0):a>=10?v.toFixed(1):a>=1?v.toFixed(2):a>=0.01?v.toFixed(3):v.toPrecision(2)};
 const nmS=mm=>{const v=mm*1e6;return Math.abs(v)>=1e4?f3(v/1000)+' µm':f3(v)+' nm'};
+const ZN=j=>{if(j<=NAMES.length)return NAMES[j-1];const{n,m}=noll(j),base=m===0?4:m===1?3:m,k=(n-base)/2+1,ord=k<=4?['','2nd ','3rd ','4th '][k-1]:k+'th ',fam=['spherical','coma','astig.','trefoil',k>1?'quadraf.':'quadrafoil','pentafoil','hexafoil','heptafoil','octafoil'][m],ev=j%2===0,sf=m===0?'':(m===2||m===4)?(ev?' 0°':' 45°'):(ev?' X':' Y'),s=ord+fam+sf;return s[0].toUpperCase()+s.slice(1)};
+function zFit(){const sc=$('zsc');if(!sc)return;const card=sc.closest('.card'),cr=card.getBoundingClientRect();if(!cr.width)return;
+ const sib=[...card.parentElement.children].filter(c=>c!==card&&Math.abs(c.getBoundingClientRect().top-cr.top)<2);
+ let h=480;if(sib.length){const nat=c=>c.lastElementChild.getBoundingClientRect().bottom-c.getBoundingClientRect().top+parseFloat(getComputedStyle(c).paddingBottom);
+  h=Math.max(...sib.map(nat))-(sc.getBoundingClientRect().top-cr.top)-parseFloat(getComputedStyle(card).paddingBottom)}
+ sc.style.maxHeight=Math.max(150,Math.floor(h))+'px';zFade()}
+function zFade(){const sc=$('zsc');if(sc)sc.classList.toggle('fade',sc.scrollTop+sc.clientHeight<sc.scrollHeight-2)}
 const lenS=mm=>Math.abs(mm)>=1?f3(mm)+' mm':f3(mm*1000)+' µm';
 const NAMES=['Piston','Tilt X','Tilt Y','Defocus','Astig. 45°','Astig. 0°','Coma Y','Coma X','Trefoil Y','Trefoil X','Spherical','2nd astig. 0°','2nd astig. 45°','Quadrafoil 0°','Quadrafoil 45°','2nd coma X','2nd coma Y','2nd trefoil X','2nd trefoil Y','Pentafoil X','Pentafoil Y','2nd spherical'];
 let R=null,Tgt=null,Disp=null,anim=0;
@@ -1437,13 +1458,13 @@ function update(){
  if(sig>0.25)w.push('WFE > λ/4: the Maréchal approximation is no longer reliable.');
  $('warn').textContent=w.join(' ');
  // Zernike bars
- const z=R.z.map(v=>v*1e6),mx=Math.max(1e-12,...z.slice(4,22).map(Math.abs));
+ const z=R.z.map(v=>v*1e6),mx=Math.max(1e-12,...z.slice(4,36).map(Math.abs));
  const grp=(f)=>Math.sqrt(z.reduce((s,v,i)=>{const q=noll(i+1);return s+(i>=4&&f(q.n,q.m)?v*v:0)},0));
  const G=[['Spherical',grp((n,m)=>m===0)],['Coma',grp((n,m)=>m===1)],['Astigmatism',grp((n,m)=>m===2)],['Trefoil and higher',grp((n,m)=>m>=3)]];
  const gm=Math.max(1e-12,...G.map(x=>x[1]));
  const bar=(v,m,c)=>`<i style="left:0;width:${Math.min(100,Math.abs(v)/m*100)}%;background:${c}"></i>`;
  $('zb').innerHTML=G.map(x=>`<div class="zr gp"><span>${x[0]}</span><span class="tr">${bar(x[1],gm,'var(--acc)')}</span><span class="v num">${f3(x[1])}</span></div>`).join('')+'<div class="zsep"></div>'+
-  z.slice(4,22).map((v,i)=>`<div class="zr"><span>Z${i+5} ${NAMES[i+4]}</span><span class="tr">${bar(v,mx,v<0?'var(--blue)':'var(--ink)')}</span><span class="v num">${Math.abs(v)<1e-6*mx?'≈ 0':f3(v)}</span></div>`).join('');
+  '<div class="zsc" id="zsc" tabindex="0" aria-label="Zernike coefficients Z5 to Z36">'+z.slice(4,36).map((v,i)=>`<div class="zr" data-j="${i+5}"><span>Z${i+5} ${ZN(i+5)}</span><span class="tr">${bar(v,mx,v<0?'var(--blue)':'var(--ink)')}</span><span class="v num">${Math.abs(v)<1e-6*mx?'≈ 0':f3(v)}</span></div>`).join('')+'</div>';$('zsc').addEventListener('scroll',zFade,{passive:true});zFit();
  // Seidel table
  const sd=R.seid,ex={sph:Math.abs(z[10]),coma:Math.abs(z[6]),ast:Math.abs(z[5])};
  const dev=(a,b)=>b<1e-9&&a<1e-9?'—':((a-b)/Math.max(b,1e-12)*100).toFixed(1)+' %';
@@ -1459,6 +1480,13 @@ function update(){
   $('chCap').textContent=`Band ${S.l1}–${S.l2} µm, ${GLASS[S.mat].name} dispersion`}
  else $('chCap').textContent='Pick a catalogue glass to get chromatic effects.';
  $('geo').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="r num" style="white-space:normal">${r[1]}</td></tr>`).join('');
+ {const t=p.t,n=p.n,th=p.th*Math.PI/180,N=p.N,K=t*(n*n-1)/n**3,W222=K*th*th/(8*N*N),W131=K*th/(16*N**3),W040=K/(128*N**4),dz=t*(n-1)/n,st=Math.sin(th),ct=Math.cos(th);
+  const set=(id,h)=>{$(id).innerHTML=h};
+  set('rt-dz',lenS(dz));set('rt-dy',p.th>0?lenS(t*st*(1-ct/Math.sqrt(n*n-st*st))):'0 (not tilted)');set('rt-ast',p.th>0?lenS(t*th*th*(n*n-1)/n**3):'0');
+  set('rt-w222',`${nmS(W222/(2*Math.sqrt(6)))} RMS<br><small>W₂₂₂ ${nmS(W222)}</small>`);set('rt-w131',`${nmS(W131/(6*Math.sqrt(2)))} RMS<br><small>W₁₃₁ ${nmS(W131)}</small>`);set('rt-w040',`${nmS(W040/(6*Math.sqrt(5)))} RMS<br><small>W₀₄₀ ${nmS(W040)}</small>`);
+  set('rt-def',`${nmS(dz/(16*Math.sqrt(3)*N*N))} RMS`);
+  if(S.mat!=='man'){const a=nGlass(S.mat,S.l1),b=nGlass(S.mat,S.l2),D=m=>t*st*(1-ct/Math.sqrt(m*m-st*st));set('rt-cz',`${lenS(Math.abs(t*(1/b-1/a)))}<br><small>${S.l1}–${S.l2} µm</small>`);set('rt-cy',p.th>0?lenS(Math.abs(D(a)-D(b))):'0 (not tilted)')}
+  else{set('rt-cz','pick a catalogue glass');set('rt-cy','—')}}
  $('sCap').textContent=`At the plane of smallest spot. Circle: Airy radius ${f3(airy)} µm.`;
  Tgt={t:p.t,th:p.th,d:S.d,n:p.n,Nd:S.exag?Math.min(p.N,4):p.N};
  if(!Disp||matchMedia('(prefers-reduced-motion: reduce)').matches)Disp={...Tgt};
@@ -1565,7 +1593,7 @@ colors();sync();update();
 {
 const $=id=>document.getElementById(id);
 const PI=Math.PI,TAU=2*PI;
-const DEF={N:17.75,lam:1,dz:1,c:15,norm:false,log:false,zs:null,ext:true,img:'usaf',fov:1000,st2:false};
+const DEF={N:17.75,lam:1,dz:1,c:15,norm:false,log:false,sd:1,ext:true,img:'usaf',fov:1000,st2:false};
 let P={...DEF};
 try{const s=JSON.parse(localStorage.getItem('optDef1')||'null');if(s)P={...DEF,...s}}catch(e){}
 const save=()=>{try{localStorage.setItem('optDef1',JSON.stringify(P))}catch(e){}};
@@ -1602,7 +1630,8 @@ function figs(g){const S=Math.exp(-((TAU*g.sd/g.lam)**2)),Sx=onAxis(g,g.dz,nsFor
 
 // ---------- caustic map ----------
 let CAU=null;
-function ranges(g){let zm=Math.max(3*g.dofR,1.6*g.dofG,1e-6);if(P.ext||g.dz<=4*zm)zm=Math.max(zm,1.15*g.dz);const rm=Math.max(1.1*zm*g.tu,3.2*g.lam*g.N,0.65*g.c);return{zm,rm}}
+let ZL=null;
+function ranges(g){let zm=Math.max(3*g.dofR,1.6*g.dofG,1e-6);if(P.ext||g.dz<=4*zm)zm=Math.max(zm,1.15*g.dz);if(ZL)zm=ZL;const rm=Math.max(1.1*zm*g.tu,3.2*g.lam*g.N,0.65*g.c);return{zm,rm}}
 function cauCalc(g){{const{zm,rm}=ranges(g);if(needNs(g,zm,rm)>NSMAX){const nz=420,nr=110,I=new Float32Array(nz*nr);for(let q=0;q<nz;q++){const z=-zm+(q+0.5)/nz*2*zm;for(let j=0;j<nr;j++)I[q*nr+j]=geoI(g,(j+0.5)/nr*rm,z)}CAU={I,nz,nr,zm,rm,geo:true};return}}const{zm,rm}=ranges(g),ns=nsFor(g,zm,rm),nz=ns>1200?300:420,nr=ns>1200?90:110,kk=TAU/g.lam,sq=new Float64Array(ns),J=new Float64Array(nr*ns),Er=new Float64Array(ns),Ei=new Float64Array(ns),I=new Float32Array(nz*nr);
  for(let i=0;i<ns;i++)sq[i]=Math.sqrt((i+0.5)/ns);
  for(let j=0;j<nr;j++){const v=kk*g.NA*(j+0.5)/nr*rm;for(let i=0;i<ns;i++)J[j*ns+i]=J0(v*sq[i])}
@@ -1623,15 +1652,14 @@ function cauDraw(g){const c=$('df-cau');if(!c.clientWidth||!CAU)return;const{w,h
  x.strokeStyle='rgba(255,255,255,.75)';x.setLineDash([6*dpr,5*dpr]);x.beginPath();x.moveTo(X(-zm),Y(zm*g.tu));x.lineTo(X(zm),Y(-zm*g.tu));x.moveTo(X(-zm),Y(-zm*g.tu));x.lineTo(X(zm),Y(zm*g.tu));x.stroke();
  x.strokeStyle='#b06cff';x.setLineDash([]);x.lineWidth=2*dpr;x.strokeRect(X(-g.dofG),Y(g.c/2),X(g.dofG)-X(-g.dofG),Y(-g.c/2)-Y(g.c/2));
  x.fillStyle='rgba(255,210,31,.13)';x.fillRect(X(-g.dofR),m.t,X(g.dofR)-X(-g.dofR),H);x.strokeStyle='#ffd21f';x.lineWidth=2*dpr;x.beginPath();for(const s of[-1,1]){x.moveTo(X(s*g.dofR),m.t);x.lineTo(X(s*g.dofR),m.t+H)}x.stroke();
- if(g.dz<=zm){x.strokeStyle='#7fe0ff';x.lineWidth=2*dpr;x.beginPath();x.moveTo(X(g.dz),m.t);x.lineTo(X(g.dz),m.t+H);x.stroke()}
- {const zs=scanZ(g);if(Math.abs(zs)<=zm){x.strokeStyle='#fff';x.lineWidth=2*dpr;x.beginPath();x.moveTo(X(zs),m.t);x.lineTo(X(zs),m.t+H);x.stroke();x.fillStyle='#fff';for(const yy of[m.t,m.t+H]){x.beginPath();x.moveTo(X(zs)-6*dpr,yy);x.lineTo(X(zs)+6*dpr,yy);x.lineTo(X(zs),yy+(yy===m.t?8:-8)*dpr);x.fill()}}}
+ {const zs=scanZ(g);if(Math.abs(zs)<=zm){x.strokeStyle='#7fe0ff';x.lineWidth=2.5*dpr;x.beginPath();x.moveTo(X(zs),m.t);x.lineTo(X(zs),m.t+H);x.stroke();x.fillStyle='#7fe0ff';for(const yy of[m.t,m.t+H]){x.beginPath();x.moveTo(X(zs)-6*dpr,yy);x.lineTo(X(zs)+6*dpr,yy);x.lineTo(X(zs),yy+(yy===m.t?8:-8)*dpr);x.fill()}}}
  x.restore();CAU.map={l:m.l/dpr,W:W/dpr,zm};
  const[zu,zf]=unit(zm),[ru,rf]=unit(rm);x.fillStyle='#ccc';x.font=`${12*dpr}px UIsym,KaTeX_Main,serif`;x.textAlign='center';
  const sz=nice(2*zm*zf);for(let t=-Math.floor(zm*zf/sz)*sz;t<=zm*zf+1e-9;t+=sz)x.fillText(`${+t.toPrecision(4)}`,X(t/zf),h-m.b+16*dpr);x.fillText(`defocus z (${zu})`,m.l+W/2,h-4*dpr);
  x.textAlign='right';const sr=nice(2*rm*rf);for(let t=-Math.floor(rm*rf/sr)*sr;t<=rm*rf+1e-9;t+=sr)x.fillText(`${+t.toPrecision(4)}`,m.l-6*dpr,Y(t/rf)+4*dpr);
  x.save();x.translate(14*dpr,m.t+H/2);x.rotate(-PI/2);x.textAlign='center';x.fillText(`radius (${ru})`,0,0);x.restore();
  x.textAlign='left';x.fillStyle='#ffd21f';x.fillText(`λ/4: ±${len(g.dofR)}`,Math.min(X(g.dofR)+6*dpr,w-110*dpr),m.t+16*dpr);{const t=`c = ${len(g.c)}: ±${len(g.dofG)}`,tx=Math.min(X(g.dofG)+6*dpr,w-160*dpr),ty=Math.max(m.t+34*dpr,Y(g.c/2)-8*dpr),tw=x.measureText(t).width;x.fillStyle='rgba(0,0,0,.65)';x.fillRect(tx-3*dpr,ty-13*dpr,tw+6*dpr,17*dpr);x.fillStyle='#c79bff';x.fillText(t,tx,ty)}
- x.fillStyle='#7fe0ff';if(g.dz<=zm)x.fillText(`Δz ${len(g.dz)}`,Math.min(X(g.dz)+6*dpr,w-90*dpr),m.t+H-8*dpr);else{x.textAlign='right';x.fillText(`Δz = ${len(g.dz)} is off the map →`,m.l+W-6*dpr,m.t+H-8*dpr)}
+ x.fillStyle='#7fe0ff';if(g.dz<=zm){const xs=X(scanZ(g));if(xs>m.l+W-100*dpr){x.textAlign='right';x.fillText(`Δz ${len(g.dz)}`,xs-8*dpr,m.t+H-12*dpr);x.textAlign='center'}else{x.textAlign='left';x.fillText(`Δz ${len(g.dz)}`,xs+8*dpr,m.t+H-12*dpr);x.textAlign='center'}}else{x.textAlign='right';x.fillText(`Δz = ${len(g.dz)} is off the map →`,m.l+W-6*dpr,m.t+H-8*dpr)}
  $('df-cap').textContent=`F/${P.N}, λ = ${P.lam} µm, sin u = 1/2N. Radius stretched ×${f3((2*zm)/(2*rm)*(H/W))} relative to z. ${P.norm?'Each plane normalised to its own peak.':'Intensity normalised to the in-focus peak.'}${CAU.geo?' Defocus of many waves: the map uses the geometric (ray) model.':''}${!P.norm&&zm>30*g.dofR?' Tick “Normalise each plane” to see the beam far from focus.':''}`}
 
 // ---------- Strehl vs defocus ----------
@@ -1659,9 +1687,8 @@ function proDraw(g){const s=$('df-pro'),W=s.clientWidth,H=s.clientHeight;if(!W)r
  h+=`<text class="lb" x="${W-m.r}" y="14" text-anchor="end">${lg}</text>`;s.innerHTML=h}
 
 // ---------- scan plane ----------
-function scanZ(g){const{zm}=ranges(g);let z=P.zs;if(z===null||z===undefined)z=g.dz<=zm?g.dz:0;return Math.max(-zm,Math.min(zm,z))}
-function scanUI(g){const{zm}=ranges(g),z=scanZ(g),r=$('df-SR'),n=$('df-SN');r.min=-zm*1000;r.max=zm*1000;r.step=zm*1000/500;r.value=z*1000;if(document.activeElement!==n)n.value=+(z*1000).toPrecision(4)}
-function psfDraw(g){const c=$('df-psf');if(!c.clientWidth)return;scanUI(g);const z=scanZ(g),{rm}=ranges(g),{w,h,dpr}=fit(c),x=c.getContext('2d'),half=rm,nr=320,rs=Array.from({length:nr},(_,i)=>i/(nr-1)*half*1.45),ns=nsFor(g,Math.abs(z),half*1.45),I=profile(g,z,rs,ns);
+function scanZ(g){return(P.sd<0?-1:1)*g.dz}
+function psfDraw(g){const c=$('df-psf');if(!c.clientWidth)return;const z=scanZ(g),{rm}=ranges(g),{w,h,dpr}=fit(c),x=c.getContext('2d'),half=rm,nr=320,rs=Array.from({length:nr},(_,i)=>i/(nr-1)*half*1.45),ns=nsFor(g,Math.abs(z),half*1.45),I=profile(g,z,rs,ns);
  let pk=0;for(const v of I)pk=Math.max(pk,v);const nm0=P.norm?(pk||1):1,dr=rs[1]-rs[0],at=r=>{const f=r/dr,i=Math.floor(f);if(i>=nr-1)return 0;return(I[i]*(1-(f-i))+I[i+1]*(f-i))/nm0};
  const nd=220,o=document.createElement('canvas');o.width=o.height=nd;const ox=o.getContext('2d'),img=ox.createImageData(nd,nd);
  for(let j=0;j<nd;j++)for(let i=0;i<nd;i++){const u=-half+(i+0.5)/nd*2*half,v=-half+(j+0.5)/nd*2*half,val=at(Math.hypot(u,v)),cl=inf(P.log?(Math.log10(Math.max(val,1e-4))+4)/4:Math.sqrt(Math.min(1,val))),q=4*(j*nd+i);img.data[q]=cl[0];img.data[q+1]=cl[1];img.data[q+2]=cl[2];img.data[q+3]=255}
@@ -1673,8 +1700,8 @@ function psfDraw(g){const c=$('df-psf');if(!c.clientWidth)return;scanUI(g);const
  // figures
  const kk=TAU/g.lam,tot=4*PI/((kk*g.NA)**2),ne=240,re=g.c/2;let ee=0;{const rr=Array.from({length:ne},(_,i)=>(i+0.5)/ne*re),Ie=profile(g,z,rr,nsFor(g,Math.abs(z),re));for(let i=0;i<ne;i++)ee+=Ie[i]*TAU*rr[i]*(re/ne)}ee/=tot;
  const S=onAxis(g,z,nsFor(g,Math.abs(z),0)),sd=g.k*Math.abs(z);
- $('df-sh').textContent=`Scan plane z = ${len(z)}`;
- $('df-skf').innerHTML=[['Scan plane z',len(z),Math.abs(z)<=g.dofR?'inside the λ/4 depth of focus':'outside the λ/4 depth of focus'],['Strehl (on axis)',pc(S),`peak ${pc(pk)} of in-focus`],['RMS WFE',nm(sd),`${f3(sd/g.lam)} λ`],['Geometric blur Ø',len(2*Math.abs(z)*g.tu),`Airy Ø ${len(2.44*g.lam*g.N)}`],['Energy inside c',pc(Math.min(1,ee)),`disc Ø ${len(g.c)}`],['Within ±cN?',Math.abs(z)<=g.dofG?'Yes':'No',`±${len(g.dofG)}`]].map(r=>`<div><span>${r[0]}</span><b class="num">${r[1]}</b><span>${r[2]}</span></div>`).join('')}
+ $('df-sh').textContent=`Image at Δz = ${len(Math.abs(z))}`;
+ $('df-skf').innerHTML=[['Δz',len(Math.abs(z)),Math.abs(z)<=g.dofR?'inside the λ/4 depth of focus':'outside the λ/4 depth of focus'],['Strehl (on axis)',pc(S),`peak ${pc(pk)} of in-focus`],['RMS WFE',nm(sd),`${f3(sd/g.lam)} λ`],['Geometric blur Ø',len(2*Math.abs(z)*g.tu),`Airy Ø ${len(2.44*g.lam*g.N)}`],['Energy inside c',pc(Math.min(1,ee)),`disc Ø ${len(g.c)}`],['Within ±cN?',Math.abs(z)<=g.dofG?'Yes':'No',`±${len(g.dofG)}`]].map(r=>`<div><span>${r[0]}</span><b class="num">${r[1]}</b><span>${r[2]}</span></div>`).join('')}
 // ---------- image blurred by the scan-plane PSF ----------
 const NI=256,NQ=512;
 function fft1(re,im,o,st,n,inv){for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){const a=o+i*st,c=o+j*st;let t=re[a];re[a]=re[c];re[c]=t;t=im[a];im[a]=im[c];im[c]=t}}
@@ -1707,8 +1734,8 @@ function imgDraw(g){const ci=$('df-in'),co=$('df-out');if(!ci.clientWidth)return
  if(ks>0)for(let q=0;q<kr.length;q++)kr[q]/=ks;fft2(kr,ki,NQ,false);
  const re=new Float64Array(NQ*NQ),im=new Float64Array(NQ*NQ);for(let q=0;q<re.length;q++){const a=IMGF.re[q],b=IMGF.im[q],c=kr[q],d=ki[q];re[q]=a*c-b*d;im[q]=a*d+b*c}fft2(re,im,NQ,true);
  const o=(NQ-NI)/2,n2=NQ*NQ;OUT=new Float32Array(NI*NI);let mo=0,mi=0;for(let j=0;j<NI;j++)for(let i=0;i<NI;i++){const v=Math.max(0,re[(j+o)*NQ+i+o]/n2);OUT[j*NI+i]=v;if(v>mo)mo=v}for(const v of IMG)if(v>mi)mi=v;
- grayDraw(ci,IMG,mi||1,g,'');grayDraw(co,OUT,P.st2?(mo||1):(mi||1),g,`z = ${len(z)}${P.st2?' · stretched ×'+f3((mi||1)/(mo||1)):''}`);
- $('df-oh').textContent=`After defocus, z = ${len(z)}`;
+ grayDraw(ci,IMG,mi||1,g,'');grayDraw(co,OUT,P.st2?(mo||1):(mi||1),g,`Δz = ${len(Math.abs(z))}${P.st2?' · stretched ×'+f3((mi||1)/(mo||1)):''}`);
+ $('df-oh').textContent=`After defocus, Δz = ${len(Math.abs(z))}`;$('df-iname').textContent=P.img==='up'&&UPL?`${UPL.fname||'Your image'} · ${UPL.width} × ${UPL.height} px, centre square resampled to ${NI} × ${NI}`:'';
  $('df-icap').textContent=`Image ${P.fov} µm wide, ${NI} × ${NI} pixels of ${f3(P.fov/NI)} µm. Airy diameter ${len(2.44*g.lam*g.N)} = ${f3(2.44*g.lam*g.N*1000/(P.fov/NI))} pixels; geometric blur at z: ${len(2*Math.abs(z)*g.tu)}. The PSF is sampled at the pixel centres${P.fov/NI>1.22*g.lam*g.N*1000?': the image pixels are coarser than the Airy core, so in focus the PSF is under-resolved':''}.`}
 // ---------- controls ----------
 const pairs=[['N','df-FR','df-FN'],['lam','df-LR','df-LN'],['dz','df-ZR','df-ZN'],['c','df-CR','df-CN']];
@@ -1716,23 +1743,23 @@ const zS=v=>v>0?Math.log10(v):-3.2,zV=s=>s<-3?0:+(10**s).toPrecision(3);
 function sync(){for(const[k,r,n]of pairs){$(r).value=k==='dz'?zS(P[k]):P[k];$(n).value=P[k]}$('df-ext').checked=P.ext;$('df-norm').checked=P.norm;$('df-log').checked=P.log}
 let pend=0,heavy=false;
 function upd(full){save();const g=geo();figs(g);if(full)heavy=true;if(!pend)pend=requestAnimationFrame(()=>{pend=0;const g=geo();if(heavy){cauCalc(g);heavy=false}cauDraw(g);strDraw(g);proDraw(g);psfDraw(g);imgDraw(g)})}
-for(const[k,r,n]of pairs)for(const id of[r,n])$(id).addEventListener('input',e=>{let v=parseFloat(String(e.target.value).replace(',','.'));if(k==='dz'&&id===r)v=zV(v);if(!isFinite(v)||v<0||((k==='N'||k==='lam')&&v<=0))return;P[k]=v;if(id===r)$(n).value=v;else $(r).value=k==='dz'?zS(v):v;if(k==='c'&&P.img==='fib')IMG=null;upd(k!=='c'||true)});
-$('df-ext').addEventListener('change',e=>{P.ext=e.target.checked;upd(true)});
+for(const[k,r,n]of pairs)for(const id of[r,n])$(id).addEventListener('input',e=>{let v=parseFloat(String(e.target.value).replace(',','.'));if(k==='dz'&&id===r)v=zV(v);if(!isFinite(v)||v<0||((k==='N'||k==='lam')&&v<=0))return;P[k]=v;ZL=null;if(k==='dz')P.sd=1;if(id===r)$(n).value=v;else $(r).value=k==='dz'?zS(v):v;if(k==='c'&&P.img==='fib')IMG=null;upd(k!=='c'||true)});
+$('df-ext').addEventListener('change',e=>{P.ext=e.target.checked;ZL=null;upd(true)});
 $('df-norm').addEventListener('change',e=>{P.norm=e.target.checked;upd(false)});
 $('df-log').addEventListener('change',e=>{P.log=e.target.checked;upd(false)});
-$('df-rst').addEventListener('click',()=>{P={...DEF};sync();upd(true)});
+$('df-rst').addEventListener('click',()=>{P={...DEF};ZL=null;sync();upd(true)});
 sync();upd(true);
 const ro=new ResizeObserver(()=>upd(false));for(const id of['df-cau','df-str','df-pro','df-psf','df-out'])ro.observe($(id));
-{const c=$('df-cau');c.style.cursor='ew-resize';c.style.touchAction='none';let dn=false;const setZ=e=>{if(!CAU||!CAU.map)return;const b=c.getBoundingClientRect(),m=CAU.map,f=(e.clientX-b.left-m.l)/m.W;P.zs=Math.max(-m.zm,Math.min(m.zm,-m.zm+f*2*m.zm));upd(false)};
+{const c=$('df-cau');c.style.cursor='ew-resize';c.style.touchAction='none';let dn=false;const setZ=e=>{if(!CAU||!CAU.map)return;const b=c.getBoundingClientRect(),m=CAU.map,f=(e.clientX-b.left-m.l)/m.W,z=Math.max(-m.zm,Math.min(m.zm,-m.zm+f*2*m.zm));ZL=m.zm;P.sd=z<0?-1:1;P.dz=+Math.abs(z).toPrecision(3);$('df-ZN').value=P.dz;$('df-ZR').value=zS(P.dz);upd(false)};
  c.addEventListener('pointerdown',e=>{dn=true;c.setPointerCapture(e.pointerId);setZ(e)});c.addEventListener('pointermove',e=>{if(dn)setZ(e)});c.addEventListener('pointerup',()=>dn=false);c.addEventListener('pointercancel',()=>dn=false)}
-$('df-SR').addEventListener('input',e=>{P.zs=+e.target.value/1000;upd(false)});
-$('df-SN').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(isFinite(v)){P.zs=v/1000;upd(false)}});
 $('df-img').value=P.img==='up'?'usaf':P.img;if(P.img==='up')P.img='usaf';$('df-fov').value=P.fov;$('df-str2').checked=P.st2;
 $('df-img').addEventListener('change',e=>{if(e.target.value==='up'){$('df-up').click();return}P.img=e.target.value;IMG=null;upd(false)});
-$('df-up').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f){$('df-img').value=P.img;return}const im=new Image();im.onload=()=>{UPL=im;P.img='up';IMG=null;upd(false)};im.src=URL.createObjectURL(f)});
+function loadImg(f){if(!f||!/^image\//.test(f.type)){$('df-img').value=P.img;return}const im=new Image();im.onload=()=>{UPL=im;UPL.fname=f.name;P.img='up';$('df-img').value='up';IMG=null;upd(false)};im.onerror=()=>{$('df-iname').textContent='This file could not be read as an image.';$('df-img').value=P.img};im.src=URL.createObjectURL(f)}
+$('df-up').addEventListener('change',e=>{loadImg(e.target.files&&e.target.files[0]);e.target.value=''});
+$('df-load').addEventListener('click',()=>$('df-up').click());
+{const d=$('df-drop');d.addEventListener('click',()=>$('df-up').click());for(const ev of['dragenter','dragover'])d.addEventListener(ev,e=>{e.preventDefault();d.classList.add('over')});for(const ev of['dragleave','drop'])d.addEventListener(ev,()=>d.classList.remove('over'));d.addEventListener('drop',e=>{e.preventDefault();loadImg(e.dataTransfer.files&&e.dataTransfer.files[0])})}
 $('df-fov').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(isFinite(v)&&v>0){P.fov=v;if(P.img==='fib')IMG=null;upd(false)}});
 $('df-str2').addEventListener('change',e=>{P.st2=e.target.checked;upd(false)});
-$('df-S0').addEventListener('click',()=>{P.zs=0;upd(false)});$('df-SZ').addEventListener('click',()=>{P.zs=null;upd(false)});
 }
 
 </script>

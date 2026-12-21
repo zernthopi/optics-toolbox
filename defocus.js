@@ -1,7 +1,7 @@
 {
 const $=id=>document.getElementById(id);
 const PI=Math.PI,TAU=2*PI;
-const DEF={N:17.75,lam:1,dz:1,c:15,norm:false,log:false,zs:null,ext:true,img:'usaf',fov:1000,st2:false};
+const DEF={N:17.75,lam:1,dz:1,c:15,norm:false,log:false,sd:1,ext:true,img:'usaf',fov:1000,st2:false};
 let P={...DEF};
 try{const s=JSON.parse(localStorage.getItem('optDef1')||'null');if(s)P={...DEF,...s}}catch(e){}
 const save=()=>{try{localStorage.setItem('optDef1',JSON.stringify(P))}catch(e){}};
@@ -38,7 +38,8 @@ function figs(g){const S=Math.exp(-((TAU*g.sd/g.lam)**2)),Sx=onAxis(g,g.dz,nsFor
 
 // ---------- caustic map ----------
 let CAU=null;
-function ranges(g){let zm=Math.max(3*g.dofR,1.6*g.dofG,1e-6);if(P.ext||g.dz<=4*zm)zm=Math.max(zm,1.15*g.dz);const rm=Math.max(1.1*zm*g.tu,3.2*g.lam*g.N,0.65*g.c);return{zm,rm}}
+let ZL=null;
+function ranges(g){let zm=Math.max(3*g.dofR,1.6*g.dofG,1e-6);if(P.ext||g.dz<=4*zm)zm=Math.max(zm,1.15*g.dz);if(ZL)zm=ZL;const rm=Math.max(1.1*zm*g.tu,3.2*g.lam*g.N,0.65*g.c);return{zm,rm}}
 function cauCalc(g){{const{zm,rm}=ranges(g);if(needNs(g,zm,rm)>NSMAX){const nz=420,nr=110,I=new Float32Array(nz*nr);for(let q=0;q<nz;q++){const z=-zm+(q+0.5)/nz*2*zm;for(let j=0;j<nr;j++)I[q*nr+j]=geoI(g,(j+0.5)/nr*rm,z)}CAU={I,nz,nr,zm,rm,geo:true};return}}const{zm,rm}=ranges(g),ns=nsFor(g,zm,rm),nz=ns>1200?300:420,nr=ns>1200?90:110,kk=TAU/g.lam,sq=new Float64Array(ns),J=new Float64Array(nr*ns),Er=new Float64Array(ns),Ei=new Float64Array(ns),I=new Float32Array(nz*nr);
  for(let i=0;i<ns;i++)sq[i]=Math.sqrt((i+0.5)/ns);
  for(let j=0;j<nr;j++){const v=kk*g.NA*(j+0.5)/nr*rm;for(let i=0;i<ns;i++)J[j*ns+i]=J0(v*sq[i])}
@@ -59,15 +60,14 @@ function cauDraw(g){const c=$('df-cau');if(!c.clientWidth||!CAU)return;const{w,h
  x.strokeStyle='rgba(255,255,255,.75)';x.setLineDash([6*dpr,5*dpr]);x.beginPath();x.moveTo(X(-zm),Y(zm*g.tu));x.lineTo(X(zm),Y(-zm*g.tu));x.moveTo(X(-zm),Y(-zm*g.tu));x.lineTo(X(zm),Y(zm*g.tu));x.stroke();
  x.strokeStyle='#b06cff';x.setLineDash([]);x.lineWidth=2*dpr;x.strokeRect(X(-g.dofG),Y(g.c/2),X(g.dofG)-X(-g.dofG),Y(-g.c/2)-Y(g.c/2));
  x.fillStyle='rgba(255,210,31,.13)';x.fillRect(X(-g.dofR),m.t,X(g.dofR)-X(-g.dofR),H);x.strokeStyle='#ffd21f';x.lineWidth=2*dpr;x.beginPath();for(const s of[-1,1]){x.moveTo(X(s*g.dofR),m.t);x.lineTo(X(s*g.dofR),m.t+H)}x.stroke();
- if(g.dz<=zm){x.strokeStyle='#7fe0ff';x.lineWidth=2*dpr;x.beginPath();x.moveTo(X(g.dz),m.t);x.lineTo(X(g.dz),m.t+H);x.stroke()}
- {const zs=scanZ(g);if(Math.abs(zs)<=zm){x.strokeStyle='#fff';x.lineWidth=2*dpr;x.beginPath();x.moveTo(X(zs),m.t);x.lineTo(X(zs),m.t+H);x.stroke();x.fillStyle='#fff';for(const yy of[m.t,m.t+H]){x.beginPath();x.moveTo(X(zs)-6*dpr,yy);x.lineTo(X(zs)+6*dpr,yy);x.lineTo(X(zs),yy+(yy===m.t?8:-8)*dpr);x.fill()}}}
+ {const zs=scanZ(g);if(Math.abs(zs)<=zm){x.strokeStyle='#7fe0ff';x.lineWidth=2.5*dpr;x.beginPath();x.moveTo(X(zs),m.t);x.lineTo(X(zs),m.t+H);x.stroke();x.fillStyle='#7fe0ff';for(const yy of[m.t,m.t+H]){x.beginPath();x.moveTo(X(zs)-6*dpr,yy);x.lineTo(X(zs)+6*dpr,yy);x.lineTo(X(zs),yy+(yy===m.t?8:-8)*dpr);x.fill()}}}
  x.restore();CAU.map={l:m.l/dpr,W:W/dpr,zm};
  const[zu,zf]=unit(zm),[ru,rf]=unit(rm);x.fillStyle='#ccc';x.font=`${12*dpr}px UIsym,KaTeX_Main,serif`;x.textAlign='center';
  const sz=nice(2*zm*zf);for(let t=-Math.floor(zm*zf/sz)*sz;t<=zm*zf+1e-9;t+=sz)x.fillText(`${+t.toPrecision(4)}`,X(t/zf),h-m.b+16*dpr);x.fillText(`defocus z (${zu})`,m.l+W/2,h-4*dpr);
  x.textAlign='right';const sr=nice(2*rm*rf);for(let t=-Math.floor(rm*rf/sr)*sr;t<=rm*rf+1e-9;t+=sr)x.fillText(`${+t.toPrecision(4)}`,m.l-6*dpr,Y(t/rf)+4*dpr);
  x.save();x.translate(14*dpr,m.t+H/2);x.rotate(-PI/2);x.textAlign='center';x.fillText(`radius (${ru})`,0,0);x.restore();
  x.textAlign='left';x.fillStyle='#ffd21f';x.fillText(`λ/4: ±${len(g.dofR)}`,Math.min(X(g.dofR)+6*dpr,w-110*dpr),m.t+16*dpr);{const t=`c = ${len(g.c)}: ±${len(g.dofG)}`,tx=Math.min(X(g.dofG)+6*dpr,w-160*dpr),ty=Math.max(m.t+34*dpr,Y(g.c/2)-8*dpr),tw=x.measureText(t).width;x.fillStyle='rgba(0,0,0,.65)';x.fillRect(tx-3*dpr,ty-13*dpr,tw+6*dpr,17*dpr);x.fillStyle='#c79bff';x.fillText(t,tx,ty)}
- x.fillStyle='#7fe0ff';if(g.dz<=zm)x.fillText(`Δz ${len(g.dz)}`,Math.min(X(g.dz)+6*dpr,w-90*dpr),m.t+H-8*dpr);else{x.textAlign='right';x.fillText(`Δz = ${len(g.dz)} is off the map →`,m.l+W-6*dpr,m.t+H-8*dpr)}
+ x.fillStyle='#7fe0ff';if(g.dz<=zm){const xs=X(scanZ(g));if(xs>m.l+W-100*dpr){x.textAlign='right';x.fillText(`Δz ${len(g.dz)}`,xs-8*dpr,m.t+H-12*dpr);x.textAlign='center'}else{x.textAlign='left';x.fillText(`Δz ${len(g.dz)}`,xs+8*dpr,m.t+H-12*dpr);x.textAlign='center'}}else{x.textAlign='right';x.fillText(`Δz = ${len(g.dz)} is off the map →`,m.l+W-6*dpr,m.t+H-8*dpr)}
  $('df-cap').textContent=`F/${P.N}, λ = ${P.lam} µm, sin u = 1/2N. Radius stretched ×${f3((2*zm)/(2*rm)*(H/W))} relative to z. ${P.norm?'Each plane normalised to its own peak.':'Intensity normalised to the in-focus peak.'}${CAU.geo?' Defocus of many waves: the map uses the geometric (ray) model.':''}${!P.norm&&zm>30*g.dofR?' Tick “Normalise each plane” to see the beam far from focus.':''}`}
 
 // ---------- Strehl vs defocus ----------
@@ -95,9 +95,8 @@ function proDraw(g){const s=$('df-pro'),W=s.clientWidth,H=s.clientHeight;if(!W)r
  h+=`<text class="lb" x="${W-m.r}" y="14" text-anchor="end">${lg}</text>`;s.innerHTML=h}
 
 // ---------- scan plane ----------
-function scanZ(g){const{zm}=ranges(g);let z=P.zs;if(z===null||z===undefined)z=g.dz<=zm?g.dz:0;return Math.max(-zm,Math.min(zm,z))}
-function scanUI(g){const{zm}=ranges(g),z=scanZ(g),r=$('df-SR'),n=$('df-SN');r.min=-zm*1000;r.max=zm*1000;r.step=zm*1000/500;r.value=z*1000;if(document.activeElement!==n)n.value=+(z*1000).toPrecision(4)}
-function psfDraw(g){const c=$('df-psf');if(!c.clientWidth)return;scanUI(g);const z=scanZ(g),{rm}=ranges(g),{w,h,dpr}=fit(c),x=c.getContext('2d'),half=rm,nr=320,rs=Array.from({length:nr},(_,i)=>i/(nr-1)*half*1.45),ns=nsFor(g,Math.abs(z),half*1.45),I=profile(g,z,rs,ns);
+function scanZ(g){return(P.sd<0?-1:1)*g.dz}
+function psfDraw(g){const c=$('df-psf');if(!c.clientWidth)return;const z=scanZ(g),{rm}=ranges(g),{w,h,dpr}=fit(c),x=c.getContext('2d'),half=rm,nr=320,rs=Array.from({length:nr},(_,i)=>i/(nr-1)*half*1.45),ns=nsFor(g,Math.abs(z),half*1.45),I=profile(g,z,rs,ns);
  let pk=0;for(const v of I)pk=Math.max(pk,v);const nm0=P.norm?(pk||1):1,dr=rs[1]-rs[0],at=r=>{const f=r/dr,i=Math.floor(f);if(i>=nr-1)return 0;return(I[i]*(1-(f-i))+I[i+1]*(f-i))/nm0};
  const nd=220,o=document.createElement('canvas');o.width=o.height=nd;const ox=o.getContext('2d'),img=ox.createImageData(nd,nd);
  for(let j=0;j<nd;j++)for(let i=0;i<nd;i++){const u=-half+(i+0.5)/nd*2*half,v=-half+(j+0.5)/nd*2*half,val=at(Math.hypot(u,v)),cl=inf(P.log?(Math.log10(Math.max(val,1e-4))+4)/4:Math.sqrt(Math.min(1,val))),q=4*(j*nd+i);img.data[q]=cl[0];img.data[q+1]=cl[1];img.data[q+2]=cl[2];img.data[q+3]=255}
@@ -109,8 +108,8 @@ function psfDraw(g){const c=$('df-psf');if(!c.clientWidth)return;scanUI(g);const
  // figures
  const kk=TAU/g.lam,tot=4*PI/((kk*g.NA)**2),ne=240,re=g.c/2;let ee=0;{const rr=Array.from({length:ne},(_,i)=>(i+0.5)/ne*re),Ie=profile(g,z,rr,nsFor(g,Math.abs(z),re));for(let i=0;i<ne;i++)ee+=Ie[i]*TAU*rr[i]*(re/ne)}ee/=tot;
  const S=onAxis(g,z,nsFor(g,Math.abs(z),0)),sd=g.k*Math.abs(z);
- $('df-sh').textContent=`Scan plane z = ${len(z)}`;
- $('df-skf').innerHTML=[['Scan plane z',len(z),Math.abs(z)<=g.dofR?'inside the λ/4 depth of focus':'outside the λ/4 depth of focus'],['Strehl (on axis)',pc(S),`peak ${pc(pk)} of in-focus`],['RMS WFE',nm(sd),`${f3(sd/g.lam)} λ`],['Geometric blur Ø',len(2*Math.abs(z)*g.tu),`Airy Ø ${len(2.44*g.lam*g.N)}`],['Energy inside c',pc(Math.min(1,ee)),`disc Ø ${len(g.c)}`],['Within ±cN?',Math.abs(z)<=g.dofG?'Yes':'No',`±${len(g.dofG)}`]].map(r=>`<div><span>${r[0]}</span><b class="num">${r[1]}</b><span>${r[2]}</span></div>`).join('')}
+ $('df-sh').textContent=`Image at Δz = ${len(Math.abs(z))}`;
+ $('df-skf').innerHTML=[['Δz',len(Math.abs(z)),Math.abs(z)<=g.dofR?'inside the λ/4 depth of focus':'outside the λ/4 depth of focus'],['Strehl (on axis)',pc(S),`peak ${pc(pk)} of in-focus`],['RMS WFE',nm(sd),`${f3(sd/g.lam)} λ`],['Geometric blur Ø',len(2*Math.abs(z)*g.tu),`Airy Ø ${len(2.44*g.lam*g.N)}`],['Energy inside c',pc(Math.min(1,ee)),`disc Ø ${len(g.c)}`],['Within ±cN?',Math.abs(z)<=g.dofG?'Yes':'No',`±${len(g.dofG)}`]].map(r=>`<div><span>${r[0]}</span><b class="num">${r[1]}</b><span>${r[2]}</span></div>`).join('')}
 // ---------- image blurred by the scan-plane PSF ----------
 const NI=256,NQ=512;
 function fft1(re,im,o,st,n,inv){for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){const a=o+i*st,c=o+j*st;let t=re[a];re[a]=re[c];re[c]=t;t=im[a];im[a]=im[c];im[c]=t}}
@@ -143,8 +142,8 @@ function imgDraw(g){const ci=$('df-in'),co=$('df-out');if(!ci.clientWidth)return
  if(ks>0)for(let q=0;q<kr.length;q++)kr[q]/=ks;fft2(kr,ki,NQ,false);
  const re=new Float64Array(NQ*NQ),im=new Float64Array(NQ*NQ);for(let q=0;q<re.length;q++){const a=IMGF.re[q],b=IMGF.im[q],c=kr[q],d=ki[q];re[q]=a*c-b*d;im[q]=a*d+b*c}fft2(re,im,NQ,true);
  const o=(NQ-NI)/2,n2=NQ*NQ;OUT=new Float32Array(NI*NI);let mo=0,mi=0;for(let j=0;j<NI;j++)for(let i=0;i<NI;i++){const v=Math.max(0,re[(j+o)*NQ+i+o]/n2);OUT[j*NI+i]=v;if(v>mo)mo=v}for(const v of IMG)if(v>mi)mi=v;
- grayDraw(ci,IMG,mi||1,g,'');grayDraw(co,OUT,P.st2?(mo||1):(mi||1),g,`z = ${len(z)}${P.st2?' · stretched ×'+f3((mi||1)/(mo||1)):''}`);
- $('df-oh').textContent=`After defocus, z = ${len(z)}`;
+ grayDraw(ci,IMG,mi||1,g,'');grayDraw(co,OUT,P.st2?(mo||1):(mi||1),g,`Δz = ${len(Math.abs(z))}${P.st2?' · stretched ×'+f3((mi||1)/(mo||1)):''}`);
+ $('df-oh').textContent=`After defocus, Δz = ${len(Math.abs(z))}`;$('df-iname').textContent=P.img==='up'&&UPL?`${UPL.fname||'Your image'} · ${UPL.width} × ${UPL.height} px, centre square resampled to ${NI} × ${NI}`:'';
  $('df-icap').textContent=`Image ${P.fov} µm wide, ${NI} × ${NI} pixels of ${f3(P.fov/NI)} µm. Airy diameter ${len(2.44*g.lam*g.N)} = ${f3(2.44*g.lam*g.N*1000/(P.fov/NI))} pixels; geometric blur at z: ${len(2*Math.abs(z)*g.tu)}. The PSF is sampled at the pixel centres${P.fov/NI>1.22*g.lam*g.N*1000?': the image pixels are coarser than the Airy core, so in focus the PSF is under-resolved':''}.`}
 // ---------- controls ----------
 const pairs=[['N','df-FR','df-FN'],['lam','df-LR','df-LN'],['dz','df-ZR','df-ZN'],['c','df-CR','df-CN']];
@@ -152,21 +151,21 @@ const zS=v=>v>0?Math.log10(v):-3.2,zV=s=>s<-3?0:+(10**s).toPrecision(3);
 function sync(){for(const[k,r,n]of pairs){$(r).value=k==='dz'?zS(P[k]):P[k];$(n).value=P[k]}$('df-ext').checked=P.ext;$('df-norm').checked=P.norm;$('df-log').checked=P.log}
 let pend=0,heavy=false;
 function upd(full){save();const g=geo();figs(g);if(full)heavy=true;if(!pend)pend=requestAnimationFrame(()=>{pend=0;const g=geo();if(heavy){cauCalc(g);heavy=false}cauDraw(g);strDraw(g);proDraw(g);psfDraw(g);imgDraw(g)})}
-for(const[k,r,n]of pairs)for(const id of[r,n])$(id).addEventListener('input',e=>{let v=parseFloat(String(e.target.value).replace(',','.'));if(k==='dz'&&id===r)v=zV(v);if(!isFinite(v)||v<0||((k==='N'||k==='lam')&&v<=0))return;P[k]=v;if(id===r)$(n).value=v;else $(r).value=k==='dz'?zS(v):v;if(k==='c'&&P.img==='fib')IMG=null;upd(k!=='c'||true)});
-$('df-ext').addEventListener('change',e=>{P.ext=e.target.checked;upd(true)});
+for(const[k,r,n]of pairs)for(const id of[r,n])$(id).addEventListener('input',e=>{let v=parseFloat(String(e.target.value).replace(',','.'));if(k==='dz'&&id===r)v=zV(v);if(!isFinite(v)||v<0||((k==='N'||k==='lam')&&v<=0))return;P[k]=v;ZL=null;if(k==='dz')P.sd=1;if(id===r)$(n).value=v;else $(r).value=k==='dz'?zS(v):v;if(k==='c'&&P.img==='fib')IMG=null;upd(k!=='c'||true)});
+$('df-ext').addEventListener('change',e=>{P.ext=e.target.checked;ZL=null;upd(true)});
 $('df-norm').addEventListener('change',e=>{P.norm=e.target.checked;upd(false)});
 $('df-log').addEventListener('change',e=>{P.log=e.target.checked;upd(false)});
-$('df-rst').addEventListener('click',()=>{P={...DEF};sync();upd(true)});
+$('df-rst').addEventListener('click',()=>{P={...DEF};ZL=null;sync();upd(true)});
 sync();upd(true);
 const ro=new ResizeObserver(()=>upd(false));for(const id of['df-cau','df-str','df-pro','df-psf','df-out'])ro.observe($(id));
-{const c=$('df-cau');c.style.cursor='ew-resize';c.style.touchAction='none';let dn=false;const setZ=e=>{if(!CAU||!CAU.map)return;const b=c.getBoundingClientRect(),m=CAU.map,f=(e.clientX-b.left-m.l)/m.W;P.zs=Math.max(-m.zm,Math.min(m.zm,-m.zm+f*2*m.zm));upd(false)};
+{const c=$('df-cau');c.style.cursor='ew-resize';c.style.touchAction='none';let dn=false;const setZ=e=>{if(!CAU||!CAU.map)return;const b=c.getBoundingClientRect(),m=CAU.map,f=(e.clientX-b.left-m.l)/m.W,z=Math.max(-m.zm,Math.min(m.zm,-m.zm+f*2*m.zm));ZL=m.zm;P.sd=z<0?-1:1;P.dz=+Math.abs(z).toPrecision(3);$('df-ZN').value=P.dz;$('df-ZR').value=zS(P.dz);upd(false)};
  c.addEventListener('pointerdown',e=>{dn=true;c.setPointerCapture(e.pointerId);setZ(e)});c.addEventListener('pointermove',e=>{if(dn)setZ(e)});c.addEventListener('pointerup',()=>dn=false);c.addEventListener('pointercancel',()=>dn=false)}
-$('df-SR').addEventListener('input',e=>{P.zs=+e.target.value/1000;upd(false)});
-$('df-SN').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(isFinite(v)){P.zs=v/1000;upd(false)}});
 $('df-img').value=P.img==='up'?'usaf':P.img;if(P.img==='up')P.img='usaf';$('df-fov').value=P.fov;$('df-str2').checked=P.st2;
 $('df-img').addEventListener('change',e=>{if(e.target.value==='up'){$('df-up').click();return}P.img=e.target.value;IMG=null;upd(false)});
-$('df-up').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f){$('df-img').value=P.img;return}const im=new Image();im.onload=()=>{UPL=im;P.img='up';IMG=null;upd(false)};im.src=URL.createObjectURL(f)});
+function loadImg(f){if(!f||!/^image\//.test(f.type)){$('df-img').value=P.img;return}const im=new Image();im.onload=()=>{UPL=im;UPL.fname=f.name;P.img='up';$('df-img').value='up';IMG=null;upd(false)};im.onerror=()=>{$('df-iname').textContent='This file could not be read as an image.';$('df-img').value=P.img};im.src=URL.createObjectURL(f)}
+$('df-up').addEventListener('change',e=>{loadImg(e.target.files&&e.target.files[0]);e.target.value=''});
+$('df-load').addEventListener('click',()=>$('df-up').click());
+{const d=$('df-drop');d.addEventListener('click',()=>$('df-up').click());for(const ev of['dragenter','dragover'])d.addEventListener(ev,e=>{e.preventDefault();d.classList.add('over')});for(const ev of['dragleave','drop'])d.addEventListener(ev,()=>d.classList.remove('over'));d.addEventListener('drop',e=>{e.preventDefault();loadImg(e.dataTransfer.files&&e.dataTransfer.files[0])})}
 $('df-fov').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(isFinite(v)&&v>0){P.fov=v;if(P.img==='fib')IMG=null;upd(false)}});
 $('df-str2').addEventListener('change',e=>{P.st2=e.target.checked;upd(false)});
-$('df-S0').addEventListener('click',()=>{P.zs=0;upd(false)});$('df-SZ').addEventListener('click',()=>{P.zs=null;upd(false)});
 }
