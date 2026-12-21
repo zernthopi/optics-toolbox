@@ -61,9 +61,16 @@ function drawOut(){const c=$('f-out');if(!c.clientWidth)return;const{w,h,dpr}=fi
 let ftQ=0;const ftUpd=()=>{if(ftQ)return;ftQ=requestAnimationFrame(()=>{ftQ=0;computeFT();drawIn();drawOut()})};
 function padFix(){for(const o of $('f-pad').options)o.disabled=F.N*(+o.value)>MAXM;while(F.N*F.pad>MAXM)F.pad/=2;$('f-pad').value=String(F.pad);$('f-br').max=String(Math.max(16,Math.round(F.N/12)))}
 const ctl=[['f-N','N',v=>+v],['f-pad','pad',v=>+v],['f-view','view',v=>v],['f-dyn','dyn',v=>+v],['f-zoom','zoom',v=>+v]];
-for(const[id,k,cv]of ctl){$(id).value=String(F[k]);$(id).addEventListener('change',e=>{F[k]=cv(e.target.value);padFix();if(k==='N'){A=shape(F.pre==='custom'?'blank':F.pre,F.N)}if(k==='N'&&F.pre==='custom'){F.pre='blank';$('f-pre').value='blank'}saveF();ftUpd()})}
+for(const[id,k,cv]of ctl){$(id).value=String(F[k]);$(id).addEventListener('change',e=>{F[k]=cv(e.target.value);padFix();if(k==='N'){A=F.pre==='up'&&UPF?upArr(F.N):shape(F.pre==='custom'||F.pre==='up'?'blank':F.pre,F.N)}if(k==='N'&&F.pre==='custom'){F.pre='blank';$('f-pre').value='blank'}saveF();ftUpd()})}
+let UPF=null;
+function upArr(N){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),s=Math.min(UPF.width,UPF.height);x.fillStyle='#000';x.fillRect(0,0,N,N);x.imageSmoothingQuality='high';x.drawImage(UPF,(UPF.width-s)/2,(UPF.height-s)/2,s,s,0,0,N,N);const d=x.getImageData(0,0,N,N).data,a=new Float32Array(N*N);for(let q=0;q<N*N;q++)a[q]=(0.2126*d[4*q]+0.7152*d[4*q+1]+0.0722*d[4*q+2])/255;return a}
+function fLoad(f){if(!f||!/^image\//.test(f.type)){$('f-pre').value=F.pre==='custom'?'blank':F.pre;return}const im=new Image();im.onload=()=>{UPF=im;UPF.fname=f.name;F.pre='up';$('f-pre').value='up';A=upArr(F.N);$('f-iname').textContent=`${f.name} · ${im.width} × ${im.height} px, centre square resampled to the grid, grey levels 0 to 1`;saveF();ftUpd()};im.onerror=()=>{$('f-iname').textContent='This file could not be read as an image.'};im.src=URL.createObjectURL(f)}
+if(F.pre==='up')F.pre='hex';
 padFix();$('f-pre').value=F.pre==='custom'?'blank':F.pre;A=shape($('f-pre').value,F.N);
-$('f-pre').addEventListener('change',e=>{F.pre=e.target.value;A=shape(F.pre,F.N);saveF();ftUpd()});
+$('f-pre').addEventListener('change',e=>{if(e.target.value==='up'){if(UPF){F.pre='up';A=upArr(F.N);saveF();ftUpd()}else{e.target.value=F.pre==='custom'?'blank':F.pre;$('f-up').click()}return}F.pre=e.target.value;$('f-iname').textContent='';A=shape(F.pre,F.N);saveF();ftUpd()});
+$('f-load').addEventListener('click',()=>$('f-up').click());
+$('f-up').addEventListener('change',e=>{fLoad(e.target.files&&e.target.files[0]);e.target.value=''});
+{const d=$('f-drop');for(const ev of['dragenter','dragover'])d.addEventListener(ev,e=>{e.preventDefault();d.classList.add('over')});for(const ev of['dragleave','drop'])d.addEventListener(ev,()=>d.classList.remove('over'));d.addEventListener('drop',e=>{e.preventDefault();fLoad(e.dataTransfer.files&&e.dataTransfer.files[0])})}
 $('f-br').value=F.br;$('f-brv').textContent=F.br+' px';$('f-br').addEventListener('input',e=>{F.br=+e.target.value;$('f-brv').textContent=F.br+' px';saveF()});
 DK.toolbar($('f-tools'),F,()=>{saveF();shF&&shF.cur()});let shF=null;
 $('f-clr').addEventListener('click',()=>{A.fill(0);F.pre='custom';ftUpd()});

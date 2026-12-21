@@ -67,6 +67,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .mod li{padding-left:14px;position:relative}.mod li::before{content:"›";position:absolute;left:0;color:var(--acc)}
 .mod .go{margin-top:auto;color:var(--acc);font-size:14px;font-weight:600}
 .hfoot{margin-top:18px}
+.dload{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:5px 12px;font-size:14px;border-color:var(--acc);color:var(--acc);background:transparent}.dload:hover{background:var(--acc);color:#000}
 .tabs{display:flex;gap:2px;overflow-x:auto;max-width:100%}
 .tabs a{flex:none;color:inherit;text-decoration:none;padding:8px 12px;border-radius:6px;font-size:16px;opacity:.75;min-height:44px;display:flex;align-items:center}
 .tabs a:hover{opacity:1}
@@ -286,7 +287,6 @@ td.r,th.r{text-align:right}
 .dskf{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:0!important}.dskf div{padding:8px 10px!important}.dskf b{font-size:clamp(16px,1.4vw,20px)!important}.dskf span{font-size:12px!important}
 .dsleft .dib{margin-top:0}
 .dthumb{max-width:240px}
-.dload{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:5px 12px;font-size:14px;border-color:var(--acc);color:var(--acc);background:transparent}.dload:hover{background:var(--acc);color:#000}
 .ddrop{position:relative;cursor:pointer}.ddrop .dtip{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--acc);background:rgba(0,0,0,.6);border:2px dashed var(--acc);border-radius:6px;opacity:0;transition:opacity .15s;pointer-events:none}.ddrop:hover .dtip,.ddrop.over .dtip{opacity:1}
 @media(max-width:1250px){.dft{grid-template-columns:minmax(0,300px) minmax(0,1fr)}.dft .dfk{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 @media(max-width:1100px){.dsc3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dsleft{grid-column:1/-1}}
@@ -318,7 +318,7 @@ td.r,th.r{text-align:right}
   <div class="dsleft">
    <div class="kf dskf" id="df-skf"></div>
    <div class="dib">
-    <label for="df-img">Input image<select id="df-img"><option value="usaf">Resolution bars</option><option value="star">Siemens star</option><option value="pts">Point sources</option><option value="text">Text</option><option value="fib">Fibre cores (Ø c)</option><option value="up">Your image…</option></select></label>
+    <label for="df-img">Input image<select id="df-img"><option value="usaf">Resolution bars</option><option value="star">Siemens star</option><option value="pts">Point sources</option><option value="text">Logo and text</option><option value="fib">Fibre cores (Ø c)</option><option value="up">Your image…</option></select></label>
     <button type="button" id="df-load" class="dload"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>Load an image…</button>
     <input type="file" id="df-up" accept="image/*" hidden>
     <label for="df-fov">Image width (µm)<input type="number" id="df-fov" min="1" max="100000" step="any"></label>
@@ -610,6 +610,29 @@ td.r,th.r{text-align:right}
 @media(max-width:680px){.zv{grid-template-columns:minmax(0,1fr)}.zf{grid-template-columns:minmax(0,1fr)}.zm{grid-template-columns:24px 44px minmax(0,1fr) 6em}.zm .pv{display:none}}
 </style>
 <header class="band hd2" style="padding-bottom:12px"><div class="wrap"><h1>Modal bases</h1><p>Zernike polynomials, Fourier modes and Karhunen–Loève modes of a deformable mirror. In each basis, combine modes with their amplitudes; at the bottom, one wavefront is fitted in the three bases and their fitting errors compared.</p><nav class="mbnav" aria-label="Basis shown"><button type="button" data-b="zer">Zernike</button><button type="button" data-b="fou">Fourier</button><button type="button" data-b="kl">DM and KL</button><a href="#zernike" data-sec="mb-dec">Three bases compared ↓</a><a href="#zernike" data-sec="mb-defs">Definitions ↓</a></nav></div></header>
+<div class="band" style="padding-top:4px" id="mb-klband"><div class="wrap"><div class="pan card">
+ <h2 id="mb-kl">Deformable mirror and Karhunen–Loève modes</h2><p class="hint">Choose the DM: the actuator grid and its influence functions are drawn as you go. KL modes then diagonalise the von Kármán phase covariance inside the space the DM can reach: each mode is orthonormal over the pupil and statistically independent, ordered by decreasing turbulent variance.</p>
+ <div class="kla" style="margin-top:12px">
+  <form class="pan bc" id="kl-ctl" style="background:#1d1d1d" autocomplete="off">
+   <div class="row"><label for="kl-nN">Actuators across the pupil</label><div class="in"><input type="range" id="kl-nR" min="4" max="24" step="1"><input type="number" id="kl-nN" min="3" max="24" step="1"></div></div>
+   <div class="row"><label for="kl-cN">Coupling to the neighbour (%)</label><div class="in"><input type="range" id="kl-cR" min="2" max="60" step="1"><input type="number" id="kl-cN" min="1" max="90" step="1"></div></div>
+   <div class="row"><label for="kl-eN">Central obstruction ε</label><div class="in"><input type="range" id="kl-eR" min="0" max="0.5" step="0.01"><input type="number" id="kl-eN" min="0" max="0.9" step="0.01"></div></div>
+   <div class="row"><label for="kl-mN">Actuators kept: margin around the pupil (pitch)</label><div class="in"><input type="range" id="kl-mR" min="0" max="1" step="0.05"><input type="number" id="kl-mN" min="0" max="2" step="0.05"></div></div>
+   <div class="row"><label for="kl-DN">Telescope diameter D (m)</label><div class="in"><input type="range" id="kl-DR" min="1" max="40" step="0.1"><input type="number" id="kl-DN" min="0.1" max="100" step="0.1"></div></div>
+   <div class="row"><label for="kl-rN">r₀ at 500 nm (cm)</label><div class="in"><input type="range" id="kl-rR" min="3" max="40" step="0.5"><input type="number" id="kl-rN" min="1" max="200" step="0.5"></div></div>
+   <div class="row"><label for="kl-LN">Outer scale L₀ (m)</label><div class="in"><input type="range" id="kl-LR" min="2" max="100" step="1"><input type="number" id="kl-LN" min="0.5" max="1000" step="1"></div></div>
+   <div class="klrun"><button type="button" id="kl-go">Compute KL modes</button><span class="hint" id="kl-st"></span></div>
+  </form>
+  <div><h3>DM over the pupil</h3><div class="fig sq"><canvas id="kl-dm" role="img" aria-label="Actuator grid over the pupil, with one influence function"></canvas></div><p class="hint" id="kl-dmc" style="margin-top:6px"></p></div>
+  <div><h3>Influence function and coupling</h3><div class="fig ifp"><svg id="kl-if" class="sv" role="img" aria-label="Cut through one influence function and its neighbours"></svg></div><p class="hint" id="kl-ifc" style="margin-top:6px"></p>
+   <div class="kf" id="kl-kf" style="margin-top:10px;grid-template-columns:repeat(2,minmax(0,1fr))"></div></div>
+ </div>
+ <div class="klb">
+  <div><h3 id="kl-gh">KL modes (compute to show them)</h3><div class="fig gal"><canvas id="kl-gal" role="img" aria-label="Gallery of KL modes; click one to enlarge it"></canvas></div><div class="pager"><button type="button" id="kl-prev">◀</button><span id="kl-pg"></span><button type="button" id="kl-next">▶</button><span>Click a mode to enlarge it.</span></div></div>
+  <div><h3 id="kl-mh">Selected mode</h3><div class="fig sq"><canvas id="kl-one" role="img" aria-label="Selected KL mode"></canvas></div><p class="hint" id="kl-mc" style="margin-top:6px"></p></div>
+  <div><h3>Variance per mode</h3><div class="fig spec"><svg id="kl-sp" class="sv" role="img" aria-label="Turbulent variance of each KL mode and residual after correcting the first n modes"></svg></div><p class="hint" id="kl-spc" style="margin-top:6px"></p></div>
+ </div>
+</div></div></div>
 <div class="wrap" id="mb-zer" style="padding:0 max(2.4vw,14px)"><h2 style="margin:6px 0 0" id="mb-title">Zernike polynomials, first 200 modes</h2><p class="hint" id="mb-sub">Tick modes and give their amplitudes: the composite wavefront is drawn in 2D and 3D with its PV, RMS, PSF and Strehl ratio. Clicking a mode makes it the current mode, with its formula, unit conversions, an amplitude slider and its Strehl curve.</p></div>
 <div class="band" style="padding-top:8px;padding-bottom:16px"><div class="wrap"><div class="pan zbar">
  <label for="z-lam">λ (µm)<input type="text" inputmode="decimal" id="z-lam"></label>
@@ -717,28 +740,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1300px){.dcr{grid-template-columns:repeat(3,minmax(0,1fr))}.dcr>.dcc{grid-column:1/-1}.klc{grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:900px){.klc,.dca,.dcr{grid-template-columns:minmax(0,1fr)}.dcr>.dcc{grid-column:auto}}
 </style>
-<div class="band" style="padding-top:0" id="mb-klband"><div class="wrap"><div class="pan card">
- <h2 id="mb-kl">Deformable mirror and Karhunen–Loève modes</h2><p class="hint">Choose the DM: the actuator grid and its influence functions are drawn as you go. KL modes then diagonalise the von Kármán phase covariance inside the space the DM can reach: each mode is orthonormal over the pupil and statistically independent, ordered by decreasing turbulent variance.</p>
- <div class="kla" style="margin-top:12px">
-  <form class="pan bc" id="kl-ctl" style="background:#1d1d1d" autocomplete="off">
-   <div class="row"><label for="kl-nN">Actuators across the pupil</label><div class="in"><input type="range" id="kl-nR" min="4" max="24" step="1"><input type="number" id="kl-nN" min="3" max="24" step="1"></div></div>
-   <div class="row"><label for="kl-cN">Coupling to the neighbour (%)</label><div class="in"><input type="range" id="kl-cR" min="2" max="60" step="1"><input type="number" id="kl-cN" min="1" max="90" step="1"></div></div>
-   <div class="row"><label for="kl-eN">Central obstruction ε</label><div class="in"><input type="range" id="kl-eR" min="0" max="0.5" step="0.01"><input type="number" id="kl-eN" min="0" max="0.9" step="0.01"></div></div>
-   <div class="row"><label for="kl-DN">Telescope diameter D (m)</label><div class="in"><input type="range" id="kl-DR" min="1" max="40" step="0.1"><input type="number" id="kl-DN" min="0.1" max="100" step="0.1"></div></div>
-   <div class="row"><label for="kl-rN">r₀ at 500 nm (cm)</label><div class="in"><input type="range" id="kl-rR" min="3" max="40" step="0.5"><input type="number" id="kl-rN" min="1" max="200" step="0.5"></div></div>
-   <div class="row"><label for="kl-LN">Outer scale L₀ (m)</label><div class="in"><input type="range" id="kl-LR" min="2" max="100" step="1"><input type="number" id="kl-LN" min="0.5" max="1000" step="1"></div></div>
-   <div class="klrun"><button type="button" id="kl-go">Compute KL modes</button><span class="hint" id="kl-st"></span></div>
-  </form>
-  <div><h3>DM over the pupil</h3><div class="fig sq"><canvas id="kl-dm" role="img" aria-label="Actuator grid over the pupil, with one influence function"></canvas></div><p class="hint" id="kl-dmc" style="margin-top:6px"></p></div>
-  <div><h3>Influence function and coupling</h3><div class="fig ifp"><svg id="kl-if" class="sv" role="img" aria-label="Cut through one influence function and its neighbours"></svg></div><p class="hint" id="kl-ifc" style="margin-top:6px"></p>
-   <div class="kf" id="kl-kf" style="margin-top:10px;grid-template-columns:repeat(2,minmax(0,1fr))"></div></div>
- </div>
- <div class="klb">
-  <div><h3 id="kl-gh">KL modes (compute to show them)</h3><div class="fig gal"><canvas id="kl-gal" role="img" aria-label="Gallery of KL modes; click one to enlarge it"></canvas></div><div class="pager"><button type="button" id="kl-prev">◀</button><span id="kl-pg"></span><button type="button" id="kl-next">▶</button><span>Click a mode to enlarge it.</span></div></div>
-  <div><h3 id="kl-mh">Selected mode</h3><div class="fig sq"><canvas id="kl-one" role="img" aria-label="Selected KL mode"></canvas></div><p class="hint" id="kl-mc" style="margin-top:6px"></p></div>
-  <div><h3>Variance per mode</h3><div class="fig spec"><svg id="kl-sp" class="sv" role="img" aria-label="Turbulent variance of each KL mode and residual after correcting the first n modes"></svg></div><p class="hint" id="kl-spc" style="margin-top:6px"></p></div>
- </div>
-</div></div></div>
+
 
 <div class="band" style="padding-top:0" id="mb-dec"><div class="wrap"><div class="pan card">
  <h2>One wavefront, three bases</h2><p class="hint">The same wavefront is fitted, by least squares over the pupil, with the first n Zernike modes, the first n Fourier modes (by increasing spatial frequency, cosine and sine) and the first n KL modes. The curves show the RMS left after each fit: the fitting error of each basis.</p>
@@ -797,6 +799,7 @@ td.r,th.r{text-align:right}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .seg button{border:0;border-radius:0;min-height:40px}
 .seg button[aria-pressed=true]{background:var(--acc);color:#000}
+.fdrop .dtip{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--acc);background:rgba(0,0,0,.6);border:2px dashed var(--acc);border-radius:6px;opacity:0;transition:opacity .15s;pointer-events:none}.fdrop.over .dtip{opacity:1}
 .ft2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
 .ft2 .fig,.cv3 .fig{aspect-ratio:1;min-height:0;max-height:520px;background:#000;border-radius:6px;overflow:hidden}
 .ft2 h3,.cv3 h3{margin:0 0 6px}
@@ -829,7 +832,7 @@ td.r,th.r{text-align:right}
 <div class="band" style="padding-top:8px"><div class="wrap"><div class="pan card">
  <h2>Fourier transform of a drawing</h2>
  <div class="ftbar" style="margin-top:10px">
-  <label for="f-pre">Shape<select id="f-pre"><option value="hex">Hexagon</option><option value="seg">Segmented mirror</option><option value="elt">Circular pupil, obstruction and spiders</option><option value="circ">Circular pupil</option><option value="sq">Square</option><option value="slit">Single slit</option><option value="dslit">Double slit</option><option value="grat">Grating</option><option value="holes">Random holes</option><option value="blank">Blank</option></select></label>
+  <label for="f-pre">Shape<select id="f-pre"><option value="hex">Hexagon</option><option value="seg">Segmented mirror</option><option value="elt">Circular pupil, obstruction and spiders</option><option value="circ">Circular pupil</option><option value="sq">Square</option><option value="slit">Single slit</option><option value="dslit">Double slit</option><option value="grat">Grating</option><option value="holes">Random holes</option><option value="blank">Blank</option><option value="up">Your image…</option></select></label>
   <label for="f-N">Grid<select id="f-N"><option>64</option><option selected>128</option><option>256</option><option>512</option></select></label>
   <label for="f-pad">Zero padding<select id="f-pad"><option value="1">×1</option><option value="2" selected>×2</option><option value="4">×4</option><option value="8">×8</option></select></label>
   <label for="f-view">Display<select id="f-view"><option value="log">log |F|²</option><option value="lin">|F|²</option><option value="amp">|F|</option><option value="ph">Phase</option></select></label>
@@ -837,10 +840,10 @@ td.r,th.r{text-align:right}
   <label for="f-zoom">Zoom<select id="f-zoom"><option value="1">×1</option><option value="2" selected>×2</option><option value="4">×4</option><option value="8">×8</option><option value="16">×16</option><option value="32">×32</option></select></label>
   <label for="f-br">Brush <span class="num" id="f-brv"></span><input type="range" id="f-br" min="1" max="40" step="1"></label>
   <div id="f-tools"></div>
-  <button type="button" id="f-inv">Invert</button><button type="button" id="f-clr">Clear</button>
+  <button type="button" id="f-load" class="dload"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>Load an image…</button><input type="file" id="f-up" accept="image/*" hidden><button type="button" id="f-inv">Invert</button><button type="button" id="f-clr">Clear</button>
  </div>
  <div class="ft2">
-  <div><h3>Input f(x, y)</h3><div class="fig"><canvas id="f-in" role="img" aria-label="Drawable input grid"></canvas></div></div>
+  <div><h3>Input f(x, y)</h3><div class="fig fdrop" id="f-drop"><canvas id="f-in" role="img" aria-label="Drawable input grid"></canvas><span class="dtip">Drop an image</span></div><p class="hint" id="f-iname" style="margin-top:6px;font-size:12px"></p></div>
   <div><h3 id="f-outt">Fourier transform</h3><div class="fig"><canvas id="f-out" role="img" aria-label="Two-dimensional Fourier transform of the input"></canvas></div></div>
  </div>
  <p class="hint num" id="f-info" style="margin-top:10px;white-space:normal"></p>
@@ -1136,6 +1139,7 @@ try{if(window.top===window.self&&!window.OFFLINE)document.getElementById('dl').h
 {try{if(window.katex)for(const el of document.querySelectorAll('.tex'))katex.render(el.textContent,el,{throwOnError:false,displayMode:el.classList.contains('texd')})}catch(e){}}
 </script>
 <script src="psfx.js"></script>
+<script src="logo.js"></script>
 <script src="drawkit.js"></script>
 <script src="lame.js"></script>
 <script src="defocus.js"></script>

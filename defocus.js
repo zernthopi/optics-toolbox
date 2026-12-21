@@ -122,7 +122,7 @@ function makeImg(){const c=document.createElement('canvas');c.width=c.height=NI;
   x.font='bold 46px sans-serif';x.fillText('F',170,90);x.fillRect(150,130,90,2);x.fillRect(150,150,90,1);x.beginPath();x.arc(195,205,30,0,7);x.lineWidth=2;x.stroke()}
  else if(k==='star'){const n=36,cx=NI/2,cy=NI/2,R=NI*0.47;for(let i=0;i<n;i++){const a0=i*2*PI/n,a1=a0+PI/n;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,a0,a1);x.closePath();x.fill()}}
  else if(k==='pts'){for(let j=0;j<5;j++)for(let i=0;i<5;i++)x.fillRect(Math.round((i+0.5)*NI/5),Math.round((j+0.5)*NI/5),1,1)}
- else if(k==='text'){x.textAlign='center';x.font='bold 70px sans-serif';x.fillText('ELT',NI/2,90);x.font='36px serif';x.fillText('MOSAIC',NI/2,150);x.font='20px sans-serif';x.fillText('HARMONI · λ/D',NI/2,195);x.font='12px sans-serif';x.fillText('small print 12 px',NI/2,230)}
+ else if(k==='text'){const lw=176;OTLOGO.draw(x,(NI-lw)/2,10,lw);x.fillStyle='#fff';x.textAlign='center';x.font='bold 29px sans-serif';x.fillText('Optics Toolbox',NI/2,142);x.font='18px serif';x.fillText('λ/D · F/# · Strehl',NI/2,176);x.font='12px sans-serif';x.fillText('small print 12 px',NI/2,204);x.font='9px sans-serif';x.fillText('smaller print 9 px',NI/2,226)}
  else if(k==='fib'){const pix=P.fov/NI,r=Math.max(0.6,P.c/2/pix);for(let j=0;j<3;j++)for(let i=0;i<3;i++){x.beginPath();x.arc((i+0.5)*NI/3,(j+0.5)*NI/3,r,0,7);x.fill()}}
  else if(k==='up'&&UPL){const s=Math.min(UPL.width,UPL.height);x.drawImage(UPL,(UPL.width-s)/2,(UPL.height-s)/2,s,s,0,0,NI,NI)}
  const d=x.getImageData(0,0,NI,NI).data;IMG=new Float32Array(NI*NI);for(let q=0;q<NI*NI;q++)IMG[q]=(0.2126*d[4*q]+0.7152*d[4*q+1]+0.0722*d[4*q+2])/255;

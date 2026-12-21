@@ -99,12 +99,12 @@ fSync();fUpd();
 {const ro=new ResizeObserver(()=>fK());ro.observe($('fq-k'))}
 
 // =================== DM and KL modes ===================
-const KDEF={n:12,c:15,eps:0.1,D:8,r0:15,L0:25,lam:1.65,log:true};
+const KDEF={n:12,c:15,eps:0.1,mg:0.5,D:8,r0:15,L0:25,lam:1.65,log:true};
 let K={...KDEF};try{const s=JSON.parse(localStorage.getItem('optKL1')||'null');if(s)K={...K,...s}}catch(e){}
 const ksave=()=>{try{localStorage.setItem('optKL1',JSON.stringify(K))}catch(e){}};
 function geomDM(){const n=Math.max(3,Math.round(K.n)),R=K.D/2,p=K.D/(n-1),c=Math.min(0.9,Math.max(0.01,K.c/100)),acts=[];
- for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=(i-(n-1)/2)*p,y=((n-1)/2-j)*p,r=Math.hypot(x,y);acts.push({x,y,ok:r<=R+0.5*p&&r>=K.eps*R-0.5*p})}
- return{n,R,p,c,acts,na:acts.filter(a=>a.ok).length}}
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=(i-(n-1)/2)*p,y=((n-1)/2-j)*p,r=Math.hypot(x,y);const mg=Math.max(0,+K.mg||0)*p,inn=r<=R&&r>=K.eps*R;acts.push({x,y,inn,ok:r<=R+mg&&r>=K.eps*R-mg})}
+ return{n,R,p,c,acts,na:acts.filter(a=>a.ok).length,ni:acts.filter(a=>a.inn).length}}
 const IF=(dx,dy,g)=>Math.exp(Math.log(g.c)*(dx*dx+dy*dy)/(g.p*g.p));
 function drawDM(){const c=$('kl-dm');if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),g=geomDM(),sz=Math.min(w,h),sc=sz/(K.D+2*g.p)*0.98,cx=w/2,cy=h/2;
  x.fillStyle='#000';x.fillRect(0,0,w,h);
@@ -114,9 +114,10 @@ function drawDM(){const c=$('kl-dm');if(!c.clientWidth)return;const{w,h,dpr}=fit
  if(a0){const rr=g.p*2.2,o=document.createElement('canvas'),N=80;o.width=o.height=N;const ox=o.getContext('2d'),img=ox.createImageData(N,N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const dx=((i+0.5)/N*2-1)*rr,dy=((j+0.5)/N*2-1)*rr,v=IF(dx,dy,g),cl=inf(v),p=4*(j*N+i);img.data[p]=cl[0];img.data[p+1]=cl[1];img.data[p+2]=cl[2];img.data[p+3]=Math.round(255*Math.min(1,v*1.6))}
   ox.putImageData(img,0,0);x.imageSmoothingEnabled=true;x.drawImage(o,cx+(a0.x-rr)*sc,cy-(a0.y+rr)*sc,2*rr*sc,2*rr*sc)}
  x.strokeStyle='#888';x.lineWidth=1.2*dpr;x.beginPath();x.arc(cx,cy,g.R*sc,0,7);x.stroke();if(K.eps>0){x.beginPath();x.arc(cx,cy,K.eps*g.R*sc,0,7);x.stroke()}
- const rd=Math.max(1.5*dpr,Math.min(5*dpr,g.p*sc*0.18));for(const a of g.acts){x.beginPath();x.arc(cx+a.x*sc,cy-a.y*sc,rd,0,7);x.fillStyle=a.ok?'#ffd21f':'#3a3a3a';x.fill()}
- x.fillStyle='#fff';x.font=`${12*dpr}px ${FONT}`;x.fillText(`${g.n} × ${g.n} grid · ${g.na} actuators used`,10*dpr,18*dpr);
- $('kl-dmc').textContent=`Pitch ${f3(g.p*100)} cm on a ${K.D} m pupil (${f3(g.p/(K.r0/100))} r₀). Yellow: actuators within half a pitch of the pupil, used for the modes. One influence function is shown.`}
+ {const mg=Math.max(0,+K.mg||0)*g.p;if(mg>0){x.save();x.setLineDash([4*dpr,4*dpr]);x.strokeStyle='rgba(255,210,31,.55)';x.lineWidth=dpr;x.beginPath();x.arc(cx,cy,(g.R+mg)*sc,0,7);x.stroke();const ri=K.eps*g.R-mg;if(ri>0){x.beginPath();x.arc(cx,cy,ri*sc,0,7);x.stroke()}x.restore()}}
+ const rd=Math.max(1.5*dpr,Math.min(5*dpr,g.p*sc*0.18));for(const a of g.acts){x.beginPath();x.arc(cx+a.x*sc,cy-a.y*sc,rd,0,7);if(a.ok&&!a.inn){x.fillStyle='#000';x.fill();x.strokeStyle='#ffd21f';x.lineWidth=1.6*dpr;x.stroke()}else{x.fillStyle=a.ok?'#ffd21f':'#3a3a3a';x.fill()}}
+ x.fillStyle='#fff';x.font=`${12*dpr}px ${FONT}`;x.fillText(`${g.n} × ${g.n} grid · ${g.na} actuators used (${g.ni} inside, ${g.na-g.ni} in the margin)`,10*dpr,18*dpr);
+ $('kl-dmc').textContent=`Pitch ${f3(g.p*100)} cm on a ${K.D} m pupil (${f3(g.p/(K.r0/100))} r₀). Filled yellow: actuator centre inside the pupil. Yellow ring: centre outside the pupil or behind the obstruction, but within the margin (dashed circles, ${f3(+K.mg||0)} pitch), so its influence function still reaches the pupil; it is kept for the modes. Grey: not used. One influence function is shown.`}
 function drawIF(){const s=$('kl-if'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const g=geomDM(),m={l:40,r:12,t:12,b:30},xr=3.2,X=u=>m.l+(u+xr)/(2*xr)*(W-m.l-m.r),Y=v=>m.t+(1-v/1.25)*(H-m.t-m.b);
  let h='';for(const v of[0,0.25,0.5,0.75,1,1.25])h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
  for(let u=-3;u<=3;u++)h+=`<text x="${X(u)}" y="${H-m.b+16}" text-anchor="middle">${u}</text>`;h+=`<text x="${W-m.r}" y="${H-3}" text-anchor="end">distance in pitches</text>`;
@@ -183,7 +184,7 @@ async function klCompute(){if(busy)return;busy=true;const st=$('kl-st'),t0=perfo
  st.textContent='Diagonalising…';await tick();
  const lam=symEig(Cb,k);let ord=Array.from({length:k},(_,i)=>i).sort((a,b)=>lam[b]-lam[a]);ord=ord.filter(i=>lam[i]>1e-6*lam[ord[0]]);// drops the piston direction, which carries no variance
  const modes=[];for(const i of ord){const z=new Float32Array(np);for(let p=0;p<np;p++){let v=0;for(let m=0;m<k;m++)v+=B[p*k+m]*Cb[m*k+i];z[p]=v}modes.push(z)}
- KLA={};KL={k:ord.length,np,Np,grid,lam:ord.map(i=>Math.max(0,lam[i])),modes,L0:K.L0,n:g.n,D:K.D,r0:K.r0,eps:K.eps,c:K.c};KLsel=0;KLpage=0;
+ KLA={};KL={k:ord.length,np,Np,grid,lam:ord.map(i=>Math.max(0,lam[i])),modes,L0:K.L0,n:g.n,D:K.D,r0:K.r0,eps:K.eps,mg:K.mg,c:K.c};KLsel=0;KLpage=0;
  st.textContent=`Done in ${((performance.now()-t0)/1000).toFixed(1)} s: ${ord.length} modes (piston removed) from ${np} pupil samples.`}
  catch(err){st.textContent='Error: '+err.message}
  busy=false;$('kl-go').disabled=false;klStale();klKf();drawGal();drawOne();drawSpec();klcUpd();DEC.kl=null;decRun()}
@@ -214,10 +215,12 @@ function drawSpec(){const s=$('kl-sp'),W=s.clientWidth,H=s.clientHeight;if(!W)re
  $('kl-spc').textContent=`The residual curve only counts the variance the DM can see; the fitting error 0.28 (pitch/r₀)^5/3 = ${f3(fit)} rad² adds on top.`}
 $('kl-gal').addEventListener('click',e=>{if(!KL)return;const c=e.target,b=c.getBoundingClientRect(),t=Math.floor((e.clientY-b.top)/(b.height/GR))*GC+Math.floor((e.clientX-b.left)/(b.width/GC)),i=KLpage*GC*GR+t;if(i<KL.k){KLsel=i;drawGal();drawOne();drawSpec();klcSync();klList()}});
 $('kl-prev').addEventListener('click',()=>{KLpage--;drawGal()});$('kl-next').addEventListener('click',()=>{KLpage++;drawGal()});
-const kpairs=[['n','kl-nR','kl-nN'],['c','kl-cR','kl-cN'],['eps','kl-eR','kl-eN'],['D','kl-DR','kl-DN'],['r0','kl-rR','kl-rN'],['L0','kl-LR','kl-LN']];
-function klStale(){const st=!KL||KL.n!==Math.round(K.n)||KL.c!==K.c||KL.eps!==K.eps||KL.D!==K.D||KL.r0!==K.r0||KL.L0!==K.L0;$('kl-go').classList.toggle('go',st);$('kl-go').textContent=KL&&st?'Recompute KL modes':'Compute KL modes'}
-for(const[k,r,n]of kpairs){$(r).value=K[k];$(n).value=K[k];for(const id of[r,n])$(id).addEventListener('input',e=>{const v=fnum(e.target.value);if(!isFinite(v)||v<0)return;if((k==='n')&&v<3)return;if(k!=='eps'&&v<=0)return;K[k]=k==='n'?Math.round(v):v;$(id===r?n:r).value=K[k];ksave();drawDM();drawIF();klKf();klStale();
+const kpairs=[['n','kl-nR','kl-nN'],['c','kl-cR','kl-cN'],['eps','kl-eR','kl-eN'],['mg','kl-mR','kl-mN'],['D','kl-DR','kl-DN'],['r0','kl-rR','kl-rN'],['L0','kl-LR','kl-LN']];
+function klStale(){const st=!KL||KL.mg!==K.mg||KL.n!==Math.round(K.n)||KL.c!==K.c||KL.eps!==K.eps||KL.D!==K.D||KL.r0!==K.r0||KL.L0!==K.L0;$('kl-go').classList.toggle('go',st);$('kl-go').textContent=KL&&st?'Recompute KL modes':'Compute KL modes'}
+for(const[k,r,n]of kpairs){$(r).value=K[k];$(n).value=K[k];for(const id of[r,n])$(id).addEventListener('input',e=>{const v=fnum(e.target.value);if(!isFinite(v)||v<0)return;if((k==='n')&&v<3)return;if(k!=='eps'&&k!=='mg'&&v<=0)return;K[k]=k==='n'?Math.round(v):v;$(id===r?n:r).value=K[k];ksave();if(k==='eps')epsPush();drawDM();drawIF();klKf();klStale();
   const g=geomDM();$('kl-st').textContent=g.n>18?'Large DM: the computation can take ten seconds or more.':''})}
+function epsPush(){const z=$('z-eps');if(z&&Math.abs(fnum(z.value)-K.eps)>1e-9){z.value=K.eps;z.dispatchEvent(new Event('input'))}}
+$('z-eps').addEventListener('input',e=>{const v=fnum(e.target.value);if(!isFinite(v)||v<0||v>=0.95||Math.abs(v-K.eps)<1e-9)return;K.eps=v;$('kl-eR').value=v;$('kl-eN').value=v;ksave();drawDM();drawIF();klKf();klStale()});
 $('kl-go').addEventListener('click',klCompute);
 drawDM();drawIF();klKf();klStale();drawGal();
 {const ro=new ResizeObserver(()=>{drawDM();drawIF();drawGal();drawOne();drawSpec()});for(const id of['kl-dm','kl-if','kl-gal','kl-one','kl-sp'])ro.observe($(id))}
@@ -340,7 +343,7 @@ const MBT={zer:['Zernike polynomials, first 200 modes','Tick modes and give thei
  kl:['Karhunen–Loève modes of the deformable mirror','Set up the DM and the turbulence in the panel below, compute the KL modes, then give amplitudes in the list (or draw a turbulent realisation). The views on the right show the resulting wavefront.']};
 function setBasis(b){if(!MBT[b])b='zer';MB.basis=b;try{localStorage.setItem('optMB1',b)}catch(e){}
  for(const bt of document.querySelectorAll('.mbnav button'))bt.classList.toggle('on',bt.dataset.b===b);
- $('zl-zer').hidden=b!=='zer';$('zl-fou').hidden=b!=='fou';$('zl-kl').hidden=b!=='kl';for(const e of document.querySelectorAll('#v-zernike .zonly'))e.hidden=b!=='zer';$('mb-klband').hidden=b!=='kl';
+ $('zl-zer').hidden=b!=='zer';$('zl-fou').hidden=b!=='fou';$('zl-kl').hidden=b!=='kl';for(const e of document.querySelectorAll('#v-zernike .zonly'))e.hidden=b!=='zer';$('mb-klband').hidden=b!=='kl';if(b==='kl')epsPush();
  $('mb-title').textContent=MBT[b][0];$('mb-sub').textContent=MBT[b][1];FWR.clear();
  if(b==='fou'){fSync();fK();fKf();fList()}if(b==='kl'){klcSync();klList();drawDM();drawIF();drawGal();drawOne();drawSpec()}
  if(window.ZX)ZX.render()}
