@@ -14,6 +14,7 @@ A static web app (HTML + JavaScript, no build step) for optical engineering and 
 - **Spatial filtering** (`#spatial`): 4f system with a chosen or loaded image (amplitude or phase object), its Fourier transform, a mask drawn with the drawing tools or started from presets (low-pass, high-pass, band-pass, slits, dark field, Zernike phase contrast), the filtered image, the light lost and the power spectral density before and after.
 - **Talbot and diffraction regimes** (`#talbot`): animated wave crests of a plane wave diffracted by a slit, two slits or a grating; intensity from the near field to the far field versus the Fresnel number; exact plane-wave (angular spectrum), Fresnel and Fraunhofer profiles compared; Talbot carpet of a grating (with a sketch of the grating and its duty cycle); propagation of a phase defect (deformable-mirror print-through) out of the pupil plane; formulas and references.
 - **Fibre** (`#fibre`): injection sizing, far-field response to a drawn input image and pupil after azimuthal scrambling, FRD and NA losses, and FRD equivalences between FWHM, %EE and output F/#.
+- **Glass map** (`#glass`): 1609 optical glasses from SCHOTT, OHARA, HOYA, CDGM, SUMITA and HIKARI on the n<sub>d</sub>–V<sub>d</sub>, n<sub>e</sub>–V<sub>e</sub>, P<sub>g,F</sub> and ΔP<sub>g,F</sub> diagrams; index at any wavelength, dn/dT, internal transmittance, comparison of up to six glasses and the nearest equivalents across catalogues. Data: refractiveindex.info database (CC0 1.0), from the manufacturers' catalogues.
 
 ## Offline use
 
