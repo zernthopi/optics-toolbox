@@ -1146,13 +1146,13 @@ td.r,th.r{text-align:right}
  <div>
   <div class="sf3">
    <div><h3 id="sf-ih">Object</h3><div class="sfig drop" id="sf-drop"><canvas id="sf-in" role="img" aria-label="Input image"></canvas><span class="dtip">Drop an image</span></div><p class="hint" id="sf-iname" style="margin-top:6px;font-size:12px"></p></div>
-   <div><h3>Fourier plane and mask (draw here)</h3><div class="sfig"><canvas id="sf-ft" role="img" aria-label="Fourier transform of the object with the mask drawn on it"></canvas></div><p class="hint" id="sf-fc" style="margin-top:6px;font-size:12px"></p></div>
+   <div><h3>Fourier plane and mask (draw here)</h3><div class="sfig"><canvas id="sf-ft" role="img" aria-label="Fourier transform of the object with the mask drawn on it"></canvas><canvas id="sf-ftov" aria-hidden="true" style="pointer-events:none;image-rendering:auto"></canvas></div><p class="hint" id="sf-fc" style="margin-top:6px;font-size:12px"></p></div>
    <div><h3>Filtered image</h3><div class="sfig"><canvas id="sf-out" role="img" aria-label="Filtered image"></canvas></div><p class="hint" id="sf-oc" style="margin-top:6px;font-size:12px"></p></div>
   </div>
   <div class="sfb">
    <div class="kf" id="sf-kf"></div>
    <div class="pan card" style="padding:14px 16px"><h2 style="font-size:18px!important">Power spectral density of the image intensity</h2><p class="hint" id="sf-pc"></p>
-    <div class="fig sfpsd" style="margin-top:6px"><svg id="sf-psd" class="sv" role="img" aria-label="Radially averaged power spectral density of the input and filtered images, with the mask transmission"></svg></div>
+    <div class="fig sfpsd" style="margin-top:6px"><svg id="sf-psd" style="cursor:crosshair" class="sv" role="img" aria-label="Radially averaged power spectral density of the input and filtered images, with the mask transmission"></svg></div>
     <div class="sflg"><span><i style="border-color:#e8e8e2;border-top-style:dashed"></i>object</span><span><i style="border-color:var(--acc);border-top-width:3px"></i>filtered image</span><span><i style="border-color:#b06cff"></i>mask transmission per ring (right axis)</span></div></div>
   </div>
  </div>
@@ -3366,7 +3366,7 @@ function drawPSD(){const s=$('sf-psd'),W=s.clientWidth,H=s.clientHeight;if(!W||!
  const pth=(f,y)=>{let d='';for(let k=1;k<=nb;k++)d+=(d?'L':'M')+X(k).toFixed(1)+','+y(f(k)).toFixed(1);return d};
  h+=`<path d="${pth(k=>tr[k]/cn[k],Yt)}" fill="none" stroke="#b06cff" stroke-width="1.5"/>`;
  h+=`<path d="${pth(k=>a[k],Y)}" fill="none" stroke="#e8e8e2" stroke-width="1.4" stroke-dasharray="5 4"/><path d="${pth(k=>b[k],Y)}" fill="none" stroke="#ffd21f" stroke-width="2"/>`;
- s.innerHTML=h;
+ s.innerHTML=h+'<g id="sf-pm"></g>';PG={m,W,H,nb,a,b,tr,cn,X,Y,Yt,fs,y0,y1};if(RING)psdMark(RING);
  let ea=0,eb=0;for(let k=1;k<=nb;k++){ea+=a[k]*k;eb+=b[k]*k}
  $('sf-pc').textContent=`Ring average, mean removed. Variance of the image fluctuations after filtering: ${pc(ea>0?eb/ea:NaN)} of the object's.`}
 function figs(){const N=S.N,P=G.P,Po=OUT.Po,st=a=>{let m=0;for(const v of a)m+=v;m/=a.length;let s2=0;for(const v of a)s2+=(v-m)**2;return[m,Math.sqrt(s2/a.length)]},[mi,si]=st(G.Iin),[mo,so]=st(OUT.I);
@@ -3377,11 +3377,23 @@ function figs(){const N=S.N,P=G.P,Po=OUT.Po,st=a=>{let m=0;for(const v of a)m+=v
 function all(){if(!G)forward();if(!R||R.length!==S.N*S.N){newMask();preset()}filter();drawIn();drawFT();drawOut();figs();drawPSD()}
 let pend=0;const sched=()=>{if(!pend)pend=requestAnimationFrame(()=>{pend=0;filter();drawFT();drawOut();figs();drawPSD()})};
 
+// ---------- linked cursor: ring on the Fourier plane <-> frequency on the PSD ----------
+let PG=null,RING=0;
+function ringOv(k){const c=$('sf-ftov'),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(c.clientWidth*dpr),hh=Math.round(c.clientHeight*dpr);if(c.width!==w||c.height!==hh){c.width=w;c.height=hh}const x=c.getContext('2d');x.clearRect(0,0,w,hh);if(!k)return;
+ const r=k/S.N*w,cx=w/2+0.5*w/S.N,cy=hh/2+0.5*hh/S.N;x.lineWidth=1.6*dpr;x.strokeStyle='rgba(0,0,0,.7)';x.beginPath();x.arc(cx,cy,r,0,TAU);x.stroke();x.strokeStyle='#7fe0ff';x.setLineDash([5*dpr,4*dpr]);x.beginPath();x.arc(cx,cy,r,0,TAU);x.stroke();x.setLineDash([]);
+ const t=`${f3(k/S.L)} cycles/mm`;x.font=`${12*dpr}px UIsym,KaTeX_Main,serif`;const tw=x.measureText(t).width,tx=Math.min(w-tw-6*dpr,cx+r*0.71+4*dpr),ty=Math.max(14*dpr,cy-r*0.71-4*dpr);x.fillStyle='rgba(0,0,0,.7)';x.fillRect(tx-4*dpr,ty-12*dpr,tw+8*dpr,16*dpr);x.fillStyle='#7fe0ff';x.fillText(t,tx,ty)}
+function psdMark(k){const g=$('sf-pm');if(!g||!PG)return;if(!k){g.innerHTML='';return}const{m,W,H,nb,a,b,tr,cn,X,Y,fs}=PG,kk=Math.max(1,Math.min(nb,k)),ki=Math.max(1,Math.min(nb,Math.round(kk))),xx=X(kk),T=cn[ki]?tr[ki]/cn[ki]:1,att=a[ki]>0&&b[ki]>0?10*Math.log10(b[ki]/a[ki]):NaN;
+ const lines=[`ν = ${f3(kk*fs)} cycles/mm (ring ${ki} of ${nb})`,`object ${a[ki].toExponential(2)} · filtered ${b[ki].toExponential(2)}`,`${isFinite(att)?`change ${att.toFixed(1)} dB · `:''}mask open ${Math.round(100*T)} %`],bw=Math.max(...lines.map(l=>l.length))*6.6+14,bx=xx+bw+10>W-m.r?xx-bw-8:xx+8;
+ g.innerHTML=`<line x1="${xx}" x2="${xx}" y1="${m.t}" y2="${H-m.b}" stroke="#7fe0ff" stroke-width="1.5" stroke-dasharray="5 4"/><circle cx="${xx}" cy="${Y(a[ki])}" r="3.5" fill="#e8e8e2"/><circle cx="${xx}" cy="${Y(b[ki])}" r="4" fill="#ffd21f"/><rect x="${bx}" y="${m.t+4}" width="${bw}" height="56" rx="4" fill="rgba(0,0,0,.78)" stroke="#3a3a38"/>`+lines.map((l,i)=>`<text x="${bx+7}" y="${m.t+21+16*i}" style="fill:${i===0?'#7fe0ff':'#e8e8e2'};font-size:12px">${l}</text>`).join('')}
+function ring(k){RING=k;ringOv(k);psdMark(k)}
+
 // ---------- drawing tools on the Fourier plane ----------
 const ft=$('sf-ft');
 const pos=e=>{const b=ft.getBoundingClientRect();return[(e.clientX-b.left)/b.width*S.N,(e.clientY-b.top)/b.height*S.N]};
 DK.toolbar($('sf-tools'),S,()=>{save();shp.cur()});
 const shp=DK.bindShapes(ft,{n:()=>S.N,arr:()=>R,st:S,thick:()=>S.br,brush:()=>S.br,pos,done:()=>{S.mk='custom';sched();save()}});
+ft.addEventListener('pointermove',e=>{const p=pos(e);ring(Math.hypot(p[0]-(S.N/2+0.5),p[1]-(S.N/2+0.5)))});ft.addEventListener('pointerleave',()=>ring(0));
+{const sv=$('sf-psd');sv.addEventListener('pointermove',e=>{if(!PG)return;const b=sv.getBoundingClientRect(),x=(e.clientX-b.left)*(PG.W/b.width),f=(x-PG.m.l)/(PG.W-PG.m.l-PG.m.r);if(f<0||f>1){ring(0);return}ring(PG.nb**f)});sv.addEventListener('pointerleave',()=>ring(0))}
 {let last=null,er=false;const paint=(x,y)=>{const N=S.N,r=Math.max(0.5,S.br/2),i0=Math.max(0,Math.floor(x-r)),i1=Math.min(N-1,Math.ceil(x+r)),j0=Math.max(0,Math.floor(y-r)),j1=Math.min(N-1,Math.ceil(y+r));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(Math.hypot(i+0.5-x,j+0.5-y)<=r)R[j*N+i]=er?0:1};
  const seg=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(d/Math.max(0.5,S.br/4)));for(let k=1;k<=n;k++)paint(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n)};
  ft.addEventListener('contextmenu',e=>e.preventDefault());
@@ -3410,7 +3422,7 @@ if(S.mk==='custom')S.mk='none';
 sync();
 let started=false;const start=()=>{if(started||$('v-spatial').hidden)return;started=true;all()};
 addEventListener('hashchange',()=>setTimeout(start,0));setTimeout(start,0);
-new ResizeObserver(()=>{if(started)drawPSD()}).observe($('sf-psd'));
+new ResizeObserver(()=>{if(started){drawPSD();ringOv(RING)}}).observe($('sf-psd'));
 }
 
 </script>

@@ -1145,13 +1145,13 @@ td.r,th.r{text-align:right}
  <div>
   <div class="sf3">
    <div><h3 id="sf-ih">Object</h3><div class="sfig drop" id="sf-drop"><canvas id="sf-in" role="img" aria-label="Input image"></canvas><span class="dtip">Drop an image</span></div><p class="hint" id="sf-iname" style="margin-top:6px;font-size:12px"></p></div>
-   <div><h3>Fourier plane and mask (draw here)</h3><div class="sfig"><canvas id="sf-ft" role="img" aria-label="Fourier transform of the object with the mask drawn on it"></canvas></div><p class="hint" id="sf-fc" style="margin-top:6px;font-size:12px"></p></div>
+   <div><h3>Fourier plane and mask (draw here)</h3><div class="sfig"><canvas id="sf-ft" role="img" aria-label="Fourier transform of the object with the mask drawn on it"></canvas><canvas id="sf-ftov" aria-hidden="true" style="pointer-events:none;image-rendering:auto"></canvas></div><p class="hint" id="sf-fc" style="margin-top:6px;font-size:12px"></p></div>
    <div><h3>Filtered image</h3><div class="sfig"><canvas id="sf-out" role="img" aria-label="Filtered image"></canvas></div><p class="hint" id="sf-oc" style="margin-top:6px;font-size:12px"></p></div>
   </div>
   <div class="sfb">
    <div class="kf" id="sf-kf"></div>
    <div class="pan card" style="padding:14px 16px"><h2 style="font-size:18px!important">Power spectral density of the image intensity</h2><p class="hint" id="sf-pc"></p>
-    <div class="fig sfpsd" style="margin-top:6px"><svg id="sf-psd" class="sv" role="img" aria-label="Radially averaged power spectral density of the input and filtered images, with the mask transmission"></svg></div>
+    <div class="fig sfpsd" style="margin-top:6px"><svg id="sf-psd" style="cursor:crosshair" class="sv" role="img" aria-label="Radially averaged power spectral density of the input and filtered images, with the mask transmission"></svg></div>
     <div class="sflg"><span><i style="border-color:#e8e8e2;border-top-style:dashed"></i>object</span><span><i style="border-color:var(--acc);border-top-width:3px"></i>filtered image</span><span><i style="border-color:#b06cff"></i>mask transmission per ring (right axis)</span></div></div>
   </div>
  </div>
