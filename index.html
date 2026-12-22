@@ -1425,6 +1425,7 @@ td.r,th.r{text-align:right}
 .gdl .kf{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:0}.gdl .kf b{font-size:clamp(17px,1.4vw,21px)}.gdl .kf div{padding:9px 11px}
 .gdbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gdbtn button{min-height:32px;font-size:13px}
 .fig.gdf1{height:clamp(200px,16vw,250px);min-height:0}.fig.gdf2{height:clamp(260px,22vw,330px);min-height:0}
+.gdtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,32%);gap:8px}
 .gdw input{font-size:13.5px!important;padding:6px 5px!important}
 .gdt td,.gdt th{padding:5px 6px;font-size:13.5px;white-space:nowrap}.gdt input{width:7.5em;text-align:right;font-family:var(--fm)!important;font-size:14px;padding:4px 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
 .gpc{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:10px 0}.gpc label{display:grid;gap:4px;font-size:13.5px;color:var(--mut)}.gpc select,.gpc input[type=number]{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
@@ -1486,8 +1487,8 @@ td.r,th.r{text-align:right}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="lab">Element 1 (mm)<input type="number" id="gd-t1" min="0.1" step="any"></label><label class="lab">Element 2 (mm)<input type="number" id="gd-t2" min="0.1" step="any"></label></div>
    </div>
   </form>
-  <div id="gd-fig"><p class="hint" id="gd-N" style="margin:0 0 4px"></p><div class="fig gdf1"><svg id="gd-lens" class="sv" role="img" aria-label="Cross-section of the doublet with marginal rays at the three wavelengths"></svg></div>
-   <p class="hint" style="margin:4px 0 10px">Real rays at the full and half aperture: <span style="color:#7fe0ff">━</span> short, <span style="color:#ffd21f">━</span> centre and <span style="color:#ff6fa8">━</span> long wavelength.</p>
+  <div id="gd-fig"><p class="hint" id="gd-N" style="margin:0 0 4px"></p><div class="gdtop"><div class="fig gdf1"><svg id="gd-lens" class="sv" role="img" aria-label="Cross-section of the doublet with marginal rays at the three wavelengths"></svg></div><div class="fig gdf1"><svg id="gd-zoom" class="sv" role="img" aria-label="Zoom on the focus"></svg></div></div>
+   <p class="hint" style="margin:4px 0 10px">Real rays at the full and half aperture. White tick: polychromatic best focus (least-squares ray height); in the zoom, dashed line: paraxial focus at the centre λ, band: depth of focus ±2λN². <span style="color:#7fe0ff">━</span> short, <span style="color:#ffd21f">━</span> centre and <span style="color:#ff6fa8">━</span> long wavelength.</p>
    <div class="fig gdf2"><svg id="gd-fs" class="sv" role="img" aria-label="Chromatic focal shift versus wavelength"></svg></div><p class="hint" style="margin:4px 0 0"><span style="color:#ffd21f">━</span> focus shift (back focal length) and <span style="color:#7fe0ff">╌</span> focal length change (EFL, drives the lateral colour), relative to the centre wavelength; band: depth of focus ±2λN² around the best focus. Hover to read the curve.</p></div>
   <div class="gdr"><div class="kf" id="gd-kf"></div><p class="hint" id="gd-roles" style="margin:10px 0 0"></p><div id="gd-warn"></div>
    <div class="scroll" style="margin-top:10px"><table class="gdt" id="gd-tab"></table></div>

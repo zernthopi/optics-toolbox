@@ -1426,6 +1426,7 @@ td.r,th.r{text-align:right}
 .gdl .kf{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:0}.gdl .kf b{font-size:clamp(17px,1.4vw,21px)}.gdl .kf div{padding:9px 11px}
 .gdbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gdbtn button{min-height:32px;font-size:13px}
 .fig.gdf1{height:clamp(200px,16vw,250px);min-height:0}.fig.gdf2{height:clamp(260px,22vw,330px);min-height:0}
+.gdtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,32%);gap:8px}
 .gdw input{font-size:13.5px!important;padding:6px 5px!important}
 .gdt td,.gdt th{padding:5px 6px;font-size:13.5px;white-space:nowrap}.gdt input{width:7.5em;text-align:right;font-family:var(--fm)!important;font-size:14px;padding:4px 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
 .gpc{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:10px 0}.gpc label{display:grid;gap:4px;font-size:13.5px;color:var(--mut)}.gpc select,.gpc input[type=number]{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
@@ -1487,8 +1488,8 @@ td.r,th.r{text-align:right}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="lab">Element 1 (mm)<input type="number" id="gd-t1" min="0.1" step="any"></label><label class="lab">Element 2 (mm)<input type="number" id="gd-t2" min="0.1" step="any"></label></div>
    </div>
   </form>
-  <div id="gd-fig"><p class="hint" id="gd-N" style="margin:0 0 4px"></p><div class="fig gdf1"><svg id="gd-lens" class="sv" role="img" aria-label="Cross-section of the doublet with marginal rays at the three wavelengths"></svg></div>
-   <p class="hint" style="margin:4px 0 10px">Real rays at the full and half aperture: <span style="color:#7fe0ff">━</span> short, <span style="color:#ffd21f">━</span> centre and <span style="color:#ff6fa8">━</span> long wavelength.</p>
+  <div id="gd-fig"><p class="hint" id="gd-N" style="margin:0 0 4px"></p><div class="gdtop"><div class="fig gdf1"><svg id="gd-lens" class="sv" role="img" aria-label="Cross-section of the doublet with marginal rays at the three wavelengths"></svg></div><div class="fig gdf1"><svg id="gd-zoom" class="sv" role="img" aria-label="Zoom on the focus"></svg></div></div>
+   <p class="hint" style="margin:4px 0 10px">Real rays at the full and half aperture. White tick: polychromatic best focus (least-squares ray height); in the zoom, dashed line: paraxial focus at the centre λ, band: depth of focus ±2λN². <span style="color:#7fe0ff">━</span> short, <span style="color:#ffd21f">━</span> centre and <span style="color:#ff6fa8">━</span> long wavelength.</p>
    <div class="fig gdf2"><svg id="gd-fs" class="sv" role="img" aria-label="Chromatic focal shift versus wavelength"></svg></div><p class="hint" style="margin:4px 0 0"><span style="color:#ffd21f">━</span> focus shift (back focal length) and <span style="color:#7fe0ff">╌</span> focal length change (EFL, drives the lateral colour), relative to the centre wavelength; band: depth of focus ±2λN² around the best focus. Hover to read the curve.</p></div>
   <div class="gdr"><div class="kf" id="gd-kf"></div><p class="hint" id="gd-roles" style="margin:10px 0 0"></p><div id="gd-warn"></div>
    <div class="scroll" style="margin-top:10px"><table class="gdt" id="gd-tab"></table></div>
@@ -4421,7 +4422,7 @@ function render(noTab){compute();const{w,Sf,sol,warn}=R,{ga,gb,ls,lc,ll,D}=w;con
  $('gd-N').textContent=`F/${fx(S.f/S.D,2)} · λ ${ls}, ${lc}, ${ll} µm`;
  $('gd-roles').innerHTML=`<span style="color:${COL[ga.m]}">●</span> ${ga.name}: V = ${fx(a.V,2)}, P = ${fx(a.P,4)} &nbsp; <span style="color:${COL[gb.m]}">●</span> ${gb.name}: V = ${fx(b.V,2)}, P = ${fx(b.P,4)}`;
  $('gd-warn').innerHTML=warn.map(t=>`<p class="hint" style="color:#ff8a3d;margin:4px 0">${t}</p>`).join('');
- if(!Sf){$('gd-kf').innerHTML='';$('gd-lens').innerHTML='';$('gd-fs').innerHTML='';if(!noTab)table();return}
+ if(!Sf){$('gd-kf').innerHTML='';$('gd-lens').innerHTML='';$('gd-zoom').innerHTML='';R.zb=null;$('gd-fs').innerHTML='';if(!noTab)table();return}
  const f0=efl(Sf,lc),b0=bfl(Sf,lc),N=f0/D,dof=2*lc*N*N*1e-3,sec=((bfl(Sf,ls)+bfl(Sf,ll))/2-b0),prim=bfl(Sf,ls)-bfl(Sf,ll),est=-f0*(a.P-b.P)/(a.V-b.V);
  let mn=Infinity,mx=-Infinity;for(let i=0;i<=80;i++){const l=ls+(ll-ls)*i/80,v=bfl(Sf,l);mn=Math.min(mn,v);mx=Math.max(mx,v)}const spread=mx-mn,sing=f0/a.V;
  const ab=aber(Sf,w),tol=16*lc*N*N*1e-3,ms=mass(Sf,w.re),len=zLast(Sf);
@@ -4457,15 +4458,33 @@ $('gd-tab').addEventListener('input',e=>{const el=e.target;if(!S.man)return;cons
  render(true)});
 function updBfl(){const c=$('gd-bflc');if(c&&R.Sf)c.textContent=`BFL ${fx(bfl(R.Sf,R.w.lc),3)}`}
 
+// rays for the drawings: last segment of each real ray (z, y, slope) after the lens
+function fans(Sf,w,hs){const out=[];for(const[key,l]of[['s',w.ls],['c',w.lc],['l',w.ll]])for(const fr of hs){const p=[],r=rtrace(Sf,l,fr*w.D/2,p);if(r)out.push({key,fr,p,z:r.z,y:r.y,b:r.My/r.Lx})}return out}
+function bestFocus(Sf,w){const F=fans(Sf,w,[-1,-.85,-.7,-.55,-.4,-.25,-.1,.1,.25,.4,.55,.7,.85,1]);let ab=0,bb=0;for(const r of F){const a=r.y-r.z*r.b;ab+=a*r.b;bb+=r.b*r.b}return{z:-ab/bb,F}}
 function lens(){const s=$('gd-lens'),Wd=s.clientWidth,H=s.clientHeight;if(!Wd)return;s.setAttribute('viewBox',`0 0 ${Wd} ${H}`);const Sf=R.Sf,w=R.w,re=w.re;
- const sc=(H-40)/(2*re),z0=-(28/sc),X=z=>(z-z0)*sc,Y=y=>H/2-y*sc,zv=[0];for(let k=0;k<Sf.length-1;k++)zv.push(zv[k]+Sf[k].t);const zEnd=z0+Wd/sc,zl=zv[zv.length-1],bf=bfl(Sf,w.lc);
- const prof=(k,dir)=>{const pts=[];for(let i=0;i<=40;i++){const y=re*(dir?1-2*i/40:-1+2*i/40),zz=zv[k]+sag(Sf[k].c,Math.abs(y))*1;pts.push(`${X(zz).toFixed(1)},${Y(y).toFixed(1)}`)}return pts};
+ const zv=[0];for(let k=0;k<Sf.length-1;k++)zv.push(zv[k]+Sf[k].t);const zl=zv[zv.length-1],bf=bfl(Sf,w.lc),BF=bestFocus(Sf,w),zb=BF.z;R.zb=BF;
+ // lens at equal aspect; beyond a break the propagation is compressed so the focus is always in view
+ let sc=(H-40)/(2*re);const lensW=(zl+0.9*re+28/sc)*sc;if(lensW>0.55*Wd)sc*=0.55*Wd/lensW;const z0=-(28/sc),zEndN=z0+(Wd-12)/sc,zFar=zb+0.1*(zb-zl);
+ let zB=Infinity,kc=sc;if(zFar>zEndN){zB=zl+0.6*re;const xB=(zB-z0)*sc;kc=(Wd-12-xB)/(zFar-zB)}
+ const X=z=>z<=zB?(z-z0)*sc:(zB-z0)*sc+(z-zB)*kc,Y=y=>H/2-y*sc,zEnd=zB<Infinity?zFar:zEndN;
+ const prof=(k,dir)=>{const pts=[];for(let i=0;i<=40;i++){const y=re*(dir?1-2*i/40:-1+2*i/40),zz=zv[k]+sag(Sf[k].c,Math.abs(y));pts.push(`${X(zz).toFixed(1)},${Y(y).toFixed(1)}`)}return pts};
  let h=`<line x1="0" x2="${Wd}" y1="${H/2}" y2="${H/2}" stroke="#555" stroke-dasharray="6 4"/>`;
  elems(Sf).forEach(([a,b],k)=>{const g=Sf[a].g,col=k?'#b06cff':'#ffd21f';if(!isFinite(sag(Sf[a].c,re))||!isFinite(sag(Sf[b].c,re)))return;const p=prof(a,true).concat(prof(b,false));h+=`<polygon points="${p.join(' ')}" fill="${col}" fill-opacity=".16" stroke="${col}" stroke-width="1.4"/>`;
-  h+=`<text x="${X(zv[a]+(Sf[a].t)/2)+(k?4:-4)}" y="${k?Y(-re)+15:Y(re)-6}" text-anchor="${k?'start':'end'}" fill="${col}">${g.name}</text>`});
- for(const[key,l]of[['s',w.ls],['c',w.lc],['l',w.ll]])for(const fr of[-1,-0.5,0.5,1]){const p=[];const r=rtrace(Sf,l,fr*w.D/2,p);if(!r)continue;p[0]=[z0,fr*w.D/2];const tz=(zEnd-r.z)/r.Lx;p.push([zEnd,r.y+tz*r.My]);
-  h+=`<polyline points="${p.map(([z,y])=>`${X(z).toFixed(1)},${Y(y).toFixed(1)}`).join(' ')}" fill="none" stroke="${CL[key]}" stroke-width="1" stroke-opacity=".8"/>`}
- const zf=zl+bf;h+=zf<zEnd?`<line x1="${X(zf)}" x2="${X(zf)}" y1="${H/2-8}" y2="${H/2+8}" stroke="#fff"/><text x="${X(zf)}" y="${H-4}" text-anchor="middle">focus</text>`:`<text x="${Wd-4}" y="14" text-anchor="end">focus ${fx(bf,1)} mm after the last vertex →</text>`;
+  h+=`<text x="${k?X(zv[a]+Sf[a].t/2)+4:4}" y="${k?Y(-re)+15:Y(re)-6}" text-anchor="start" fill="${col}">${g.name}</text>`});
+ for(const r of fans(Sf,w,[-1,-0.5,0.5,1])){const p=r.p.slice();p[0]=[z0,r.fr*w.D/2];if(zB<Infinity&&r.z<zB)p.push([zB,r.y+(zB-r.z)*r.b]);p.push([zEnd,r.y+(zEnd-r.z)*r.b]);
+  h+=`<polyline points="${p.map(([z,y])=>`${X(z).toFixed(1)},${Y(y).toFixed(1)}`).join(' ')}" fill="none" stroke="${CL[r.key]}" stroke-width="1" stroke-opacity=".8"/>`}
+ if(zB<Infinity){const xb=X(zB);h+=`<path d="M${xb-7},${H/2+7}l6,-14M${xb+1},${H/2+7}l6,-14" stroke="#ccc" stroke-width="1.4"/><text x="${xb+10}" y="${H-4}" text-anchor="start">${Wd>420?'distances after the break ':''}÷${fx(sc/kc,1)}</text>`}
+ const xf=X(zb);h+=`<line x1="${xf}" x2="${xf}" y1="${H/2-9}" y2="${H/2+9}" stroke="#fff" stroke-width="1.6"/><text x="${Math.min(xf,Wd-4)}" y="14" text-anchor="end">best focus ${fx(zb-zl,2)} mm${Wd>420?' after the last vertex':''}</text>`;
+ s.innerHTML=h;zoom()}
+function zoom(){const s=$('gd-zoom'),Wd=s.clientWidth,H=s.clientHeight;if(!Wd||!R.zb)return;s.setAttribute('viewBox',`0 0 ${Wd} ${H}`);const Sf=R.Sf,w=R.w,zl=zLast(Sf),zb=R.zb.z,zp=zl+bfl(Sf,w.lc),dof=R.dof,m={l:8,r:8,t:22,b:22};
+ const D=fans(Sf,w,[-1,-0.5,0.5,1]),cr=R.zb.F.map(r=>r.z-r.y/r.b);let hw=Math.max(...cr.map(z=>Math.abs(z-zb)),Math.abs(zp-zb),2.5*dof)*1.25;
+ let ym=0;for(const r of D)for(const z of[zb-hw,zb+hw])ym=Math.max(ym,Math.abs(r.y+(z-r.z)*r.b));ym*=1.02;
+ const X=z=>m.l+(z-zb+hw)/(2*hw)*(Wd-m.l-m.r),Y=y=>m.t+(1-(y+ym)/(2*ym))*(H-m.t-m.b),um=v=>v<1?`${sig(v*1e3,2)} µm`:`${sig(v,3)} mm`;
+ let h=`<rect x="${m.l}" y="${m.t}" width="${Wd-m.l-m.r}" height="${H-m.t-m.b}" fill="#000" stroke="#444"/><rect x="${X(zb-dof)}" y="${m.t}" width="${X(zb+dof)-X(zb-dof)}" height="${H-m.t-m.b}" fill="#ffd21f" fill-opacity=".1"/><line x1="${m.l}" x2="${Wd-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#555" stroke-dasharray="4 3"/>`;
+ h+=`<clipPath id="gd-zc"><rect x="${m.l}" y="${m.t}" width="${Wd-m.l-m.r}" height="${H-m.t-m.b}"/></clipPath><g clip-path="url(#gd-zc)">`;
+ for(const r of D){const z1=zb-hw,z2=zb+hw;h+=`<line x1="${X(z1)}" y1="${Y(r.y+(z1-r.z)*r.b)}" x2="${X(z2)}" y2="${Y(r.y+(z2-r.z)*r.b)}" stroke="${CL[r.key]}" stroke-width="1.2" stroke-opacity=".9"/>`}
+ h+=`<line x1="${X(zp)}" x2="${X(zp)}" y1="${m.t}" y2="${H-m.b}" stroke="#fff" stroke-dasharray="3 3" stroke-opacity=".7"/><line x1="${X(zb)}" x2="${X(zb)}" y1="${Y(0)-10}" y2="${Y(0)+10}" stroke="#fff" stroke-width="1.8"/></g>`;
+ h+=`<text x="${m.l}" y="14" text-anchor="start">Focus zoom</text><text x="${m.l}" y="${H-5}" text-anchor="start">z ±${um(hw)}</text><text x="${Wd-m.r}" y="${H-5}" text-anchor="end">y ±${um(ym)}</text>`;
  s.innerHTML=h}
 
 let CV=null;
