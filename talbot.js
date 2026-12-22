@@ -18,7 +18,9 @@ const seeded=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Mat
 const CDEF={p:20,lam:0.633,ty:'amp',d:0.5,f:0.5,zx:2,par:true};
 let C={...CDEF};try{const s=JSON.parse(localStorage.getItem('optTC1')||'null');if(s)C={...C,...s}}catch(e){}
 const csave=()=>{try{localStorage.setItem('optTC1',JSON.stringify(C))}catch(e){}};
-function carpet(){const c=$('tc-car');if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),N=128,Nz=Math.min(640,Math.max(200,Math.round(w/dpr))),p=C.p,lam=C.lam,zT=2*p*p/lam,zm=C.zx*zT;
+function gprof(){const r=$('tc-drow');if(r)r.hidden=C.ty==='sin';const s=$('tc-prof');if(!s)return;const W=240,H=48,y0=38,y1=8;s.setAttribute('viewBox','0 0 240 48');s.setAttribute('preserveAspectRatio','none');let d='';const n=200;for(let i=0;i<=n;i++){const u=2*i/n,fr=u%1,open=Math.abs(fr-0.5)<C.d/2;let v;if(C.ty==='amp')v=open?1:0;else if(C.ty==='ph')v=open?Math.min(1,C.f/1):0;else v=0.5+0.5*Math.cos(TAU*fr)*Math.min(1,C.f);d+=(i?'L':'M')+(4+u/2*(W-8)).toFixed(1)+','+(y0-(y0-y1)*v).toFixed(1)}
+ s.innerHTML=`<path d="${d}" fill="none" stroke="${C.ty==='amp'?'#ffd21f':'#b06cff'}" stroke-width="1.8"/><text x="6" y="46" style="font-size:9px;fill:#a3a39e">${C.ty==='amp'?'transmission, 2 periods':'phase, 2 periods'}</text>`}
+function carpet(){gprof();const c=$('tc-car');if(!c.clientWidth)return;const{w,h,dpr}=fit(c),x=c.getContext('2d'),N=128,Nz=Math.min(640,Math.max(200,Math.round(w/dpr))),p=C.p,lam=C.lam,zT=2*p*p/lam,zm=C.zx*zT;
  const r0=new Float64Array(N),i0=new Float64Array(N),ph=C.f*PI;
  for(let i=0;i<N;i++){const u=(i+0.5)/N,open=Math.abs(u-0.5)<C.d/2;if(C.ty==='amp'){r0[i]=open?1:0}else if(C.ty==='ph'){r0[i]=open?Math.cos(ph):1;i0[i]=open?Math.sin(ph):0}else{const a=ph*Math.cos(TAU*u);r0[i]=Math.cos(a);i0[i]=Math.sin(a)}}
  fft1(r0,i0,N,false);

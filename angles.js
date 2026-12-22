@@ -41,9 +41,12 @@ for(const u of U)$('a-u-'+u[0]).addEventListener('blur',()=>rows());
 function big(){$('a-big').textContent=sexa(A*180/PI,'°','′','″',3);$('a-big2').textContent=`${fmt(A)} rad · ${fmt(A/AS)}″ · ${fmt(T.F*T.D*Math.tan(A)*1e3)} mm in the focal plane`}
 const TP=[['D','a-D'],['F','a-F'],['L','a-L'],['P','a-P']];
 for(const[k,id]of TP){$(id).value=T[k];$(id).addEventListener('input',e=>{const v=num(e.target.value);if(v>0){T[k]=v;tel();rows();big();stale();save()}});$(id).addEventListener('keydown',e=>{if(e.key==='Enter')runS()})}
+const sci2=v=>{if(!isFinite(v)||v===0)return String(v);const e=Math.floor(Math.log10(Math.abs(v))),m=v/10**e;return `${m.toFixed(1)}×10${String(e).split('').map(c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]).join('')}`};
 function tel(){const f=fl(),ps=1/(f*1e3)/AS,ld=T.L*1e-6/T.D/AS*1e3,Q=T.L*T.F/T.P;
- const k=[['Focal length f = F/# · D',`${p4(f)} m`,''],['Plate scale',`${p4(1/ps)} mm/″`,`${p4(ps)} ″/mm`],['Pixel scale',`${p4(ps*T.P)} mas/px`,`${T.P} µm pixel`],['λ/D',`${p4(ld)} mas`,`at λ = ${T.L} µm`],['Diffraction FWHM',`${p4(1.029*ld)} mas`,`1.029 λ/D · ${p4(1.029*T.L*T.F)} µm`],['Sampling',`${p4(Q)} px per λ/D`,`Nyquist: p ≤ λF/2 = ${p4(T.L*T.F/2)} µm`]];
- $('a-kf').innerHTML=k.map(x=>`<div><span>${x[0]}</span><b class="num">${x[1]}</b><span>${x[2]}</span></div>`).join('')}
+ const k=[['Focal length f = F/# · D',f,'m',''],['Plate scale',1/ps,'mm/″',`${p4(ps)} ″/mm`],['Pixel scale',ps*T.P,'mas/px',`${T.P} µm pixel`],['λ/D',ld,'mas',`at λ = ${T.L} µm`],['Diffraction FWHM',1.029*ld,'mas',`1.029 λ/D · ${p4(1.029*T.L*T.F)} µm`],['Sampling',Q,'px per λ/D',`Nyquist: p ≤ λF/2 = ${p4(T.L*T.F/2)} µm`]];
+ const box=$('a-kf');box.innerHTML=k.map(x=>`<div><span>${x[0]}</span><b class="num">${p4(x[1])} <small class="u">${x[2]}</small></b><span>${x[3]}</span></div>`).join('');
+ // values that no longer fit their box switch to scientific notation with 2 significant digits
+ [...box.querySelectorAll('b')].forEach((b,i)=>{const x=k[i],a=Math.abs(x[1]);if(b.scrollWidth>b.clientWidth+1||a>=1e4||(a>0&&a<1e-3))b.innerHTML=`${a>=0.1&&a<100?String(+x[1].toPrecision(2)):sci2(x[1])} <small class="u">${x[2]}</small>`;let fs=1;while(b.scrollWidth>b.clientWidth+1&&fs>0.55){fs-=0.08;b.style.fontSize=`calc(${fs} * clamp(22px,2.3vw,30px))`}})}
 const SU=[['sr','Steradian','sr',1],['deg2','Square degree','deg²',(PI/180)**2],['am2','Square arcminute','arcmin²',(PI/10800)**2],['as2','Square arcsecond','arcsec²',AS*AS],['sky','Fraction of the sky','4π sr = 1',4*PI],['cone','Cone of equal solid angle','apparent diameter in ″',null]];
 $('a-sol').innerHTML=SU.map(u=>`<div class="ur" id="a-s-${u[0]}"><label for="a-v-${u[0]}">${u[1]}<small>${u[2]}</small></label><input type="text" inputmode="decimal" id="a-v-${u[0]}" autocomplete="off"></div>`).join('');
 const sv=(u,o)=>u[3]?o/u[3]:2*Math.acos(Math.max(-1,1-o/(2*PI)))/AS;
@@ -116,4 +119,5 @@ function drawMtf(){const s=$('a-mtf'),W=s.clientWidth,H=s.clientHeight;if(!W)ret
  const ms=Mo(nn)*Mp(nn);h+=`<circle cx="${X(nn)}" cy="${Y(ms)}" r="5" fill="var(--acc)"/><text class="lb" x="${X(nn)+8}" y="${Y(ms)-8}">system ${ms.toFixed(2)} at Nyquist</text>`;s.innerHTML=h}
 tel();rows();big();sol();samp();stale();$('a-run').addEventListener('click',runS);
 const ro=new ResizeObserver(()=>samp());for(const id of['a-psf','a-det','a-prof','a-mtf'])ro.observe($(id));
+{let w=0;new ResizeObserver(e=>{const n=Math.round(e[0].contentRect.width);if(n!==w){w=n;tel()}}).observe($('a-kf'))}
 }
